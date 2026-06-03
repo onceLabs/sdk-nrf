@@ -41,6 +41,21 @@ Features
  * Backward compatible with legacy nRF24Lxx Enhanced ShockBurst
  * Support for external front-end modules.
  * Monitor mode for protocol debugging purposes.
+ * Configurable support for concurrent operation with other protocols.
+
+.. _esb_security:
+
+Security
+========
+
+The ESB protocol does not provide built-in security mechanisms.
+Communication over ESB is transmitted in plaintext and is not secure.
+
+.. caution::
+   Do not transmit sensitive or security-relevant data over ESB without additional cryptographic protection.
+
+Applications requiring secure communication must apply an additional security layer on top of ESB.
+Such layer must ensure confidentiality, integrity, and authentication of transmitted sensitive data using appropriate cryptographic mechanisms.
 
 .. _esb_config:
 
@@ -60,7 +75,7 @@ ESB requires exclusive access to all fixed and configured resources for the :ref
      - fixed
    * - Timer
      - NRF_TIMER2
-     - configurable
+     - configurable for non-concurrent operation
    * - DPPI/PPI channels
      - 6 channels (7 channels for nRF53 and nRF54 Series devices)
      - automatically allocated
@@ -140,6 +155,24 @@ ESB Monitor mode feature allows you to capture both packets and ACKs sent by oth
 
 .. _esb_getting_started:
 
+Concurrent operation
+====================
+
+You can use the ESB protocol concurrently with other protocols using Nordic Semiconductor's :ref:`mpsl_timeslot` feature.
+To enable this experimental feature, use the :kconfig:option:`CONFIG_ESB_MPSL_TIMESLOT` Kconfig option.
+
+In the PTX mode, it introduces unspecified extra latency between starting transmission from the application and starting radio transmission, because it is performed in the nearest available timeslot.
+Similarly, retransmission of packet can be performed later than the value specified in the :c:member:`esb_config.retransmit_delay` field.
+
+In the PRX mode, ESB tries to use all available time provided by the MPSL timeslot.
+It must not be used with any other constantly listening protocol.
+When using concurrent operation in PRX mode, the packet delivery rate might be lower and require more retransmissions.
+This depends strongly on other systems using timeslots.
+
+All timeslots requested by ESB have a priority as specified in :c:enumerator:`MPSL_TIMESLOT_PRIORITY_NORMAL`.
+
+The ESB Monitor mode is not supported.
+
 Setting up an ESB application
 =============================
 
@@ -155,13 +188,15 @@ Perform the following steps to set up an application to send and receive packets
    * :c:func:`esb_set_rf_channel`
    * :c:func:`esb_set_bitrate`
 
-#. Make sure that the high-frequency clock is running:
+#. Make sure that the high-frequency clock is running before starting radio activity.
+   There are two ways to handle this:
 
-   .. code-block:: c
+   * **Automatic:** Enable the :kconfig:option:`CONFIG_ESB_CLOCK_INIT` Kconfig option.
+     When enabled, the :c:func:`esb_init` function automatically starts the required high-frequency clock and applies platform-specific errata workarounds.
+     Calling the :c:func:`esb_disable` function automatically stops the clocks and reverts the workarounds.
 
-      NRF_CLOCK->EVENTS_HFCLKSTARTED = 0;
-      NRF_CLOCK->TASKS_HFCLKSTART = 1;
-      while (NRF_CLOCK->EVENTS_HFCLKSTARTED == 0);
+   * **Manual:** Leave the :kconfig:option:`CONFIG_ESB_CLOCK_INIT` Kconfig option disabled (default).
+     The application is responsible for starting the required high-frequency clock and applying platform-specific errata workarounds before calling :c:func:`esb_init`.
 
 #. Start sending or receiving packets:
 
@@ -339,10 +374,12 @@ If you are sure that you do not require support for revision 2 chips, you may re
 Examples
 ========
 
-The |NCS| provides the following three samples that show how to use the ESB protocol:
+The |NCS| provides the following samples that show how to use the ESB protocol:
 
 * :ref:`esb_ptx`
+* :ref:`esb_ptx_ble`
 * :ref:`esb_prx`
+* :ref:`esb_prx_ble`
 * :ref:`esb_monitor`
 
 .. _esb_fast_ramp_up:

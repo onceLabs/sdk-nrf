@@ -50,6 +50,11 @@ It schedules the system wake-up from the system-off state in advance of the next
 
 Because the warm-boot latency is compensated by the System Controller, from a local CPU's perspective, the latency when restoring from the local-off state and the system-off state is expected to be the same.
 
+The MRAM auto-powerdown feature (``MRAMC.POWER.AUTOPOWERDOWN``), which the System Controller configures, trades power usage for latency.
+If you run with MRAM auto-powerdown disabled, MRAM stays powered on.
+That improves latency for MRAM-related wake-up and access, at the cost of higher power consumption because the memory is not allowed to power down when idle.
+For more information on how MRAM power state affects wake-up latency, see :ref:`ug_nrf54h20_architecture_pm`.
+
 Latency in local domains
 ------------------------
 
@@ -86,7 +91,8 @@ Locality principle
 
 Power optimization is driven by keeping execution and data access local:
 
-* Prefer executing code from local RAM (TCM/local SRAM) within the active core's logical domain.
+* Prefer executing code from local RAM (Tightly Coupled Memory (TCM)/local SRAM) within the active core's logical domain.
+  Using TCM is recommended for achieving the lowest power consumption.
 * Minimize accesses to MRAM (global non-volatile memory) to avoid waking other domains and incurring cache refill energy.
 * Batch work: Gather peripheral data locally (auxiliary cores) and hand off larger buffers to high-performance cores for computation, instead of driving peripherals directly from high-performance cores.
 
@@ -99,6 +105,7 @@ Accessing peripherals from these cores expands the active footprint by adding ad
 Recommendations:
 
 * Use auxiliary or peripheral-oriented cores (for example, PPR- or FLPR-type helper cores) to perform SPI, I2C, ADC, or UART transactions, local preprocessing, and DMA into local RAM.
+* For slow-domain peripheral access, use PPR for best performance and power optimization.
 * Signal (IPC or shared memory flag) the application or radio core only when a batch of data is ready.
 * Avoid fine-grained peripheral polling from high-performance cores.
   Use the following instead:
@@ -124,8 +131,8 @@ Local and global wake-up planning
 
 On local domain wake-ups (suspend-to-RAM/suspend-to-idle), schedule GRTC events early enough to cover the following latencies:
 
-  * Core restore latency (cache, context).
-  * Software module restore latency (driver reconfiguration).
+* Core restore latency (cache, context).
+* Software module restore latency (driver reconfiguration).
 
 Integration checklist
 ---------------------
@@ -133,6 +140,7 @@ Integration checklist
 For optimal power management integration, follow these guidelines:
 
 * Place time-critical ISR code and frequently used data structures in local RAM sections (see code/data relocation).
+* Use TCM for the lowest power consumption.
 * Profile cache miss sources.
   Reduce MRAM fetches by relocating hot code paths.
 * Disable MRAM latency manager (set :kconfig:option:`CONFIG_MRAM_LATENCY` to ``n`` and :kconfig:option:`CONFIG_MRAM_LATENCY_AUTO_REQ` to ``n``) to allow MRAM power gating.
@@ -202,20 +210,23 @@ Recommended Kconfig configuration
 
 For applications running on either the application core or the radio core, set the following Kconfig options:
 
-  * :kconfig:option:`CONFIG_PM` to ``y``
-  * :kconfig:option:`CONFIG_POWEROFF` to ``y``
+* :kconfig:option:`CONFIG_PM` to ``y``
+* :kconfig:option:`CONFIG_POWEROFF` to ``y``
+
+These options automatically enable :kconfig:option:`CONFIG_PM_DEVICE_RUNTIME`, which is required to manage the energy states of individual devices.
 
 Consider also the following recommendations:
 
-  * Disable all unused peripherals before entering sleep (Zephyr's API does this automatically when supported).
-  * Build and program an empty image on any unused core to release shared resources.
-  * If one or more specific sleep states are not desired, disable them in the devicetree by setting their status to ``disabled``:
+* Disable all unused peripherals before entering sleep.
+  When supported, Zephyr's API automatically handles this by using the PM device runtime.
+* Build and program an empty image on any unused core to release shared resources.
+* If one or more specific sleep states are not desired, disable them in the devicetree by setting their status to ``disabled``:
 
-    .. code-block:: dts
+  .. code-block:: dts
 
-       &s2ram {
-               status = "disabled";
-       };
+     &s2ram {
+             status = "disabled";
+            };
 
 .. _ug_nrf54h20_pm_optimizations_bootloader:
 
@@ -232,8 +243,8 @@ This option integrates the S2RAM resume bridge into the start-up code.
 
 Also ensure that your board's DTS file includes the following Zephyr nodes, which describe the linker sections used:
 
-* a ``zephyr,memory-region`` compatible node labeled ``mcuboot_s2ram``, with a size of 8 bytes, used for placing MCUboot's S2RAM magic variable.
-* a ``zephyr,memory-region`` compatible node labeled ``pm_s2ram_stack``, with a size of 16 bytes.
+* A ``zephyr,memory-region`` compatible node labeled ``mcuboot_s2ram``, with a size of 8 bytes, used for placing MCUboot's S2RAM magic variable.
+* A ``zephyr,memory-region`` compatible node labeled ``pm_s2ram_stack``, with a size of 16 bytes.
   This region is used as the program stack by MCUboot during S2RAM resume.
 
 Example DTS snippet:
@@ -265,6 +276,9 @@ The following recommendations help optimize memory placement and cache usage to 
 
 * Relocate frequently accessed code and data to local RAM to avoid waking global domains, especially MRAM, which uses high power.
   For more information, see the :ref:`zephyr:code_data_relocation` page.
+* Execute the radio core image from TCM.
+  This is recommended for the lowest power consumption.
+* Limit the use of Global RAM (GRAM) in your application design to optimize power consumption.
 * Profile L1 cache usage to minimize MRAM accesses.
   For more information, see ``nrf_cache_hal`` in the `nrfx API documentation`_.
 * Configure the MRAM latency manager:
@@ -275,6 +289,34 @@ The following recommendations help optimize memory placement and cache usage to 
     * ``y`` allows requesting low latency MRAM when needed.
 
   * :kconfig:option:`CONFIG_MRAM_LATENCY_AUTO_REQ` set to ``n`` prevents MRAM from always being in low latency/higher current mode.
+
+Execute radio code from TCM
+---------------------------
+
+You can configure the radio core firmware to execute from the Tightly Coupled Memory (TCM), which is the radio core local RAM.
+
+Accessing TCM consumes less energy and provides faster execution than accessing MRAM.
+This configuration can improve application energy efficiency, depending on the amount of radio traffic in your application.
+Higher radio usage results in more significant power savings.
+However, if your application keeps the application core active for significantly longer periods than the radio core, the power savings from executing the radio core firmware from TCM might be negligible.
+In this case, MRAM remains powered regardless of the radio core configuration.
+Therefore, executing the radio core firmware from TCM provides no additional benefit.
+To enable code execution from TCM on the nRF54H20 radio core, follow the steps as described in detail in the :ref:`idle_relocated_tcm_sample` sample.
+The sample demonstrates how to configure the memory map in the devicetree, how to use :ref:`zephyr:sysbuild` to add the ``radio_loader`` image, and how this configuration integrates with MCUboot.
+When you configure your application to execute the radio firmware from the TCM, the build system generates two images for the radio core:
+
+* The ``radio_loader`` image.
+* The radio core firmware image, built with the :kconfig:option:`CONFIG_XIP` option set to ``n``, linked against the TCM partition, and relocated to MRAM using the :kconfig:option:`CONFIG_BUILD_OUTPUT_ADJUST_LMA` option.
+
+The linker places both images adjacent to each other.
+At application boot, the radio core first executes the radio loader firmware.
+The radio loader copies the radio core firmware to TCM and then jumps to the boot address of the copied image.
+If your application uses the MCUboot bootloader in *Direct-XIP* mode, you can relocate the radio core firmware to TCM by using either merged-slot mode or manifest mode.
+In both cases, the build system merges the radio loader and the radio core firmware images into a single image.
+The bootloader then interprets them as a single image.
+
+.. note::
+    To ensure that the radio core executes code from TCM, the entire image, including all data sections, must fit within the local RAM region of the radio core (192 KB).
 
 Peripheral and clock recommendations
 ====================================

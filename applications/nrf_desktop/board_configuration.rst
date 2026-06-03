@@ -126,7 +126,7 @@ Sample mouse or keyboard (``nrf54l15dk/nrf54l05/cpuapp``)
         All of the ``release`` configurations enable hardware cryptography for the MCUboot bootloader.
         The application image is verified using a pure ED25519 signature.
         The public key that MCUboot uses for validating the application image is securely stored in the hardware Key Management Unit (KMU).
-        For more details on nRF54L Series cryptography, see :ref:`ug_nrf54l_cryptography`.
+        For more details about KMU, see :ref:`ug_kmu_guides`.
       * The board supports the ``release`` :ref:`nrf_desktop_bluetooth_guide_fast_pair` configuration that acts as a mouse  (``release_fast_pair`` file suffix).
 
 Sample mouse or keyboard (``nrf54l15dk/nrf54l10/cpuapp``)
@@ -145,7 +145,7 @@ Sample mouse or keyboard (``nrf54l15dk/nrf54l10/cpuapp``)
         All of the configurations enable hardware cryptography for the MCUboot bootloader.
         The application image is verified using a pure ED25519 signature.
         The public key that MCUboot uses for validating the application image is securely stored in the hardware Key Management Unit (KMU).
-        For more details on nRF54L Series cryptography, see :ref:`ug_nrf54l_cryptography`.
+        For more details about KMU, see :ref:`ug_kmu_guides`.
       * The board supports the ``debug`` :ref:`nrf_desktop_bluetooth_guide_fast_pair` configuration that acts as a mouse (``fast_pair`` file suffix).
         The configuration uses the MCUboot bootloader built in the direct-xip mode (``MCUBOOT+XIP``), and supports firmware updates using the :ref:`nrf_desktop_dfu` and :ref:`nrf_desktop_dfu_mcumgr`.
 
@@ -165,11 +165,11 @@ Sample mouse or keyboard (``nrf54l15dk/nrf54l15/cpuapp``)
         All of the configurations enable hardware cryptography for the MCUboot bootloader.
         The application image is verified using a pure ED25519 signature.
         The public key that MCUboot uses for validating the application image is securely stored in the hardware Key Management Unit (KMU).
-        For more details on nRF54L Series cryptography, see :ref:`ug_nrf54l_cryptography`.
+        For more details about KMU, see :ref:`ug_kmu_guides`.
       * The board supports the ``debug`` :ref:`nrf_desktop_bluetooth_guide_fast_pair` configuration that acts as a mouse (``fast_pair`` file suffix).
         The configuration uses the MCUboot bootloader built in the direct-xip mode (``MCUBOOT+XIP``), and supports firmware updates using the :ref:`nrf_desktop_dfu` and :ref:`nrf_desktop_dfu_mcumgr`.
 
-Sample mouse (``nrf54lm20dk/nrf54lm20a/cpuapp``)
+Sample mouse (``nrf54lm20dk/nrf54lm20a/cpuapp``, ``nrf54lm20dk/nrf54lm20b/cpuapp``)
       * The configuration uses the nRF54LM20 DK.
       * The build types allow to build the application as a mouse.
       * Inputs are simulated based on the hardware button presses.
@@ -184,11 +184,24 @@ Sample mouse (``nrf54lm20dk/nrf54lm20a/cpuapp``)
         All of the configurations enable hardware cryptography for the MCUboot bootloader.
         The application image is verified using a pure ED25519 signature.
         The public key that MCUboot uses for validating the application image is securely stored in the hardware Key Management Unit (KMU).
-        For more details on nRF54L Series cryptography, see :ref:`ug_nrf54l_cryptography`.
+        For more details about KMU, see :ref:`ug_kmu_guides`.
       * The ``ram_load`` and ``release_ram_load`` configurations use the MCUboot bootloader built in the RAM load mode (``MCUBOOT``) and support firmware updates using the :ref:`nrf_desktop_dfu`.
         Configurations in this bootloader mode use the same security features as direct-xip mode (``MCUBOOT+XIP``), including hardware cryptography, signature type, and public key storage.
         The application code is executed from the RAM in this mode to improve the HID report rate over USB.
         For more details on the RAM load mode, see the MCUboot :ref:`nrf_desktop_configuring_mcuboot_bootloader_ram_load` documentation section.
+
+Sample mouse or keyboard (``nrf54ls05dk/nrf54ls05b/cpuapp``)
+      * The configuration uses the nRF54LS05 DK.
+      * The build types allow to build the application as a mouse or a keyboard.
+      * Inputs are simulated based on the hardware button presses.
+      * Only Bluetooth LE transport is enabled.
+        Bluetooth LE is configured to use Nordic Semiconductor's SoftDevice Link Layer and Low Latency Packet Mode (LLPM).
+      * The nRF54LS05 SoC does not have hardware cryptography acceleration or Key Management Unit (KMU).
+        Software-based cryptography is used instead.
+      * The ``debug`` configurations do not use the bootloader due to memory size limits (508 KB RRAM).
+        In the ``debug`` configurations, logs are provided through the UART.
+      * The ``release`` configurations use the MCUboot bootloader built in the direct-xip mode (``MCUBOOT+XIP``) and support firmware updates using the :ref:`nrf_desktop_dfu`.
+        The application image is verified using a pure ED25519 signature with software cryptography.
 
 Sample mouse or dongle (``nrf54h20dk/nrf54h20/cpuapp``)
       * The configuration uses the nRF54H20 DK.
@@ -207,5 +220,7 @@ Sample mouse or dongle (``nrf54h20dk/nrf54h20/cpuapp``)
         All configurations enable hardware cryptography for the MCUboot bootloader.
         The MCUboot bootloader uses the :ref:`ug_crypto_architecture_implementation_standards_ironside` for hardware cryptography.
         The application image is verified using a pure ED25519 signature.
+        The public key that MCUboot uses for validating the application image is securely stored in the Internal Trusted Storage (ITS).
+        For more details about secure storage on the nRF54H20, see :ref:`ug_nrf54h20_ironside_secure_storage`.
         In all configurations, the MCUboot bootloader uses a merged image slot that combines both application and radio core images.
         For more details on nRF54H Series DFU, see :ref:`ug_nrf54h20_mcuboot_dfu`.

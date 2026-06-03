@@ -264,104 +264,109 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                * - HSS Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_HSS_PUBLIC_KEY`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - LMS Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_LMS_PUBLIC_KEY`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - XMSS Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_XMSS_PUBLIC_KEY`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - XMSS-MT Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_XMSS_MT_PUBLIC_KEY`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA-44
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_DSA_KEY_SIZE_44`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA-65
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_DSA_KEY_SIZE_65`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA-87
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_DSA_KEY_SIZE_87`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA Key Pair Import
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_IMPORT`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA Key Pair Export
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_EXPORT`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA Key Pair Generate
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_GENERATE`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA Key Pair Derive
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_DERIVE`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_DSA_PUBLIC_KEY`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM-512
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_KEM_KEY_SIZE_512`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM-768
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_KEM_KEY_SIZE_768`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM-1024
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_KEM_KEY_SIZE_1024`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM Key Pair Import
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_IMPORT`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM Key Pair Export
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_EXPORT`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM Key Pair Generate
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_GENERATE`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM Key Pair Derive
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_DERIVE`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_PUBLIC_KEY`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - ASCON
+                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ASCON`
+                 - Experimental
+                 - Experimental
+                 - Experimental
 
    .. tab:: nRF53 Series
 
@@ -534,64 +539,67 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                * - HSS Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_HSS_PUBLIC_KEY`
-                 - Supported
+                 - Experimental
                * - LMS Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_LMS_PUBLIC_KEY`
-                 - Supported
+                 - Experimental
                * - XMSS Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_XMSS_PUBLIC_KEY`
-                 - Supported
+                 - Experimental
                * - XMSS-MT Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_XMSS_MT_PUBLIC_KEY`
-                 - Supported
+                 - Experimental
                * - ML-DSA-44
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_DSA_KEY_SIZE_44`
-                 - Supported
+                 - Experimental
                * - ML-DSA-65
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_DSA_KEY_SIZE_65`
-                 - Supported
+                 - Experimental
                * - ML-DSA-87
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_DSA_KEY_SIZE_87`
-                 - Supported
+                 - Experimental
                * - ML-DSA Key Pair Import
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_IMPORT`
-                 - Supported
+                 - Experimental
                * - ML-DSA Key Pair Export
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_EXPORT`
-                 - Supported
+                 - Experimental
                * - ML-DSA Key Pair Generate
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_GENERATE`
-                 - Supported
+                 - Experimental
                * - ML-DSA Key Pair Derive
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_DERIVE`
-                 - Supported
+                 - Experimental
                * - ML-DSA Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_DSA_PUBLIC_KEY`
-                 - Supported
+                 - Experimental
                * - ML-KEM-512
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_KEM_KEY_SIZE_512`
-                 - Supported
+                 - Experimental
                * - ML-KEM-768
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_KEM_KEY_SIZE_768`
-                 - Supported
+                 - Experimental
                * - ML-KEM-1024
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_KEM_KEY_SIZE_1024`
-                 - Supported
+                 - Experimental
                * - ML-KEM Key Pair Import
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_IMPORT`
-                 - Supported
+                 - Experimental
                * - ML-KEM Key Pair Export
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_EXPORT`
-                 - Supported
+                 - Experimental
                * - ML-KEM Key Pair Generate
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_GENERATE`
-                 - Supported
+                 - Experimental
                * - ML-KEM Key Pair Derive
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_DERIVE`
-                 - Supported
+                 - Experimental
                * - ML-KEM Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_PUBLIC_KEY`
-                 - Supported
+                 - Experimental
+               * - ASCON
+                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ASCON`
+                 - Experimental
 
    .. tab:: nRF54H Series
 
@@ -602,7 +610,7 @@ The options are grouped by Series and drivers available for the device Series, a
          .. tab:: CRACEN
 
             The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Element firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -715,8 +723,8 @@ The options are grouped by Series and drivers available for the device Series, a
                * - ML-KEM Public Key
                  - ``PSA_WANT_KEY_TYPE_ML_KEM_PUBLIC_KEY``
                  - --
-               * - WPA3-SAE PT key
-                 - ``PSA_WANT_KEY_TYPE_WPA3_SAE_PT``
+               * - WPA3-SAE key
+                 - ``PSA_WANT_KEY_TYPE_WPA3_SAE``
                  - --
 
 
@@ -725,7 +733,7 @@ The options are grouped by Series and drivers available for the device Series, a
       The following tables list the supported key types for nRF54L Series devices.
 
       .. note::
-         Only some of these key types can be :ref:`stored in the Key Management Unit (KMU) <ug_nrf54l_crypto_kmu_supported_key_types>`.
+         Only some of these key types can be :ref:`stored in the Key Management Unit (KMU) <ug_kmu_guides_supported_key_types>`.
 
       .. tabs::
 
@@ -741,93 +749,135 @@ The options are grouped by Series and drivers available for the device Series, a
                 - nRF54L10
                 - nRF54L15
                 - nRF54LM20A
+                - nRF54LM20B
                 - nRF54LV10A
+                - nRF54LS05A
+                - nRF54LS05B
               * - AES
                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_AES`
                 - Supported
                 - Supported
                 - Supported
+                - Supported
+                - Supported
                 - Experimental
-                - Experimental
+                - --
+                - --
               * - Chacha20
                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_CHACHA20`
                 - Supported
                 - Supported
                 - Supported
+                - Supported
+                - Supported
                 - Experimental
-                - Experimental
+                - --
+                - --
               * - ECC Key Pair Import
                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_IMPORT`
                 - Supported
                 - Supported
                 - Supported
+                - Supported
+                - Supported
                 - Experimental
-                - Experimental
+                - --
+                - --
               * - ECC Key Pair Export
                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_EXPORT`
                 - Supported
                 - Supported
                 - Supported
+                - Supported
+                - Supported
                 - Experimental
-                - Experimental
+                - --
+                - --
               * - ECC Key Pair Generate
                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_GENERATE`
                 - Supported
                 - Supported
                 - Supported
+                - Supported
+                - Supported
                 - Experimental
-                - Experimental
+                - --
+                - --
               * - ECC Key Pair Derive
                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_DERIVE`
                 - Supported
                 - Supported
                 - Supported
+                - Supported
+                - Supported
                 - Experimental
-                - Experimental
+                - --
+                - --
               * - ECC Public Key
                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ECC_PUBLIC_KEY`
                 - Supported
                 - Supported
                 - Supported
+                - Supported
+                - Supported
                 - Experimental
-                - Experimental
+                - --
+                - --
               * - RSA Key Pair Import
                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_IMPORT`
                 - Supported
                 - Supported
                 - Supported
+                - Supported
+                - Supported
                 - Experimental
-                - Experimental
+                - --
+                - --
               * - RSA Key Pair Export
                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_EXPORT`
                 - Supported
                 - Supported
                 - Supported
+                - Supported
+                - Supported
                 - Experimental
-                - Experimental
+                - --
+                - --
               * - RSA Key Pair Generate
                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_GENERATE`
                 - Supported
                 - Supported
                 - Supported
+                - Supported
+                - Supported
                 - Experimental
-                - Experimental
+                - --
+                - --
               * - RSA Key Pair Derive
                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_DERIVE`
                 - Supported
                 - Supported
                 - Supported
+                - Supported
+                - Supported
                 - Experimental
-                - Experimental
+                - --
+                - --
               * - RSA Public Key
                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_RSA_PUBLIC_KEY`
                 - Supported
                 - Supported
                 - Supported
+                - Supported
+                - Supported
                 - Experimental
-                - Experimental
+                - --
+                - --
               * - XChaCha20
                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_XCHACHA20`
+                - --
+                - --
+                - --
                 - --
                 - --
                 - --
@@ -838,10 +888,16 @@ The options are grouped by Series and drivers available for the device Series, a
                 - Supported
                 - Supported
                 - Supported
+                - Supported
+                - Supported
                 - Experimental
-                - Experimental
+                - --
+                - --
               * - HSS Public Key
                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_HSS_PUBLIC_KEY`
+                - --
+                - --
+                - --
                 - --
                 - --
                 - --
@@ -854,8 +910,14 @@ The options are grouped by Series and drivers available for the device Series, a
                 - --
                 - --
                 - --
+                - --
+                - --
+                - --
               * - XMSS Public Key
                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_XMSS_PUBLIC_KEY`
+                - --
+                - --
+                - --
                 - --
                 - --
                 - --
@@ -868,8 +930,14 @@ The options are grouped by Series and drivers available for the device Series, a
                 - --
                 - --
                 - --
+                - --
+                - --
+                - --
               * - ML-DSA-44
                 - :kconfig:option:`CONFIG_PSA_WANT_ML_DSA_KEY_SIZE_44`
+                - --
+                - --
+                - --
                 - --
                 - --
                 - --
@@ -882,8 +950,14 @@ The options are grouped by Series and drivers available for the device Series, a
                 - --
                 - --
                 - --
+                - --
+                - --
+                - --
               * - ML-DSA-87
                 - :kconfig:option:`CONFIG_PSA_WANT_ML_DSA_KEY_SIZE_87`
+                - --
+                - --
+                - --
                 - --
                 - --
                 - --
@@ -896,8 +970,14 @@ The options are grouped by Series and drivers available for the device Series, a
                 - --
                 - --
                 - --
+                - --
+                - --
+                - --
               * - ML-DSA Key Pair Export
                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_EXPORT`
+                - --
+                - --
+                - --
                 - --
                 - --
                 - --
@@ -910,8 +990,14 @@ The options are grouped by Series and drivers available for the device Series, a
                 - --
                 - --
                 - --
+                - --
+                - --
+                - --
               * - ML-DSA Key Pair Derive
                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_DERIVE`
+                - --
+                - --
+                - --
                 - --
                 - --
                 - --
@@ -924,8 +1010,14 @@ The options are grouped by Series and drivers available for the device Series, a
                 - --
                 - --
                 - --
+                - --
+                - --
+                - --
               * - ML-KEM-512
                 - :kconfig:option:`CONFIG_PSA_WANT_ML_KEM_KEY_SIZE_512`
+                - --
+                - --
+                - --
                 - --
                 - --
                 - --
@@ -938,8 +1030,14 @@ The options are grouped by Series and drivers available for the device Series, a
                 - --
                 - --
                 - --
+                - --
+                - --
+                - --
               * - ML-KEM-1024
                 - :kconfig:option:`CONFIG_PSA_WANT_ML_KEM_KEY_SIZE_1024`
+                - --
+                - --
+                - --
                 - --
                 - --
                 - --
@@ -952,8 +1050,14 @@ The options are grouped by Series and drivers available for the device Series, a
                 - --
                 - --
                 - --
+                - --
+                - --
+                - --
               * - ML-KEM Key Pair Export
                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_EXPORT`
+                - --
+                - --
+                - --
                 - --
                 - --
                 - --
@@ -966,8 +1070,14 @@ The options are grouped by Series and drivers available for the device Series, a
                 - --
                 - --
                 - --
+                - --
+                - --
+                - --
               * - ML-KEM Key Pair Derive
                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_DERIVE`
+                - --
+                - --
+                - --
                 - --
                 - --
                 - --
@@ -980,13 +1090,19 @@ The options are grouped by Series and drivers available for the device Series, a
                 - --
                 - --
                 - --
-              * - WPA3-SAE PT key
-                - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_WPA3_SAE_PT`
+                - --
+                - --
+                - --
+              * - WPA3-SAE key
+                - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_WPA3_SAE`
                 - Experimental
                 - Experimental
                 - Experimental
                 - Experimental
                 - Experimental
+                - Experimental
+                - --
+                - --
 
          .. tab:: nrf_oberon
 
@@ -1000,9 +1116,15 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - AES
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_AES`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -1015,8 +1137,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - ECC Key Pair Import
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_IMPORT`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -1029,8 +1157,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - ECC Key Pair Generate
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_GENERATE`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -1043,8 +1177,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - ECC Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ECC_PUBLIC_KEY`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -1057,8 +1197,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - RSA Key Pair Export
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_EXPORT`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -1071,8 +1217,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - RSA Key Pair Derive
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_DERIVE`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -1085,8 +1237,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - XChaCha20
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_XCHACHA20`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -1099,148 +1257,224 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - HSS Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_HSS_PUBLIC_KEY`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - LMS Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_LMS_PUBLIC_KEY`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - XMSS Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_XMSS_PUBLIC_KEY`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - XMSS-MT Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_XMSS_MT_PUBLIC_KEY`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA-44
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_DSA_KEY_SIZE_44`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA-65
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_DSA_KEY_SIZE_65`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA-87
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_DSA_KEY_SIZE_87`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA Key Pair Import
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_IMPORT`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA Key Pair Export
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_EXPORT`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA Key Pair Generate
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_GENERATE`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA Key Pair Derive
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_DERIVE`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_DSA_PUBLIC_KEY`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM-512
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_KEM_KEY_SIZE_512`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM-768
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_KEM_KEY_SIZE_768`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM-1024
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_KEM_KEY_SIZE_1024`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM Key Pair Import
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_IMPORT`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM Key Pair Export
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_EXPORT`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM Key Pair Generate
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_GENERATE`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM Key Pair Derive
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_DERIVE`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_PUBLIC_KEY`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - WPA3-SAE PT key
-                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_WPA3_SAE_PT`
+                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_WPA3_SAE`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - ASCON
+                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ASCON`
+                 - Experimental
+                 - Experimental
+                 - Experimental
                  - Experimental
                  - Experimental
                  - Experimental
@@ -1568,124 +1802,130 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                * - HSS Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_HSS_PUBLIC_KEY`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - LMS Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_LMS_PUBLIC_KEY`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - XMSS Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_XMSS_PUBLIC_KEY`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - XMSS-MT Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_XMSS_MT_PUBLIC_KEY`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA-44
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_DSA_KEY_SIZE_44`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA-65
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_DSA_KEY_SIZE_65`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA-87
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_DSA_KEY_SIZE_87`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA Key Pair Import
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_IMPORT`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA Key Pair Export
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_EXPORT`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA Key Pair Generate
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_GENERATE`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA Key Pair Derive
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_DERIVE`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-DSA Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_DSA_PUBLIC_KEY`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM-512
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_KEM_KEY_SIZE_512`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM-768
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_KEM_KEY_SIZE_768`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM-1024
                  - :kconfig:option:`CONFIG_PSA_WANT_ML_KEM_KEY_SIZE_1024`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM Key Pair Import
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_IMPORT`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM Key Pair Export
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_EXPORT`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM Key Pair Generate
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_GENERATE`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM Key Pair Derive
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_DERIVE`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - ML-KEM Public Key
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_PUBLIC_KEY`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - ASCON
+                 - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ASCON`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
 
 Key management
 --------------
@@ -1864,7 +2104,7 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                    | :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_GENERATE`
                    | :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_DERIVE`
                    | :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_RSA_PUBLIC_KEY`
-                   | :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_WPA3_SAE_PT`
+                   | :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_WPA3_SAE`
 
          .. tab:: nrf_oberon
 
@@ -1908,7 +2148,7 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                    | :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_GENERATE`
                    | :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_DERIVE`
                    | :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ML_KEM_PUBLIC_KEY`
-                   | :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_WPA3_SAE_PT`
+                   | :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_WPA3_SAE`
 
    .. tab:: nRF91 Series
 
@@ -1994,7 +2234,7 @@ The options are grouped by Series and drivers available for the device Series, a
 .. note::
    Key size configuration is supported as described in `AES key size configuration`_, for all algorithms except the stream cipher.
 
-   The :ref:`nrf_security_drivers_cc3xx` is limited to AES key sizes of 128 bits on devices with Arm CryptoCell CC310 (nrf_cc310).
+   The :ref:`nrf_security_drivers_cc3xx` is limited to AES key sizes of 128 bits on devices with Arm CryptoCell CC310.
 
 .. tabs::
 
@@ -2145,7 +2385,7 @@ The options are grouped by Series and drivers available for the device Series, a
          .. tab:: CRACEN
 
             The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Element firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -2194,37 +2434,55 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - ECB no padding
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_ECB_NO_PADDING`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - CBC no padding
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_CBC_NO_PADDING`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - CBC PKCS#7 padding
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_CBC_PKCS7`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - CTR
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_CTR`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - CCM* no tag
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_CCM_STAR_NO_TAG`
+                 - --
+                 - --
+                 - --
                  - --
                  - --
                  - --
@@ -2235,12 +2493,15 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
 
             .. note::
 
-               The following limitations apply for nRF54LM20A and nRF54LV10A when using the CRACEN driver:
+               The following limitations apply for nRF54LM20A, nRF54LM20B, and nRF54LV10A when using the CRACEN driver:
 
                * 192-bit keys are not supported.
                  See also :ref:`ug_crypto_supported_features_aes_key_sizes`.
@@ -2257,9 +2518,15 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - ECB no padding
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_ECB_NO_PADDING`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -2272,8 +2539,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - CBC PKCS#7 padding
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_CBC_PKCS7`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -2286,6 +2559,9 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - CCM* no tag
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_CCM_STAR_NO_TAG`
                  - Supported
@@ -2293,8 +2569,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - Stream cipher
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_STREAM_CIPHER`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -2653,7 +2935,7 @@ The options are grouped by Series and drivers available for the device Series, a
          .. tab:: CRACEN
 
             The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Element firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -2686,14 +2968,20 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - ECDH
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_ECDH`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
 
          .. tab:: nrf_oberon
 
@@ -2707,9 +2995,15 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - ECDH
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_ECDH`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -2950,9 +3244,15 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - ML-KEM
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_ML_KEM`
+                 - Experimental
+                 - Experimental
+                 - Experimental
                  - Experimental
                  - Experimental
                  - Experimental
@@ -3139,6 +3439,11 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+               * - WPA3-SAE hash-to-element
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_WPA3_SAE_H2E`
+                 - --
+                 - --
+                 - --
 
    .. tab:: nRF53 Series
 
@@ -3185,6 +3490,9 @@ The options are grouped by Series and drivers available for the device Series, a
                * - SP 800-108 HMAC counter mode
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SP800_108_COUNTER_HMAC`
                  - Supported
+               * - WPA3-SAE hash-to-element
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_WPA3_SAE_H2E`
+                 - --
 
    .. tab:: nRF54H Series
 
@@ -3195,7 +3503,7 @@ The options are grouped by Series and drivers available for the device Series, a
          .. tab:: CRACEN
 
             The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Element firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -3236,7 +3544,9 @@ The options are grouped by Series and drivers available for the device Series, a
                * - SP 800-108 HMAC counter mode
                  - ``PSA_WANT_ALG_SP800_108_COUNTER_HMAC``
                  - --
-
+               * - WPA3-SAE hash-to-element
+                 - ``PSA_WANT_ALG_WPA3_SAE_H2E``
+                 - --
 
    .. tab:: nRF54L Series
 
@@ -3256,77 +3566,120 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - HKDF
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_HKDF`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - HKDF-Extract
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_HKDF_EXTRACT`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - HKDF-Expand
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_HKDF_EXPAND`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - PBKDF2-HMAC
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_PBKDF2_HMAC`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - PBKDF2-AES-CMAC-PRF-128
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_PBKDF2_AES_CMAC_PRF_128`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - TLS 1.2 PRF
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_TLS12_PRF`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - TLS 1.2 PSK to MS
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_TLS12_PSK_TO_MS`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - TLS 1.2 EC J-PAKE to PMS
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_TLS12_ECJPAKE_TO_PMS`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - SP 800-108r1 CMAC w/counter
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SP800_108_COUNTER_CMAC`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - SP 800-108 HMAC counter mode
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SP800_108_COUNTER_HMAC`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Experimental
+                 - --
+                 - --
+               * - WPA3-SAE hash-to-element
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_WPA3_SAE_H2E`
                  - Experimental
                  - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - --
+                 - --
 
          .. tab:: nrf_oberon
 
@@ -3340,9 +3693,15 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - HKDF
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_HKDF`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -3355,8 +3714,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - HKDF-Expand
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_HKDF_EXPAND`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -3369,8 +3734,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - PBKDF2-AES-CMAC-PRF-128
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_PBKDF2_AES_CMAC_PRF_128`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -3383,8 +3754,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - TLS 1.2 PSK to MS
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_TLS12_PSK_TO_MS`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -3397,8 +3774,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - SP 800-108r1 CMAC w/counter
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SP800_108_COUNTER_CMAC`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -3411,6 +3794,19 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+               * - WPA3-SAE hash-to-element
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_WPA3_SAE_H2E`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
 
    .. tab:: nRF91 Series
 
@@ -3490,6 +3886,12 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+               * - WPA3-SAE hash-to-element
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_WPA3_SAE_H2E`
+                 - --
+                 - --
+                 - --
+                 - --
 
 Key derivation function driver
 ------------------------------
@@ -3622,6 +4024,187 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_SP800_108_COUNTER_CMAC`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_SP800_108_COUNTER_HMAC`
 
+.. _ug_crypto_supported_features_key_wrap_algorithms:
+
+Key wrapping algorithms
+=======================
+
+The following tables show the ``CONFIG_PSA_WANT_*`` Kconfig options for configuring AES key wrapping algorithms that Oberon PSA Crypto should add support for in the application at compile time.
+Based on this setting and the corresponding ``CONFIG_PSA_USE_*`` Kconfig option, Oberon PSA Crypto selects the most appropriate driver for the supported AES key wrapping algorithms.
+
+The options are grouped by Series and drivers available for the device Series, and support level for each device is listed.
+
+.. tabs::
+
+   .. tab:: nRF52 Series
+
+      The following tables list the supported AES key wrapping algorithms for nRF52 Series devices.
+
+      .. tabs::
+
+         .. tab:: nrf_oberon
+
+            .. list-table:: Key wrapping support (nrf_oberon driver) - nRF52 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - Key wrapping algorithm
+                 - Configuration option
+                 - nRF52832
+                 - nRF52833
+                 - nRF52840
+               * - AES Key wrap (AES-KW)
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_AES_KW`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - AES Key wrap with Padding (AES-KWP)
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_AES_KWP`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+
+   .. tab:: nRF53 Series
+
+      The following tables list the supported AES key wrapping algorithms for nRF53 Series devices.
+
+      .. tabs::
+
+         .. tab:: nrf_oberon
+
+            .. list-table:: Key wrapping support (nrf_oberon driver) - nRF53 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - Key wrapping algorithm
+                 - Configuration option
+                 - nRF5340
+               * - AES Key wrap (AES-KW)
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_AES_KW`
+                 - Experimental
+               * - AES Key wrap with Padding (AES-KWP)
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_AES_KWP`
+                 - Experimental
+
+   .. tab:: nRF54L Series
+
+      The following tables list the supported AES key wrapping algorithms for nRF54L Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            .. list-table:: Key wrapping support (CRACEN driver) - nRF54L Series
+               :header-rows: 1
+               :widths: auto
+
+               * - Key wrapping algorithm
+                 - Configuration option
+                 - nRF54L05
+                 - nRF54L10
+                 - nRF54L15
+                 - nRF54LM20A
+                 - nRF54LM20B
+                 - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
+               * - AES Key wrap (AES-KW)
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_AES_KW`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental (with exceptions, see note)
+                 - Experimental (with exceptions, see note)
+                 - Experimental (with exceptions, see note)
+                 - --
+                 - --
+               * - AES Key wrap with Padding (AES-KWP)
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_AES_KWP`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental (with exceptions, see note)
+                 - Experimental (with exceptions, see note)
+                 - Experimental (with exceptions, see note)
+                 - --
+                 - --
+
+            .. note::
+
+               The following limitations apply for nRF54LM20A, nRF54LM20B, and nRF54LV10A when using the CRACEN driver:
+
+               * 192-bit keys are not supported.
+                 See also :ref:`ug_crypto_supported_features_aes_key_sizes`.
+
+         .. tab:: nrf_oberon
+
+            .. list-table:: Key wrapping support (nrf_oberon driver) - nRF54L Series
+               :header-rows: 1
+               :widths: auto
+
+               * - Key wrapping algorithm
+                 - Configuration option
+                 - nRF54L05
+                 - nRF54L10
+                 - nRF54L15
+                 - nRF54LM20A
+                 - nRF54LM20B
+                 - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
+               * - AES Key wrap (AES-KW)
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_AES_KW`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - AES Key wrap with Padding (AES-KWP)
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_AES_KWP`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+
+   .. tab:: nRF91 Series
+
+      The following tables list the supported AES key wrapping algorithms for nRF91 Series devices.
+
+      .. tabs::
+
+         .. tab:: nrf_oberon
+
+            .. list-table:: Key wrapping support (nrf_oberon driver) - nRF91 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - Key wrapping algorithm
+                 - Configuration option
+                 - nRF9131
+                 - nRF9151
+                 - nRF9160
+                 - nRF9161
+               * - AES Key wrap (AES-KW)
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_AES_KW`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - AES Key wrap with Padding (AES-KWP)
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_AES_KWP`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+
+
 .. _ug_crypto_supported_features_mac_algorithms:
 
 MAC algorithms
@@ -3738,7 +4321,7 @@ The options are grouped by Series and drivers available for the device Series, a
          .. tab:: CRACEN
 
             The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Element firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -3778,25 +4361,34 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - CMAC
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_CMAC`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported (with exceptions, see note)
+                 - Supported (with exceptions, see note)
                  - Experimental (with exceptions, see note)
-                 - Experimental (with exceptions, see note)
+                 - --
+                 - --
                * - HMAC
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_HMAC`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
 
             .. note::
 
-               The following limitations apply for nRF54LM20A and nRF54LV10A when using the CRACEN driver:
+               The following limitations apply for nRF54LM20A, nRF54LM20B, and nRF54LV10A when using the CRACEN driver:
 
                * 192-bit keys are not supported.
                  See also :ref:`ug_crypto_supported_features_aes_key_sizes`.
@@ -3813,7 +4405,10 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - CMAC
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_CMAC`
                  - Supported
@@ -3821,8 +4416,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - HMAC
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_HMAC`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -3973,7 +4574,7 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                * - Kconfig option
                  - Supported MAC algorithms
                * - :kconfig:option:`CONFIG_PSA_USE_CRACEN_MAC_DRIVER`
-                 - | :kconfig:option:`CONFIG_PSA_WANT_ALG_CMAC` (all AES key sizes except the 192-bit key size on nRF54LM20A and nRF54LV10A)
+                 - | :kconfig:option:`CONFIG_PSA_WANT_ALG_CMAC` (all AES key sizes except the 192-bit key size on nRF54LM20A, nRF54LM20B, and nRF54LV10A)
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_HMAC`
 
          .. tab:: nrf_oberon
@@ -4053,7 +4654,7 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                * - GCM
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_GCM`
-                 - Supported
+                 - --
                * - ChaCha20-Poly1305
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_CHACHA20_POLY1305`
                  - Supported
@@ -4063,7 +4664,7 @@ The options are grouped by Series and drivers available for the device Series, a
 
             .. note::
 
-               :kconfig:option:`CONFIG_PSA_WANT_ALG_GCM` is limited to AES key sizes of 128 bits on devices with Arm CryptoCell CC310; there is no hardware support for GCM on CC310.
+               :kconfig:option:`CONFIG_PSA_WANT_ALG_CCM` is limited to AES key sizes of 128 bits on devices with Arm CryptoCell CC310.
 
          .. tab:: nrf_oberon
 
@@ -4093,6 +4694,11 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                * - XChaCha20-Poly1305
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_XCHACHA20_POLY1305`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - ASCON AEAD128
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_AEAD128`
                  - Experimental
                  - Experimental
                  - Experimental
@@ -4146,6 +4752,9 @@ The options are grouped by Series and drivers available for the device Series, a
                * - XChaCha20-Poly1305
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_XCHACHA20_POLY1305`
                  - Experimental
+               * - ASCON AEAD128
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_AEAD128`
+                 - Experimental
 
    .. tab:: nRF54H Series
 
@@ -4156,7 +4765,7 @@ The options are grouped by Series and drivers available for the device Series, a
          .. tab:: CRACEN
 
             The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Element firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -4181,7 +4790,8 @@ The options are grouped by Series and drivers available for the device Series, a
                  - --
 
             .. note::
-              CRACEN only supports a 96-bit IV for AES GCM.
+
+               CRACEN only supports a 96-bit IV for AES GCM.
 
    .. tab:: nRF54L Series
 
@@ -4201,30 +4811,45 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - CCM
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_CCM`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - GCM
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_GCM`
                  - Supported
                  - Supported
                  - Supported
-                 - Experimental (with exceptions, see note)
+                 - Supported (with exceptions, see note)
+                 - Supported (with exceptions, see note)
                  - Experimental
+                 - --
+                 - --
                * - ChaCha20-Poly1305
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_CHACHA20_POLY1305`
                  - Supported
                  - Supported
                  - Supported
-                 - Experimental (with exceptions, see note)
+                 - Supported
+                 - Supported
                  - Experimental
+                 - --
+                 - --
                * - XChaCha20-Poly1305
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_XCHACHA20_POLY1305`
+                 - --
+                 - --
+                 - --
                  - --
                  - --
                  - --
@@ -4234,14 +4859,10 @@ The options are grouped by Series and drivers available for the device Series, a
             .. note::
 
                 * CRACEN only supports a 96-bit IV for AES GCM.
-                * The following limitations apply for nRF54LM20A when using the CRACEN driver:
+                * The following limitations apply for nRF54LM20A, nRF54LM20B, and nRF54LV10A when using the CRACEN driver:
 
                   * 192-bit keys are not supported.
                     See also :ref:`ug_crypto_supported_features_aes_key_sizes`.
-
-                  * GCM and ChaCha20-Poly1305 cipher modes:
-
-                    * Multi-part encrypt and decrypt APIs are not supported.
 
          .. tab:: nrf_oberon
 
@@ -4255,9 +4876,15 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - CCM
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_CCM`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -4270,6 +4897,9 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - ChaCha20-Poly1305
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_CHACHA20_POLY1305`
                  - Supported
@@ -4277,8 +4907,24 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - XChaCha20-Poly1305
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_XCHACHA20_POLY1305`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - ASCON AEAD128
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_AEAD128`
+                 - Experimental
+                 - Experimental
+                 - Experimental
                  - Experimental
                  - Experimental
                  - Experimental
@@ -4311,10 +4957,10 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                * - GCM
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_GCM`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - --
+                 - --
+                 - --
+                 - --
                * - ChaCha20-Poly1305
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_CHACHA20_POLY1305`
                  - Supported
@@ -4327,6 +4973,10 @@ The options are grouped by Series and drivers available for the device Series, a
                  - --
                  - --
                  - --
+
+            .. note::
+
+               :kconfig:option:`CONFIG_PSA_WANT_ALG_CCM` is limited to AES key sizes of 128 bits on devices with Arm CryptoCell CC310.
 
          .. tab:: nrf_oberon
 
@@ -4364,6 +5014,12 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Experimental
                  - Experimental
                  - Experimental
+               * - ASCON AEAD128
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_AEAD128`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
 
 AEAD driver
 -----------
@@ -4388,8 +5044,7 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                * - Kconfig option
                  - Supported AEAD algorithms
                * - :kconfig:option:`CONFIG_PSA_USE_CC3XX_AEAD_DRIVER`
-                 - | :kconfig:option:`CONFIG_PSA_WANT_ALG_CCM`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_GCM` (limited to AES key sizes of 128 bits on devices with Arm CryptoCell CC310, no hardware support for GCM on CC310)
+                 - | :kconfig:option:`CONFIG_PSA_WANT_ALG_CCM` (limited to AES key sizes of 128 bits on devices with Arm CryptoCell CC310)
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_CHACHA20_POLY1305`
 
          .. tab:: nrf_oberon
@@ -4422,7 +5077,7 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                  - Supported AEAD algorithms
                * - :kconfig:option:`CONFIG_PSA_USE_CC3XX_AEAD_DRIVER`
                  - | :kconfig:option:`CONFIG_PSA_WANT_ALG_CCM`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_GCM` (limited to AES key sizes of 128 bits on devices with Arm CryptoCell CC310, no hardware support for GCM on CC310)
+                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_GCM`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_CHACHA20_POLY1305`
 
          .. tab:: nrf_oberon
@@ -4455,7 +5110,7 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                  - Supported AEAD algorithms
                * - :kconfig:option:`CONFIG_PSA_USE_CRACEN_AEAD_DRIVER`
                  - | :kconfig:option:`CONFIG_PSA_WANT_ALG_CCM`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_GCM` (all AES key sizes except the 192-bit key size on nRF54LM20A and nRF54LV10A)
+                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_GCM` (all AES key sizes except the 192-bit key size on nRF54LM20A, nRF54LM20B, and nRF54LV10A)
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_CHACHA20_POLY1305`
 
          .. tab:: nrf_oberon
@@ -4487,8 +5142,7 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                * - Kconfig option
                  - Supported AEAD algorithms
                * - :kconfig:option:`CONFIG_PSA_USE_CC3XX_AEAD_DRIVER`
-                 - | :kconfig:option:`CONFIG_PSA_WANT_ALG_CCM`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_GCM` (limited to AES key sizes of 128 bits on devices with Arm CryptoCell CC310, no hardware support for GCM on CC310)
+                 - | :kconfig:option:`CONFIG_PSA_WANT_ALG_CCM` (limited to AES key sizes of 128 bits on devices with Arm CryptoCell CC310)
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_CHACHA20_POLY1305`
 
          .. tab:: nrf_oberon
@@ -4551,17 +5205,14 @@ The options are grouped by Series and drivers available for the device Series, a
                * - HashEdDSA Edwards25519
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_ED25519PH`
                  - --
+               * - HashEdDSA Edwards448
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ED448PH`
+                 - --
                * - RSA PKCS#1 v1.5 sign
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN`
                  - Supported
-               * - RSA raw PKCS#1 v1.5 sign
-                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN_RAW`
-                 - Supported
                * - RSA PSS
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS`
-                 - Supported
-               * - RSA PSS any salt
-                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS_ANY_SALT`
                  - Supported
                * - HSS
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_HSS`
@@ -4615,23 +5266,18 @@ The options are grouped by Series and drivers available for the device Series, a
                  - --
                  - --
                  - --
+               * - HashEdDSA Edwards448
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ED448PH`
+                 - --
+                 - --
+                 - --
                * - RSA PKCS#1 v1.5 sign
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN`
                  - Supported
                  - Supported
                  - Supported
-               * - RSA raw PKCS#1 v1.5 sign
-                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN_RAW`
-                 - Supported
-                 - Supported
-                 - Supported
                * - RSA PSS
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS`
-                 - Supported
-                 - Supported
-                 - Supported
-               * - RSA PSS any salt
-                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS_ANY_SALT`
                  - Supported
                  - Supported
                  - Supported
@@ -4657,6 +5303,21 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Experimental
                * - XMSS-MT
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_XMSS_MT`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - Hash ML-DSA
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_HASH_ML_DSA`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - Deterministic ML-DSA
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_DETERMINISTIC_ML_DSA`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - Deterministic Hash ML-DSA
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_DETERMINISTIC_HASH_ML_DSA`
                  - Experimental
                  - Experimental
                  - Experimental
@@ -4691,17 +5352,14 @@ The options are grouped by Series and drivers available for the device Series, a
                * - HashEdDSA Edwards25519
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_ED25519PH`
                  - --
+               * - HashEdDSA Edwards448
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ED448PH`
+                 - --
                * - RSA PKCS#1 v1.5 sign
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN`
                  - Supported
-               * - RSA raw PKCS#1 v1.5 sign
-                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN_RAW`
-                 - Supported
                * - RSA PSS
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS`
-                 - Supported
-               * - RSA PSS any salt
-                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS_ANY_SALT`
                  - Supported
                * - HSS
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_HSS`
@@ -4743,17 +5401,14 @@ The options are grouped by Series and drivers available for the device Series, a
                * - HashEdDSA Edwards25519
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_ED25519PH`
                  - --
+               * - HashEdDSA Edwards448
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ED448PH`
+                 - --
                * - RSA PKCS#1 v1.5 sign
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN`
                  - Supported
-               * - RSA raw PKCS#1 v1.5 sign
-                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN_RAW`
-                 - Supported
                * - RSA PSS
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS`
-                 - Supported
-               * - RSA PSS any salt
-                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS_ANY_SALT`
                  - Supported
                * - HSS
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_HSS`
@@ -4770,11 +5425,19 @@ The options are grouped by Series and drivers available for the device Series, a
                * - XMSS-MT
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_XMSS_MT`
                  - Experimental
+               * - Hash ML-DSA
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_HASH_ML_DSA`
+                 - Experimental
+               * - Deterministic ML-DSA
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_DETERMINISTIC_ML_DSA`
+                 - Experimental
+               * - Deterministic Hash ML-DSA
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_DETERMINISTIC_HASH_ML_DSA`
+                 - Experimental
 
             .. note::
                - :kconfig:option:`CONFIG_PSA_WANT_ALG_ECDSA` is limited to ECC curve types secp224r1, secp256r1, and secp384r1.
                - :kconfig:option:`CONFIG_PSA_WANT_ALG_PURE_EDDSA` is limited to ECC curve type Ed25519.
-               - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS_ANY_SALT` does not support RSA key pair generation.
 
    .. tab:: nRF54H Series
 
@@ -4785,7 +5448,7 @@ The options are grouped by Series and drivers available for the device Series, a
          .. tab:: CRACEN
 
             The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Element firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -4811,17 +5474,14 @@ The options are grouped by Series and drivers available for the device Series, a
                * - HashEdDSA Edwards25519
                  - ``PSA_WANT_ALG_ED25519PH``
                  - Supported
+               * - HashEdDSA Edwards448
+                 - ``PSA_WANT_ALG_ED448PH``
+                 - --
                * - RSA PKCS#1 v1.5 sign
                  - ``PSA_WANT_ALG_RSA_PKCS1V15_SIGN``
                  - --
-               * - RSA raw PKCS#1 v1.5 sign
-                 - ``PSA_WANT_ALG_RSA_PKCS1V15_SIGN_RAW``
-                 - --
                * - RSA PSS
                  - ``PSA_WANT_ALG_RSA_PSS``
-                 - --
-               * - RSA PSS any salt
-                 - ``PSA_WANT_ALG_RSA_PSS_ANY_SALT``
                  - --
                * - HSS
                  - ``PSA_WANT_ALG_HSS``
@@ -4857,54 +5517,78 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - ECDSA
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_ECDSA`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - ECDSA without hashing
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_ECDSA_ANY`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - ECDSA (deterministic)
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_DETERMINISTIC_ECDSA`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - PureEdDSA
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_PURE_EDDSA`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - HashEdDSA Edwards25519
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_ED25519PH`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
+                 - --
+                 - --
+               * - HashEdDSA Edwards448
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ED448PH`
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                  - Experimental
+                 - --
+                 - --
                * - RSA PKCS#1 v1.5 sign
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
-               * - RSA raw PKCS#1 v1.5 sign
-                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN_RAW`
-                 - --
-                 - --
-                 - --
                  - --
                  - --
                * - RSA PSS
@@ -4912,17 +5596,16 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
-               * - RSA PSS any salt
-                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS_ANY_SALT`
-                 - --
-                 - --
-                 - --
                  - --
                  - --
                * - HSS
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_HSS`
+                 - --
+                 - --
+                 - --
                  - --
                  - --
                  - --
@@ -4935,8 +5618,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - --
                  - --
                  - --
+                 - --
+                 - --
+                 - --
                * - ML-DSA
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_ML_DSA`
+                 - --
+                 - --
+                 - --
                  - --
                  - --
                  - --
@@ -4949,8 +5638,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - --
                  - --
                  - --
+                 - --
+                 - --
+                 - --
                * - XMSS-MT
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_XMSS_MT`
+                 - --
+                 - --
+                 - --
                  - --
                  - --
                  - --
@@ -4969,9 +5664,15 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - ECDSA
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_ECDSA`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -4984,8 +5685,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - ECDSA (deterministic)
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_DETERMINISTIC_ECDSA`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -4998,8 +5705,24 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - HashEdDSA Edwards25519
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_ED25519PH`
+                 - --
+                 - --
+                 - --
+                 - --
+                 - --
+                 - --
+                 - --
+                 - --
+               * - HashEdDSA Edwards448
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ED448PH`
+                 - --
+                 - --
+                 - --
                  - --
                  - --
                  - --
@@ -5012,10 +5735,6 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
-               * - RSA raw PKCS#1 v1.5 sign
-                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN_RAW`
-                 - Supported
-                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -5024,10 +5743,6 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
-                 - Supported
-                 - Supported
-               * - RSA PSS any salt
-                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS_ANY_SALT`
                  - Supported
                  - Supported
                  - Supported
@@ -5040,8 +5755,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Experimental
                  - Experimental
                  - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - LMS
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_LMS`
+                 - Experimental
+                 - Experimental
+                 - Experimental
                  - Experimental
                  - Experimental
                  - Experimental
@@ -5054,8 +5775,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Experimental
                  - Experimental
                  - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - XMSS
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_XMSS`
+                 - Experimental
+                 - Experimental
+                 - Experimental
                  - Experimental
                  - Experimental
                  - Experimental
@@ -5068,11 +5795,43 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Experimental
                  - Experimental
                  - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - Hash ML-DSA
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_HASH_ML_DSA`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - Deterministic ML-DSA
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_DETERMINISTIC_ML_DSA`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - Deterministic Hash ML-DSA
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_DETERMINISTIC_HASH_ML_DSA`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
 
             .. note::
                - :kconfig:option:`CONFIG_PSA_WANT_ALG_ECDSA` is limited to ECC curve types secp224r1, secp256r1, and secp384r1.
                - :kconfig:option:`CONFIG_PSA_WANT_ALG_PURE_EDDSA` is limited to ECC curve type Ed25519.
-               - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS_ANY_SALT` does not support RSA key pair generation.
 
    .. tab:: nRF91 Series
 
@@ -5122,26 +5881,20 @@ The options are grouped by Series and drivers available for the device Series, a
                  - --
                  - --
                  - --
+               * - HashEdDSA Edwards448
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ED448PH`
+                 - --
+                 - --
+                 - --
+                 - --
                * - RSA PKCS#1 v1.5 sign
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN`
                  - Supported
                  - Supported
                  - Supported
                  - Supported
-               * - RSA raw PKCS#1 v1.5 sign
-                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN_RAW`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
                * - RSA PSS
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-               * - RSA PSS any salt
-                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS_ANY_SALT`
                  - Supported
                  - Supported
                  - Supported
@@ -5219,26 +5972,20 @@ The options are grouped by Series and drivers available for the device Series, a
                  - --
                  - --
                  - --
+               * - HashEdDSA Edwards448
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ED448PH`
+                 - --
+                 - --
+                 - --
+                 - --
                * - RSA PKCS#1 v1.5 sign
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN`
                  - Supported
                  - Supported
                  - Supported
                  - Supported
-               * - RSA raw PKCS#1 v1.5 sign
-                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN_RAW`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
                * - RSA PSS
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-               * - RSA PSS any salt
-                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS_ANY_SALT`
                  - Supported
                  - Supported
                  - Supported
@@ -5273,11 +6020,28 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Experimental
                  - Experimental
                  - Experimental
+               * - Hash ML-DSA
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_HASH_ML_DSA`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - Deterministic ML-DSA
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_DETERMINISTIC_ML_DSA`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - Deterministic Hash ML-DSA
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_DETERMINISTIC_HASH_ML_DSA`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
 
             .. note::
                - :kconfig:option:`CONFIG_PSA_WANT_ALG_ECDSA` is limited to ECC curve types secp224r1, secp256r1, and secp384r1.
                - :kconfig:option:`CONFIG_PSA_WANT_ALG_PURE_EDDSA` is limited to ECC curve type Ed25519.
-               - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS_ANY_SALT` does not support RSA key pair generation.
 
 Asymmetric signature driver
 ---------------------------
@@ -5307,9 +6071,7 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_DETERMINISTIC_ECDSA`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_PURE_EDDSA`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS_ANY_SALT`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN_RAW`
 
          .. tab:: nrf_oberon
 
@@ -5325,9 +6087,7 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_DETERMINISTIC_ECDSA`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_PURE_EDDSA` (limited to ECC curve type Ed25519)
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN_RAW`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS_ANY_SALT` (does not support RSA key pair generation)
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_HSS`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_LMS`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_ML_DSA`
@@ -5354,9 +6114,7 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_DETERMINISTIC_ECDSA`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_PURE_EDDSA`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS_ANY_SALT`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN_RAW`
 
          .. tab:: nrf_oberon
 
@@ -5372,9 +6130,7 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_DETERMINISTIC_ECDSA`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_PURE_EDDSA` (limited to ECC curve type Ed25519)
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN_RAW`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS_ANY_SALT` (does not support RSA key pair generation)
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_HSS`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_LMS`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_ML_DSA`
@@ -5400,6 +6156,7 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_ECDSA_ANY`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_DETERMINISTIC_ECDSA`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_PURE_EDDSA`
+                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_ED448PH`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_ED25519PH`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS`
@@ -5418,9 +6175,7 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_DETERMINISTIC_ECDSA`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_PURE_EDDSA` (limited to ECC curve type Ed25519)
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN_RAW`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS_ANY_SALT` (does not support RSA key pair generation)
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_HSS`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_LMS`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_ML_DSA`
@@ -5447,9 +6202,7 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_DETERMINISTIC_ECDSA`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_PURE_EDDSA`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS_ANY_SALT`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN_RAW`
 
          .. tab:: nrf_oberon
 
@@ -5465,9 +6218,7 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_DETERMINISTIC_ECDSA`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_PURE_EDDSA` (limited to ECC curve type Ed25519)
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_SIGN_RAW`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PSS_ANY_SALT` (does not support RSA key pair generation)
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_HSS`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_LMS`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_ML_DSA`
@@ -5599,21 +6350,30 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - RSA OAEP
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_OAEP`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - RSA PKCS#1 v1.5 crypt
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_CRYPT`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
 
          .. tab:: nrf_oberon
 
@@ -5627,7 +6387,10 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - RSA OAEP
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_OAEP`
                  - Supported
@@ -5635,8 +6398,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - RSA PKCS#1 v1.5 crypt
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_RSA_PKCS1V15_CRYPT`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -5881,20 +6650,17 @@ The options are grouped by Series and drivers available for the device Series, a
                * - Curve25519 (X25519)
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_255`
                  - Supported
+               * - Curve448 (X448)
+                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_448`
+                 - --
                * - Edwards25519 (Ed25519)
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_255`
                  - Supported
                * - Edwards448 (Ed448)
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_448`
                  - --
-               * - secp192k1
-                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_192`
-                 - Supported
                * - secp256k1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_256`
-                 - Supported
-               * - secp192r1
-                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_192`
                  - Supported
                * - secp224r1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_224`
@@ -5950,6 +6716,11 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+               * - Curve448 (X448)
+                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_448`
+                 - Supported
+                 - Supported
+                 - Supported
                * - Edwards25519 (Ed25519)
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_255`
                  - Supported
@@ -5960,18 +6731,8 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
-               * - secp192k1
-                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_192`
-                 - --
-                 - --
-                 - --
                * - secp256k1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_256`
-                 - --
-                 - --
-                 - --
-               * - secp192r1
-                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_192`
                  - --
                  - --
                  - --
@@ -6029,20 +6790,17 @@ The options are grouped by Series and drivers available for the device Series, a
                * - Curve25519 (X25519)
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_255`
                  - Supported
+               * - Curve448 (X448)
+                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_448`
+                 - --
                * - Edwards25519 (Ed25519)
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_255`
                  - Supported
                * - Edwards448 (Ed448)
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_448`
                  - --
-               * - secp192k1
-                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_192`
-                 - Supported
                * - secp256k1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_256`
-                 - Supported
-               * - secp192r1
-                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_192`
                  - Supported
                * - secp224r1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_224`
@@ -6084,20 +6842,17 @@ The options are grouped by Series and drivers available for the device Series, a
                * - Curve25519 (X25519)
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_255`
                  - Supported
+               * - Curve448 (X448)
+                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_448`
+                 - Supported
                * - Edwards25519 (Ed25519)
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_255`
                  - Supported
                * - Edwards448 (Ed448)
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_448`
                  - Supported
-               * - secp192k1
-                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_192`
-                 - --
                * - secp256k1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_256`
-                 - --
-               * - secp192r1
-                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_192`
                  - --
                * - secp224r1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_224`
@@ -6121,7 +6876,7 @@ The options are grouped by Series and drivers available for the device Series, a
          .. tab:: CRACEN
 
             The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Element firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -6153,20 +6908,17 @@ The options are grouped by Series and drivers available for the device Series, a
                * - Curve25519 (X25519)
                  - ``PSA_WANT_ECC_MONTGOMERY_255``
                  - Supported
+               * - Curve448 (X448)
+                 - ``PSA_WANT_ECC_MONTGOMERY_448``
+                 - --
                * - Edwards25519 (Ed25519)
                  - ``PSA_WANT_ECC_TWISTED_EDWARDS_255``
                  - Supported
                * - Edwards448 (Ed448)
                  - ``PSA_WANT_ECC_TWISTED_EDWARDS_448``
                  - --
-               * - secp192k1
-                 - ``PSA_WANT_ECC_SECP_K1_192``
-                 - --
                * - secp256k1
                  - ``PSA_WANT_ECC_SECP_K1_256``
-                 - --
-               * - secp192r1
-                 - ``PSA_WANT_ECC_SECP_R1_192``
                  - --
                * - secp224r1
                  - ``PSA_WANT_ECC_SECP_R1_224``
@@ -6199,112 +6951,150 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - BrainpoolP224r1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_BRAINPOOL_P_R1_224`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - BrainpoolP256r1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_BRAINPOOL_P_R1_256`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - BrainpoolP320r1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_BRAINPOOL_P_R1_320`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - BrainpoolP384r1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_BRAINPOOL_P_R1_384`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - BrainpoolP512r1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_BRAINPOOL_P_R1_512`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - Curve25519 (X25519)
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_255`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
+                 - --
+                 - --
+               * - Curve448 (X448)
+                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_448`
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                  - Experimental
+                 - --
+                 - --
                * - Edwards25519 (Ed25519)
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_255`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - Edwards448 (Ed448)
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_448`
                  - Supported
                  - Supported
                  - Supported
-                 - Experimental
-                 - Experimental
-               * - secp192k1
-                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_192`
-                 - Supported
                  - Supported
                  - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - secp256k1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_256`
                  - Supported
                  - Supported
                  - Supported
-                 - Experimental
-                 - Experimental
-               * - secp192r1
-                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_192`
-                 - Supported
                  - Supported
                  - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - secp224r1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_224`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - secp256r1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_256`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - secp384r1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_384`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - secp521r1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_521`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
 
          .. tab:: nrf_oberon
 
@@ -6318,9 +7108,15 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - BrainpoolP224r1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_BRAINPOOL_P_R1_224`
+                 - --
+                 - --
+                 - --
                  - --
                  - --
                  - --
@@ -6333,8 +7129,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - --
                  - --
                  - --
+                 - --
+                 - --
+                 - --
                * - BrainpoolP320r1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_BRAINPOOL_P_R1_320`
+                 - --
+                 - --
+                 - --
                  - --
                  - --
                  - --
@@ -6347,8 +7149,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - --
                  - --
                  - --
+                 - --
+                 - --
+                 - --
                * - BrainpoolP512r1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_BRAINPOOL_P_R1_512`
+                 - --
+                 - --
+                 - --
                  - --
                  - --
                  - --
@@ -6361,8 +7169,24 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - Edwards25519 (Ed25519)
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_255`
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+               * - Curve448 (X448)
+                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_448`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -6375,22 +7199,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
-               * - secp192k1
-                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_192`
-                 - --
-                 - --
-                 - --
-                 - --
-                 - --
+                 - Supported
+                 - Supported
+                 - Supported
                * - secp256k1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_256`
                  - --
                  - --
                  - --
-                 - --
-                 - --
-               * - secp192r1
-                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_192`
                  - --
                  - --
                  - --
@@ -6403,8 +7219,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - secp256r1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_256`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -6417,8 +7239,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - secp521r1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_521`
+                 - --
+                 - --
+                 - --
                  - --
                  - --
                  - --
@@ -6479,6 +7307,12 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+               * - Curve448 (X448)
+                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_448`
+                 - --
+                 - --
+                 - --
+                 - --
                * - Edwards25519 (Ed25519)
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_255`
                  - Supported
@@ -6491,20 +7325,8 @@ The options are grouped by Series and drivers available for the device Series, a
                  - --
                  - --
                  - --
-               * - secp192k1
-                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_192`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
                * - secp256k1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_256`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-               * - secp192r1
-                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_192`
                  - Supported
                  - Supported
                  - Supported
@@ -6582,6 +7404,12 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+               * - Curve448 (X448)
+                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_448`
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - Edwards25519 (Ed25519)
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_255`
                  - Supported
@@ -6594,20 +7422,8 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
-               * - secp192k1
-                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_192`
-                 - --
-                 - --
-                 - --
-                 - --
                * - secp256k1
                  - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_256`
-                 - --
-                 - --
-                 - --
-                 - --
-               * - secp192r1
-                 - :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_192`
                  - --
                  - --
                  - --
@@ -6663,9 +7479,7 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                  - | :kconfig:option:`CONFIG_PSA_WANT_ECC_BRAINPOOL_P_R1_256`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_255`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_255`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_192`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_256`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_192`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_224`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_256`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_384`
@@ -6680,6 +7494,7 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                  - Supported ECC curve types
                * - Configuration automatically generated based on the enabled ECC curve types. Acts as :ref:`software fallback <crypto_drivers_software_fallback>` for the other drivers.
                  - | :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_255`
+                   | :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_448`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_255`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_448`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_224`
@@ -6704,9 +7519,7 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                  - | :kconfig:option:`CONFIG_PSA_WANT_ECC_BRAINPOOL_P_R1_256`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_255`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_255`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_192`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_256`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_192`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_224`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_256`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_384`
@@ -6721,6 +7534,7 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                  - Supported ECC curve types
                * - Configuration automatically generated based on the enabled ECC curve types. Acts as :ref:`software fallback <crypto_drivers_software_fallback>` for the other drivers.
                  - | :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_255`
+                   | :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_448`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_255`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_448`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_224`
@@ -6748,11 +7562,10 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_BRAINPOOL_P_R1_384`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_BRAINPOOL_P_R1_512`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_255`
+                   | :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_448`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_255`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_448`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_192`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_256`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_192`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_224`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_256`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_384`
@@ -6768,6 +7581,7 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                  - Supported ECC curve types
                * - Configuration automatically generated based on the enabled ECC curve types. Acts as :ref:`software fallback <crypto_drivers_software_fallback>` for the other drivers.
                  - | :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_255`
+                   | :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_448`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_255`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_448`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_224`
@@ -6792,9 +7606,7 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                  - | :kconfig:option:`CONFIG_PSA_WANT_ECC_BRAINPOOL_P_R1_256`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_255`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_255`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_192`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_K1_256`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_192`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_224`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_256`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_384`
@@ -6809,6 +7621,7 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                  - Supported ECC curve types
                * - Configuration automatically generated based on the enabled ECC curve types. Acts as :ref:`software fallback <crypto_drivers_software_fallback>` for the other drivers.
                  - | :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_255`
+                   | :kconfig:option:`CONFIG_PSA_WANT_ECC_MONTGOMERY_448`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_255`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_TWISTED_EDWARDS_448`
                    | :kconfig:option:`CONFIG_PSA_WANT_ECC_SECP_R1_224`
@@ -6952,7 +7765,7 @@ The options are grouped by Series and drivers available for the device Series, a
          .. tab:: CRACEN
 
             The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Element firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -6991,23 +7804,35 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - RNG support
                  - :kconfig:option:`CONFIG_PSA_WANT_GENERATE_RANDOM`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - CTR-DRBG
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_CTR_DRBG`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - HMAC-DRBG
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_HMAC_DRBG`
+                 - --
+                 - --
+                 - --
                  - --
                  - --
                  - --
@@ -7026,9 +7851,15 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - RNG support
                  - :kconfig:option:`CONFIG_PSA_WANT_GENERATE_RANDOM`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -7041,8 +7872,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - HMAC-DRBG
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_HMAC_DRBG`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -7385,9 +8222,9 @@ The options are grouped by Series and drivers available for the device Series, a
                  - --
                * - SHA-256/192
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHA_256_192`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - SHAKE128 256 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE128_256`
                  - Experimental
@@ -7395,19 +8232,24 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Experimental
                * - SHAKE256 192 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256_192`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - SHAKE256 256 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256_256`
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - SHAKE256 512 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256_512`
                  - Supported
                  - Supported
                  - Supported
+               * - ASCON HASH256
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_HASH256`
+                 - Experimental
+                 - Experimental
+                 - Experimental
 
    .. tab:: nRF53 Series
 
@@ -7505,19 +8347,22 @@ The options are grouped by Series and drivers available for the device Series, a
                  - --
                * - SHA-256/192
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHA_256_192`
-                 - Supported
+                 - Experimental
                * - SHAKE128 256 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE128_256`
                  - Experimental
                * - SHAKE256 192 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256_192`
-                 - Supported
+                 - Experimental
                * - SHAKE256 256 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256_256`
-                 - Supported
+                 - Experimental
                * - SHAKE256 512 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256_512`
                  - Supported
+               * - ASCON HASH256
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_HASH256`
+                 - Experimental
 
    .. tab:: nRF54H Series
 
@@ -7528,7 +8373,7 @@ The options are grouped by Series and drivers available for the device Series, a
          .. tab:: CRACEN
 
             The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Element firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -7600,105 +8445,150 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - SHA-1 (weak)
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHA_1`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - SHA-224
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHA_224`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - SHA-256
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHA_256`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - SHA-384
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHA_384`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - SHA-512
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHA_512`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - SHA3-224
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHA3_224`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - SHA3-256
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHA3_256`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - SHA3-384
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHA3_384`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - SHA3-512
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHA3_512`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - SHA-256/192
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHA_256_192`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Experimental
-                 - Experimental
+                 - --
+                 - --
+                 - --
+                 - --
+                 - --
+                 - --
+                 - --
+                 - --
                * - SHAKE128 256 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE128_256`
-                 - Experimental
-                 - Experimental
-                 - Experimental
-                 - Experimental
-                 - Experimental
+                 - --
+                 - --
+                 - --
+                 - --
+                 - --
+                 - --
+                 - --
+                 - --
                * - SHAKE256 192 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256_192`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Experimental
-                 - Experimental
+                 - --
+                 - --
+                 - --
+                 - --
+                 - --
+                 - --
+                 - --
+                 - --
                * - SHAKE256 256 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256_256`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Experimental
-                 - Experimental
+                 - --
+                 - --
+                 - --
+                 - --
+                 - --
+                 - --
+                 - --
+                 - --
                * - SHAKE256 512 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256_512`
                  - Supported
                  - Supported
                  - Supported
-                 - Experimental
-                 - Experimental
+                 - Supported
+                 - Supported
+                 - Supported
+                 - --
+                 - --
 
          .. tab:: nrf_oberon
 
@@ -7712,9 +8602,15 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - SHA-1 (weak)
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHA_1`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -7727,8 +8623,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - SHA-256
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHA_256`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -7741,8 +8643,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - SHA-512
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHA_512`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -7755,8 +8663,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - --
                  - --
                  - --
+                 - --
+                 - --
+                 - --
                * - SHA3-256
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHA3_256`
+                 - --
+                 - --
+                 - --
                  - --
                  - --
                  - --
@@ -7769,6 +8683,9 @@ The options are grouped by Series and drivers available for the device Series, a
                  - --
                  - --
                  - --
+                 - --
+                 - --
+                 - --
                * - SHA3-512
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHA3_512`
                  - --
@@ -7776,13 +8693,19 @@ The options are grouped by Series and drivers available for the device Series, a
                  - --
                  - --
                  - --
+                 - --
+                 - --
+                 - --
                * - SHA-256/192
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHA_256_192`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - SHAKE128 256 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE128_256`
                  - Experimental
@@ -7790,20 +8713,29 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Experimental
                  - Experimental
                  - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - SHAKE256 192 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256_192`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - SHAKE256 256 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256_256`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - SHAKE256 512 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256_512`
                  - Supported
@@ -7811,6 +8743,19 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+               * - ASCON HASH256
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_HASH256`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
 
    .. tab:: nRF91 Series
 
@@ -7983,10 +8928,10 @@ The options are grouped by Series and drivers available for the device Series, a
                  - --
                * - SHA-256/192
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHA_256_192`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - SHAKE128 256 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE128_256`
                  - Experimental
@@ -7995,22 +8940,28 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Experimental
                * - SHAKE256 192 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256_192`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - SHAKE256 256 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256_256`
-                 - Supported
-                 - Supported
-                 - Supported
-                 - Supported
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
                * - SHAKE256 512 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256_512`
                  - Supported
                  - Supported
                  - Supported
                  - Supported
+               * - ASCON HASH256
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_HASH256`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
 
 Hash driver
 -----------
@@ -8183,6 +9134,278 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256_256`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256_512`
 
+.. _ug_crypto_supported_features_xof_algorithms:
+
+Extendable-Output Function (XOF) algorithms
+============================================
+
+The following tables show the ``CONFIG_PSA_WANT_*`` Kconfig options for configuring XOF algorithms that Oberon PSA Crypto should add support for in the application at compile time.
+Based on this setting and the corresponding ``CONFIG_PSA_USE_*`` Kconfig option, Oberon PSA Crypto selects the most appropriate driver for the supported XOF algorithms.
+
+The options are grouped by Series and drivers available for the device Series, and support level for each device is listed.
+
+.. tabs::
+
+   .. tab:: nRF52 Series
+
+      The following table lists the supported XOF algorithms for nRF52 Series devices.
+
+      .. tabs::
+
+         .. tab:: nrf_oberon
+
+            .. list-table:: XOF algorithm support (nrf_oberon driver) - nRF52 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - XOF algorithm
+                 - Configuration option
+                 - nRF52832
+                 - nRF52833
+                 - nRF52840
+               * - SHAKE128
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE128`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - SHAKE256
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - ASCON XOF128
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_XOF128`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - ASCON CXOF128
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_CXOF128`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+
+   .. tab:: nRF53 Series
+
+      The following table lists the supported XOF algorithms for nRF53 Series devices.
+
+      .. tabs::
+
+         .. tab:: nrf_oberon
+
+            .. list-table:: XOF algorithm support (nrf_oberon driver) - nRF53 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - XOF algorithm
+                 - Configuration option
+                 - nRF5340
+               * - SHAKE128
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE128`
+                 - Experimental
+               * - SHAKE256
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256`
+                 - Experimental
+               * - ASCON XOF128
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_XOF128`
+                 - Experimental
+               * - ASCON CXOF128
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_CXOF128`
+                 - Experimental
+
+   .. tab:: nRF54L Series
+
+      The following table lists the supported XOF algorithms for nRF54L Series devices.
+
+      .. tabs::
+
+         .. tab:: nrf_oberon
+
+            .. list-table:: XOF algorithm support (nrf_oberon driver) - nRF54L Series
+               :header-rows: 1
+               :widths: auto
+
+               * - XOF algorithm
+                 - Configuration option
+                 - nRF54L05
+                 - nRF54L10
+                 - nRF54L15
+                 - nRF54LM20A
+                 - nRF54LM20B
+                 - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
+               * - SHAKE128
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE128`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - SHAKE256
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - ASCON XOF128
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_XOF128`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - ASCON CXOF128
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_CXOF128`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+
+   .. tab:: nRF91 Series
+
+      The following table lists the supported XOF algorithms for nRF91 Series devices.
+
+      .. tabs::
+
+         .. tab:: nrf_oberon
+
+            .. list-table:: XOF algorithm support (nrf_oberon driver) - nRF91 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - XOF algorithm
+                 - Configuration option
+                 - nRF9131
+                 - nRF9151
+                 - nRF9160
+                 - nRF9161
+               * - SHAKE128
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE128`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - SHAKE256
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - ASCON XOF128
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_XOF128`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+               * - ASCON CXOF128
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_CXOF128`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+
+XOF driver
+----------
+
+The following tables show the ``CONFIG_PSA_USE_*`` Kconfig options for configuring driver preferences.
+Based on this setting, Oberon PSA Crypto selects the most appropriate driver for the supported XOF algorithms (selected with the corresponding ``CONFIG_PSA_WANT_*``).
+
+.. tabs::
+
+   .. tab:: nRF52 Series
+
+      The following table lists the XOF driver support for nRF52 Series devices.
+
+      .. tabs::
+
+         .. tab:: nrf_oberon
+
+            .. list-table:: XOF driver support (nrf_oberon driver) - nRF52 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - Kconfig option
+                 - Supported XOF algorithms
+               * - Configuration automatically generated based on the enabled XOF algorithms. Acts as :ref:`software fallback <crypto_drivers_software_fallback>` for the other drivers.
+                 - | :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE128`
+                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256`
+                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_XOF128`
+                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_CXOF128`
+
+   .. tab:: nRF53 Series
+
+      The following table lists the XOF driver support for nRF53 Series devices.
+
+      .. tabs::
+
+         .. tab:: nrf_oberon
+
+            .. list-table:: XOF driver support (nrf_oberon driver) - nRF53 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - Kconfig option
+                 - Supported XOF algorithms
+               * - Configuration automatically generated based on the enabled XOF algorithms. Acts as :ref:`software fallback <crypto_drivers_software_fallback>` for the other drivers.
+                 - | :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE128`
+                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256`
+                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_XOF128`
+                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_CXOF128`
+
+   .. tab:: nRF54L Series
+
+      The following table lists the XOF driver support for nRF54L Series devices.
+
+      .. tabs::
+
+         .. tab:: nrf_oberon
+
+            .. list-table:: XOF driver support (nrf_oberon driver) - nRF54L Series
+               :header-rows: 1
+               :widths: auto
+
+               * - Kconfig option
+                 - Supported XOF algorithms
+               * - Configuration automatically generated based on the enabled XOF algorithms. Acts as :ref:`software fallback <crypto_drivers_software_fallback>` for the other drivers.
+                 - | :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE128`
+                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256`
+                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_XOF128`
+                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_CXOF128`
+
+   .. tab:: nRF91 Series
+
+      The following table lists the XOF driver support for nRF91 Series devices.
+
+      .. tabs::
+
+         .. tab:: nrf_oberon
+
+            .. list-table:: XOF driver support (nrf_oberon driver) - nRF91 Series
+               :header-rows: 1
+               :widths: auto
+
+               * - Kconfig option
+                 - Supported XOF algorithms
+               * - Configuration automatically generated based on the enabled XOF algorithms. Acts as :ref:`software fallback <crypto_drivers_software_fallback>` for the other drivers.
+                 - | :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE128`
+                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_SHAKE256`
+                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_XOF128`
+                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_ASCON_CXOF128`
+
 .. _ug_crypto_supported_features_pake_algorithms:
 
 PAKE algorithms
@@ -8229,9 +9452,9 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                * - SPAKE2+ for Matter
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SPAKE2P_MATTER`
-                 - Experimental
-                 - Experimental
-                 - Experimental
+                 - Supported
+                 - Supported
+                 - Supported
                * - SRP-6
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SRP_6`
                  - Experimental
@@ -8269,7 +9492,7 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                * - SPAKE2+ for Matter
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SPAKE2P_MATTER`
-                 - Experimental
+                 - Supported
                * - SRP-6
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SRP_6`
                  - Experimental
@@ -8286,7 +9509,7 @@ The options are grouped by Series and drivers available for the device Series, a
          .. tab:: CRACEN
 
             The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Element firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -8315,13 +9538,12 @@ The options are grouped by Series and drivers available for the device Series, a
                * - SRP password hashing
                  - ``PSA_WANT_ALG_SRP_PASSWORD_HASH``
                  - --
-               * - WPA3-SAE
-                 - ``PSA_WANT_ALG_WPA3_SAE``
+               * - WPA3-SAE Fixed
+                 - ``PSA_WANT_ALG_WPA3_SAE_FIXED``
                  - --
-               * - WPA3-SAE hash-to-element
-                 - ``PSA_WANT_ALG_WPA3_SAE_H2E``
+               * - WPA3-SAE GDH
+                 - ``PSA_WANT_ALG_WPA3_SAE_GDH``
                  - --
-
 
    .. tab:: nRF54L Series
 
@@ -8341,63 +9563,90 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - EC J-PAKE
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_JPAKE`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - SPAKE2+ with HMAC
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SPAKE2P_HMAC`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - SPAKE2+ with CMAC
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SPAKE2P_CMAC`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - SPAKE2+ for Matter
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SPAKE2P_MATTER`
-                 - Experimental
-                 - Experimental
-                 - Experimental
-                 - Experimental
-                 - Experimental
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - --
+                 - --
                * - SRP-6
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SRP_6`
                  - Experimental
                  - Experimental
                  - Experimental
                  - --
+                 - --
                  - Experimental
+                 - --
+                 - --
                * - SRP password hashing
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SRP_PASSWORD_HASH`
                  - Experimental
                  - Experimental
                  - Experimental
                  - --
+                 - --
                  - Experimental
-               * - WPA3-SAE
-                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_WPA3_SAE`
-                 - Experimental
-                 - Experimental
-                 - Experimental
-                 - Experimental
-                 - Experimental
-               * - WPA3-SAE hash-to-element
-                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_WPA3_SAE_H2E`
+                 - --
+                 - --
+               * - WPA3-SAE fixed
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_WPA3_SAE_FIXED`
                  - Experimental
                  - Experimental
                  - Experimental
                  - Experimental
                  - Experimental
+                 - Experimental
+                 - --
+                 - --
+               * - WPA3-SAE GDH
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_WPA3_SAE_GDH`
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - Experimental
+                 - --
+                 - --
 
          .. tab:: nrf_oberon
 
@@ -8411,9 +9660,13 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05
                * - EC J-PAKE
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_JPAKE`
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -8426,6 +9679,8 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                * - SPAKE2+ with CMAC
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SPAKE2P_CMAC`
                  - Supported
@@ -8433,15 +9688,21 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                * - SPAKE2+ for Matter
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SPAKE2P_MATTER`
-                 - Experimental
-                 - Experimental
-                 - Experimental
-                 - Experimental
-                 - Experimental
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - SRP-6
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SRP_6`
+                 - Experimental
+                 - Experimental
                  - Experimental
                  - Experimental
                  - Experimental
@@ -8454,15 +9715,21 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Experimental
                  - Experimental
                  - Experimental
+                 - Experimental
+                 - Experimental
                * - WPA3-SAE
-                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_WPA3_SAE`
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_WPA3_SAE_FIXED`
                  - Experimental
                  - Experimental
                  - Experimental
                  - Experimental
                  - Experimental
-               * - WPA3-SAE hash-to-element
-                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_WPA3_SAE_H2E`
+                 - Experimental
+                 - Experimental
+               * - WPA3-SAE GDH
+                 - :kconfig:option:`CONFIG_PSA_WANT_ALG_WPA3_SAE_GDH`
+                 - Experimental
+                 - Experimental
                  - Experimental
                  - Experimental
                  - Experimental
@@ -8507,10 +9774,10 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                * - SPAKE2+ for Matter
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SPAKE2P_MATTER`
-                 - Experimental
-                 - Experimental
-                 - Experimental
-                 - Experimental
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - SRP-6
                  - :kconfig:option:`CONFIG_PSA_WANT_ALG_SRP_6`
                  - Experimental
@@ -8597,7 +9864,8 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_SPAKE2P_MATTER`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_SRP_6`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_SRP_PASSWORD_HASH`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_WPA3_SAE`
+                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_WPA3_SAE_FIXED`
+                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_WPA3_SAE_GDH`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_WPA3_SAE_H2E`
 
          .. tab:: nrf_oberon
@@ -8615,7 +9883,8 @@ Based on this setting, Oberon PSA Crypto selects the most appropriate driver for
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_SPAKE2P_MATTER`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_SRP_6`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_SRP_PASSWORD_HASH`
-                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_WPA3_SAE`
+                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_WPA3_SAE_FIXED`
+                   | :kconfig:option:`CONFIG_PSA_WANT_ALG_WPA3_SAE_GDH`
                    | :kconfig:option:`CONFIG_PSA_WANT_ALG_WPA3_SAE_H2E`
 
    .. tab:: nRF91 Series
@@ -8786,35 +10055,50 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - Import
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_IMPORT`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - Export
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_EXPORT`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - Generate
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_GENERATE`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - Derive
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_DERIVE`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
 
          .. tab:: nrf_oberon
 
@@ -8828,9 +10112,15 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - Import
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_IMPORT`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -8843,6 +10133,9 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - Generate
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_GENERATE`
                  - --
@@ -8850,8 +10143,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - --
                  - --
                  - --
+                 - --
+                 - --
+                 - --
                * - Derive
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_DERIVE`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -9032,7 +10331,10 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - Import
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_SRP_KEY_PAIR_IMPORT`
                  - Supported
@@ -9040,27 +10342,39 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - --
                  - --
+                 - --
+                 - --
+                 - --
                * - Export
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_SRP_KEY_PAIR_EXPORT`
                  - Supported
                  - Supported
                  - Supported
+                 - --
+                 - --
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - Generate
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_SRP_KEY_PAIR_GENERATE`
                  - Supported
                  - Supported
                  - Supported
+                 - --
+                 - --
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - Derive
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_SRP_KEY_PAIR_DERIVE`
                  - Supported
                  - Supported
                  - Supported
+                 - --
+                 - --
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
 
          .. tab:: nrf_oberon
 
@@ -9074,9 +10388,15 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - Import
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_SRP_KEY_PAIR_IMPORT`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -9089,6 +10409,9 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - Generate
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_SRP_KEY_PAIR_GENERATE`
                  - --
@@ -9096,8 +10419,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - --
                  - --
                  - --
+                 - --
+                 - --
+                 - --
                * - Derive
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_SRP_KEY_PAIR_DERIVE`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -9234,7 +10563,7 @@ The options are grouped by Series and drivers available for the device Series, a
          .. tab:: CRACEN
 
             The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Element firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -9276,35 +10605,50 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - Import
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_SPAKE2P_KEY_PAIR_IMPORT`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - Export
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_SPAKE2P_KEY_PAIR_EXPORT`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - Generate
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_SPAKE2P_KEY_PAIR_GENERATE`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - Derive
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_SPAKE2P_KEY_PAIR_DERIVE`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
 
          .. tab:: nrf_oberon
 
@@ -9318,9 +10662,15 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - Import
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_SPAKE2P_KEY_PAIR_IMPORT`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -9333,6 +10683,9 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - Generate
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_SPAKE2P_KEY_PAIR_GENERATE`
                  - Supported
@@ -9340,8 +10693,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - Derive
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_SPAKE2P_KEY_PAIR_DERIVE`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -9522,7 +10881,7 @@ The options are grouped by Series and drivers available for the device Series, a
          .. tab:: CRACEN
 
             The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Element firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -9564,35 +10923,50 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - Generate
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_GENERATE`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - Import
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_IMPORT`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - Export
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_EXPORT`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - Derive
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_DERIVE`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
 
          .. tab:: nrf_oberon
 
@@ -9606,9 +10980,15 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - Generate
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_GENERATE`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -9621,6 +11001,9 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - Export
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_EXPORT`
                  - Supported
@@ -9628,8 +11011,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - Derive
                  - :kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_DERIVE`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -9733,9 +11122,6 @@ The following tables show the ``CONFIG_PSA_WANT_*`` Kconfig options for configur
 Based on this setting, Oberon PSA Crypto selects the most appropriate driver for the supported AES key sizes.
 
 The options are grouped by Series and drivers available for the device Series, and support level for each device is listed.
-
-.. note::
-   CRACEN only supports a 96-bit IV for AES GCM.
 
 .. tabs::
 
@@ -9844,7 +11230,7 @@ The options are grouped by Series and drivers available for the device Series, a
          .. tab:: CRACEN
 
             The nRF54H Series does not use the CRACEN driver directly for cryptographic operations.
-            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Element firmware <ug_crypto_architecture_implementation_standards_ironside>`.
+            The driver is used alongside Oberon PSA Core and the CRACEN driver within the :ref:`IronSide Secure Enclave firmware <ug_crypto_architecture_implementation_standards_ironside>`.
 
             The |ISE| implements a fixed set of features and algorithms that cannot be changed by the user.
 
@@ -9883,14 +11269,20 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - 128 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_AES_KEY_SIZE_128`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - 192 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_AES_KEY_SIZE_192`
                  - Supported
@@ -9898,13 +11290,19 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - --
                  - --
+                 - --
+                 - --
+                 - --
                * - 256 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_AES_KEY_SIZE_256`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
 
          .. tab:: nrf_oberon
 
@@ -9918,9 +11316,15 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - 128 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_AES_KEY_SIZE_128`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -9933,8 +11337,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - 256 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_AES_KEY_SIZE_256`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -10191,9 +11601,15 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - 1024 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_RSA_KEY_SIZE_1024`
+                 - --
+                 - --
+                 - --
                  - --
                  - --
                  - --
@@ -10206,27 +11622,39 @@ The options are grouped by Series and drivers available for the device Series, a
                  - --
                  - --
                  - --
+                 - --
+                 - --
+                 - --
                * - 2048 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_RSA_KEY_SIZE_2048`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - 3072 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_RSA_KEY_SIZE_3072`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - 4096 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_RSA_KEY_SIZE_4096`
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
                  - Experimental
-                 - Experimental
+                 - --
+                 - --
                * - 6144 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_RSA_KEY_SIZE_6144`
                  - --
@@ -10234,8 +11662,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - --
                  - --
                  - --
+                 - --
+                 - --
+                 - --
                * - 8192 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_RSA_KEY_SIZE_8192`
+                 - --
+                 - --
+                 - --
                  - --
                  - --
                  - --
@@ -10254,9 +11688,15 @@ The options are grouped by Series and drivers available for the device Series, a
                  - nRF54L10
                  - nRF54L15
                  - nRF54LM20A
+                 - nRF54LM20B
                  - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
                * - 1024 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_RSA_KEY_SIZE_1024`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -10269,8 +11709,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - 2048 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_RSA_KEY_SIZE_2048`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -10283,8 +11729,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - 4096 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_RSA_KEY_SIZE_4096`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -10297,8 +11749,14 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+                 - Supported
+                 - Supported
+                 - Supported
                * - 8192 bits
                  - :kconfig:option:`CONFIG_PSA_WANT_RSA_KEY_SIZE_8192`
+                 - Supported
+                 - Supported
+                 - Supported
                  - Supported
                  - Supported
                  - Supported
@@ -10420,3 +11878,128 @@ The options are grouped by Series and drivers available for the device Series, a
                  - Supported
                  - Supported
                  - Supported
+
+.. _ug_crypto_supported_features_countermeasures:
+
+Side-channel countermeasures
+============================
+
+The following tables show the Kconfig options for configuring :ref:`side-channel countermeasures <ug_kmu_cracen_countermeasures>`.
+These countermeasures are available on the CRACEN peripheral and protect private key operations against power analysis attacks.
+
+The options are grouped by Series and support level for each device is listed.
+The countermeasures are available only on the :ref:`CRACEN driver <crypto_drivers_cracen>`.
+
+.. tabs::
+
+   .. tab:: nRF54L Series
+
+      The following table lists the supported side-channel countermeasures for nRF54L Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            .. note::
+               :kconfig:option:`CONFIG_CRACEN_LITE_ECC_COUNTERMEASURES_EXTENDED` does not support scalar blinding for Montgomery curve multiplication (X25519, X448).
+
+               nRF54L15, nRF54L10, and nRF54L05 do not support countermeasures for Montgomery curve multiplication (X25519, X448), EdDSA base point multiplication, and Edwards point multiplication.
+
+            .. list-table:: Side-channel countermeasures support (CRACEN driver) - nRF54L Series
+               :header-rows: 1
+               :widths: auto
+
+               * - Countermeasure
+                 - Configuration option
+                 - nRF54L15
+                 - nRF54L10
+                 - nRF54L05
+                 - nRF54LM20A
+                 - nRF54LM20B
+                 - nRF54LV10A
+                 - nRF54LS05A
+                 - nRF54LS05B
+               * - ECC scalar randomization
+                 - :kconfig:option:`CONFIG_CRACEN_ECC_COUNTERMEASURES`
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - --
+                 - --
+               * - ECC projective coordinate randomization
+                 - :kconfig:option:`CONFIG_CRACEN_ECC_COUNTERMEASURES`
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - --
+                 - --
+               * - ECC extended (Montgomery/Edwards)
+                 - :kconfig:option:`CONFIG_CRACEN_LITE_ECC_COUNTERMEASURES_EXTENDED` (see note above)
+                 - --
+                 - --
+                 - --
+                 - Supported
+                 - Supported
+                 - Supported
+                 - --
+                 - --
+               * - RSA exponent randomization
+                 - :kconfig:option:`CONFIG_CRACEN_RSA_COUNTERMEASURES`
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - --
+                 - --
+               * - RSA modulus randomization
+                 - :kconfig:option:`CONFIG_CRACEN_RSA_COUNTERMEASURES`
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - Supported
+                 - --
+                 - --
+
+   .. tab:: nRF54H Series
+
+      The following table lists the supported side-channel countermeasures for nRF54H Series devices.
+
+      .. tabs::
+
+         .. tab:: CRACEN
+
+            .. note::
+               On the nRF54H20 SoC, countermeasures configuration is part of the |ISE| firmware and cannot be customized.
+
+            .. list-table:: Side-channel countermeasures support (CRACEN driver) - nRF54H Series
+               :header-rows: 1
+               :widths: auto
+
+               * - Countermeasure
+                 - Configuration option
+                 - nRF54H20
+               * - ECC scalar randomization
+                 - :kconfig:option:`CONFIG_CRACEN_ECC_COUNTERMEASURES`
+                 - Enabled in |ISE| 23.7.0 or later
+               * - ECC projective coordinate randomization
+                 - :kconfig:option:`CONFIG_CRACEN_ECC_COUNTERMEASURES`
+                 - Enabled in |ISE| 23.7.0 or later
+               * - ECC extended (Montgomery/Edwards)
+                 - :kconfig:option:`CONFIG_CRACEN_LITE_ECC_COUNTERMEASURES_EXTENDED`
+                 - --
+               * - RSA exponent randomization
+                 - :kconfig:option:`CONFIG_CRACEN_RSA_COUNTERMEASURES`
+                 - --
+               * - RSA modulus randomization
+                 - :kconfig:option:`CONFIG_CRACEN_RSA_COUNTERMEASURES`
+                 - --

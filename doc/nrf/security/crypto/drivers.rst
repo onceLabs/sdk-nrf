@@ -59,7 +59,7 @@ Hardware drivers take precedence over software drivers, which provide fallback o
      - Hardware
      - Open-source
      - nRF54L Series devices, nRF54H20
-     - | Security subsystem providing hardware acceleration for cryptographic operations through the CRACEN hardware peripheral. For more information, see the :ref:`ug_nrf54l_cryptography`.
+     - | Security subsystem providing hardware acceleration for cryptographic operations through the CRACEN hardware peripheral. For more information, see the :ref:`ug_kmu_guides_cracen_overview`.
        | On nRF54H20, the driver is used indirectly through the :ref:`ug_nrf54h20_ironside`.
    * - :ref:`nrf_oberon <crypto_drivers_oberon>`
      - Software
@@ -251,7 +251,7 @@ Driver chaining in the |NCS|
 ----------------------------
 
 Driver chaining is handled in the |NCS| at runtime when you :ref:`enable multiple drivers at the same time <psa_crypto_support_multiple_drivers>` and then enable specific :ref:`nrf_oberon driver features in combination with driver features for hardware acceleration <nrf_security_drivers_config_features>`.
-The IronSide Secure Element implementation does not support driver chaining.
+The IronSide Secure Enclave implementation does not support driver chaining.
 
 Common driver chains supported in the nrf_oberon driver include the following cases:
 
@@ -282,7 +282,7 @@ Driver overview
 The following sections provide more details about the available cryptographic drivers.
 
 None of these drivers should be used directly.
-Use them only through nRF Security or through the dedicated firmware (CRACEN within IronSide Secure Element).
+Use them only through nRF Security or through the dedicated firmware (CRACEN within IronSide Secure Enclave).
 
 .. _crypto_drivers_cc3xx:
 .. _nrf_security_drivers_cc3xx:
@@ -351,21 +351,22 @@ CRACEN driver
      - Driver type
      - Distribution
      - Supported hardware platforms
-   * - :ref:`CRACEN <ug_nrf54l_cryptography>`
+   * - :ref:`CRACEN <ug_kmu_guides_cracen_overview>`
      - Hardware
      - Open-source
      - nRF54L Series devices, nRF54H20
 
-The CRACEN driver provides entropy and hardware-accelerated cryptography using the Crypto Accelerator Engine (CRACEN) hardware peripheral.
-The driver implements the PSA Crypto driver API (``cracen_aead_set_nonce``) and then relies on :ref:`Oberon PSA Crypto <ug_crypto_architecture_implementation_standards>` to implement the PSA API (``psa_aead_set_set_nonce``).
+The CRACEN driver implements driver-specific parts of the :ref:`PSA Crypto APIs <ug_psa_certified_api_overview_crypto>` (for example, :c:func:`cracen_aead_set_nonce`) and then relies on :ref:`Oberon PSA Crypto <ug_crypto_architecture_implementation_standards>` to implement the PSA API (for example, ``psa_aead_set_set_nonce``).
+
+The driver provides entropy and hardware-accelerated cryptography using the Crypto Accelerator Engine (CRACEN) hardware peripheral.
 
 The hardware peripheral is available on the following devices:
 
-* nRF54L Series devices - See :ref:`ug_crypto_supported_features` for supported features and limitations for each device.
-  For more information, see the :ref:`ug_nrf54l_cryptography` page.
+* Most nRF54L Series devices - See :ref:`ug_crypto_supported_features` for supported features and limitations for each device.
+  For more information, see the :ref:`ug_kmu_guides_cracen_overview` page.
   For more information about the hardware peripheral, see the CRACEN hardware peripheral page in the device datasheets (for example, `nRF54L15 datasheet <nRF54L15 CRACEN_>`_).
 
-* nRF54H20 - On this platform, the IronSide Secure Element relies on the CRACEN driver and implements a fixed set of features and algorithms that cannot be changed by the user.
+* nRF54H20 - On this platform, the IronSide Secure Enclave relies on the CRACEN driver and implements a fixed set of features and algorithms that cannot be changed by the user.
   See :ref:`ug_crypto_supported_features` for the list of provided PSA Crypto directives.
   For more information, see the :ref:`ug_nrf54h20_secure_domain_cracen` and the :ref:`ug_nrf54h20_ironside` pages.
 
@@ -378,6 +379,9 @@ Depending on the hardware platform:
 * For the nRF54H20 SoC, you cannot configure the CRACEN driver.
   You must use the CRACEN driver as provided in the IronSide SE firmware bundle.
   See :ref:`ug_nrf54h20_SoC_binaries` for more information.
+
+The CRACEN driver also supports several :ref:`side-channel countermeasures <ug_kmu_cracen_countermeasures>` available on the CRACEN peripheral.
+For the device support breakdown for these countermeasures, see :ref:`ug_crypto_supported_features_countermeasures`.
 
 .. _crypto_drivers_oberon:
 .. _nrf_security_drivers_oberon:
@@ -440,9 +444,18 @@ For configuration details, see the following pages:
 * :ref:`psa_crypto_support`
 * :ref:`nrf_security_legacy_backend_config` (nrf_oberon used as legacy backend)
 
+.. _crypto_drivers_api_documentation:
+
 API documentation
 *****************
 
 | Header files: :file:`subsys/nrf_security/include/psa/crypto_driver_contexts_*.h`
 
 .. doxygengroup:: nrf_security_api_structures
+
+CRACEN driver API
+=================
+
+| Header files: :file:`subsys/nrf_security/src/drivers/cracen/`
+
+.. doxygengroup:: cracen_driver_apis

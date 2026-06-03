@@ -16,21 +16,13 @@ target_link_libraries(zephyr_interface
 )
 
 if(CONFIG_MBEDTLS_DEBUG)
-  zephyr_library_sources(${ZEPHYR_BASE}/modules/mbedtls/debug.c)
   zephyr_library_sources(debug_init.c)
-  zephyr_include_directories(${ZEPHYR_BASE}/modules/mbedtls/include)
 endif()
 
 # Add mbed TLS heap library - Not for TF-M build
 if(CONFIG_MBEDTLS_ENABLE_HEAP)
   list(APPEND src_zephyr
     mbedtls_heap.c
-  )
-endif()
-
-if(CONFIG_MBEDTLS_ENTROPY_POLL)
-  list(APPEND src_zephyr
-    ${NRF_SECURITY_ROOT}/src/zephyr/entropy_poll.c
   )
 endif()
 
@@ -77,6 +69,10 @@ endif()
 
 # Add the generic mbedtls_external library to interface with zephyr
 add_library(mbedtls_external INTERFACE)
+
+target_include_directories(mbedtls_external INTERFACE
+  ${ZEPHYR_MBEDTLS_MODULE_DIR}/include
+)
 
 # Link to the NSPE versions of the libraries providing TLS/DTLS and x509 APIs
 if(TARGET mbedtls)

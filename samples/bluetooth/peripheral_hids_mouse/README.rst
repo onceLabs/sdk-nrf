@@ -32,11 +32,7 @@ Mouse clicks are not simulated.
 This sample exposes the HID GATT Service.
 It uses a report map for a generic mouse.
 
-You can also disable the directed advertising feature by clearing the ``BT_DIRECTED_ADVERTISING`` flag in the application configuration.
-This feature is enabled by default and it changes the way how advertising works in comparison to the other Bluetooth Low Energy samples.
-When the device wants to advertise, it starts with high duty cycle directed advertising provided that it has bonding information.
-If the timeout occurs, the device starts directed advertising to the next bonded peer.
-If all bonding information is used and there is still no connection, the regular advertising starts.
+.. _peripheral_hids_mouse_user_interface:
 
 User interface
 **************
@@ -48,12 +44,12 @@ User interface
       Button 1:
          Simulate moving the mouse pointer five pixels to the left.
 
-         When pairing, press this button to confirm the passkey value that is printed on the COM listener to pair with the other device.
+         If Man-In-The-Middle (MITM) protection based on passkey display (:option:`CONFIG_SAMPLE_BT_HIDS_SECURITY_MITM`) is enabled, you can press this button while pairing to confirm the passkey value that is printed on the COM listener to pair with the other device.
 
       Button 2:
          Simulate moving the mouse pointer five pixels up.
 
-         When pairing, press this button to reject the passkey value that is printed on the COM listener to prevent pairing with the other device.
+         If Man-In-The-Middle (MITM) protection based on passkey display (:option:`CONFIG_SAMPLE_BT_HIDS_SECURITY_MITM`) is enabled, you can press this button while pairing to reject the passkey value that is printed on the COM listener to prevent pairing with the other device.
 
       Button 3:
          Simulate moving the mouse pointer five pixels to the right.
@@ -66,12 +62,12 @@ User interface
       Button 0:
          Simulate moving the mouse pointer five pixels to the left.
 
-         When pairing, press this button to confirm the passkey value that is printed on the COM listener to pair with the other device.
+         If Man-In-The-Middle (MITM) protection based on passkey display (:option:`CONFIG_SAMPLE_BT_HIDS_SECURITY_MITM`) is enabled, you can press this button while pairing to confirm the passkey value that is printed on the COM listener to pair with the other device.
 
       Button 1:
          Simulate moving the mouse pointer five pixels up.
 
-         When pairing, press this button to reject the passkey value that is printed on the COM listener to prevent pairing with the other device.
+         If Man-In-The-Middle (MITM) protection based on passkey display (:option:`CONFIG_SAMPLE_BT_HIDS_SECURITY_MITM`) is enabled, you can press this button while pairing to reject the passkey value that is printed on the COM listener to prevent pairing with the other device.
 
       Button 2:
          Simulate moving the mouse pointer five pixels to the right.
@@ -84,13 +80,76 @@ Configuration
 
 |config|
 
-Setup
-=====
+Configuration options
+=====================
 
-The HID service specification does not require encryption (:kconfig:option:`CONFIG_BT_HIDS_DEFAULT_PERM_RW_ENCRYPT`), but some systems disconnect from the HID devices that do not support security.
+The following sample-specific Kconfig options are used in this sample (defined in :file:`samples/bluetooth/peripheral_hids_mouse/Kconfig`):
+
+.. options-from-kconfig::
+   :show-type:
+
+See the following sections for more details related to the options.
+
+Bluetooth LE security
+---------------------
+
+By default, the sample enables Bluetooth LE security support through the :option:`CONFIG_SAMPLE_BT_HIDS_SECURITY` sample-specific Kconfig option.
+This allows the sample to encrypt connections and create Bluetooth bonds.
+The option also implies Bluetooth privacy (:kconfig:option:`CONFIG_BT_PRIVACY`).
+You can disable the sample-specific Kconfig option to disable support for Bluetooth security.
+
+Man-In-The-Middle (MITM) protection
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+By default, the sample also enables MITM protection based on passkey display (:option:`CONFIG_SAMPLE_BT_HIDS_SECURITY_MITM`).
+This is done to prevent Man-In-The-Middle attacks through authentication.
+Since the :c:func:`printk` function is used to display the passkey, the feature depends on :kconfig:option:`CONFIG_PRINTK`.
+
+HID GATT characteristic attributes permissions
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Configurations of the sample require Bluetooth link encryption to access the HID Service (:kconfig:option:`CONFIG_BT_HIDS_DEFAULT_PERM_RW_ENCRYPT`).
+The HID Service specification does not require encryption, but Bluetooth link encryption is required by the HID over GATT Profile Specification.
+The Bluetooth LE security support (:option:`CONFIG_SAMPLE_BT_HIDS_SECURITY`) is required to encrypt a link.
+Some of the HID hosts may not subscribe for HID input reports or disconnect the Bluetooth link if Bluetooth LE security is not supported.
+
+If you disable Bluetooth LE security support (:option:`CONFIG_SAMPLE_BT_HIDS_SECURITY`), you need to allow access to HID Service without encryption (:kconfig:option:`CONFIG_BT_HIDS_DEFAULT_PERM_RW`) too.
+This imposes a security risk of, among others, passive eavesdropping of the communication between HID device and HID host.
+Because of that it is not recommended for production.
 
 .. note::
-   If you want to pair the device with a computer running MacOS, set the :kconfig:option:`CONFIG_BT_HIDS_DEFAULT_PERM_RW_AUTHEN` Kconfig option to ``y``.
+   If MITM protection based on passkey display is enabled (:option:`CONFIG_SAMPLE_BT_HIDS_SECURITY_MITM`) and you want to pair the device with a computer running MacOS, set the :kconfig:option:`CONFIG_BT_HIDS_DEFAULT_PERM_RW_AUTHEN` Kconfig option to ``y``.
+
+.. _peripheral_hids_mouse_continuous_tx:
+
+Continuous report sending
+-------------------------
+
+The :option:`CONFIG_SAMPLE_BT_HIDS_CONTINUOUS_REPORT_SENDING` Kconfig option enables sending HID input reports informing about mouse motion at roughly one for each connection interval.
+The feature is enabled if a button is pressed and held for more than two seconds.
+It is disabled as soon as all buttons are released.
+
+For best results, only allow a single central connection (set both :kconfig:option:`CONFIG_BT_MAX_CONN` and :kconfig:option:`CONFIG_BT_HIDS_MAX_CLIENT_COUNT` to ``1``).
+Otherwise, more reports will be skipped or delayed due to other radio traffic, such as advertising events or interfering connection events from other centrals.
+
+Bluetooth direct advertising
+----------------------------
+
+By default, the sample enables the :option:`CONFIG_SAMPLE_BT_DIRECTED_ADVERTISING` sample-specific Kconfig option that enables using Bluetooth direct advertising.
+The feature depends on Bluetooth LE security support (:option:`CONFIG_SAMPLE_BT_HIDS_SECURITY`).
+This feature changes the way advertising works in comparison to the other Bluetooth Low Energy samples.
+When the device wants to advertise, it starts with directed advertising provided that it has bonding information.
+When there is at least one connected peer, low-duty cycle directed advertising is used.
+Otherwise, high-duty cycle directed advertising is used.
+The low-duty cycle directed advertising is used because scheduling high-duty directed advertising might cause problems with reacting to Bluetooth LE connection events from connected peers, which can result in disconnections.
+Each low-duty cycle directed advertising attempt has an application-specified timeout of two seconds.
+The high-duty cycle directed advertising has a timeout of 1.28 seconds defined by the Bluetooth specification.
+If the timeout occurs, the device starts directed advertising to the next bonded peer.
+If all bonding information is used and there is still no connection, the regular advertising starts.
+
+.. include:: /samples/bluetooth/peripheral_hids_keyboard/README.rst
+   :start-after: peripheral_hids_hid_sci_start
+   :end-before: peripheral_hids_hid_sci_end
 
 Building and running
 ********************
@@ -104,7 +163,7 @@ Building and running
 
 .. include:: /includes/ipc_radio_conf.txt
 
-.. include:: /includes/nRF54H20_erase_UICR.txt
+To build the sample with HID SCI support, use ``-DFILE_SUFFIX=hid_sci``.
 
 .. _peripheral_hids_mouse_bt_rpc_build:
 
@@ -130,7 +189,7 @@ Bluetooth Low Energy app build
 To build this sample in the configuration variant that is compatible with `Bluetooth Low Energy app`_, disable the following Bluetooth features:
 
 * Privacy (:kconfig:option:`CONFIG_BT_PRIVACY`) - The `Bluetooth Low Energy app`_ does not fully support the Bluetooth Privacy feature by disallowing distribution of the Identity Resolving Key (IRK) during the pairing procedure.
-* High-duty directed advertising (:kconfig:option:`CONFIG_BT_DIRECTED_ADVERTISING`) - High-duty directed advertising with 3.75 ms advertising interval and 1.28 s duration prevents the subsequent undirected advertising from being reported in the scanning list of `Bluetooth Low Energy app`_ .
+* High-duty directed advertising (:option:`CONFIG_SAMPLE_BT_DIRECTED_ADVERTISING`) - High-duty directed advertising with 3.75 ms advertising interval and 1.28 s duration prevents the subsequent undirected advertising from being reported in the scanning list of `Bluetooth Low Energy app`_ .
   As a result, it is only possible to connect to the target DK during the very short interval of high-duty directed advertising.
 
 To build the sample in the compatible configuration, use the following command:
@@ -138,7 +197,7 @@ To build the sample in the compatible configuration, use the following command:
 .. parsed-literal::
    :class: highlight
 
-   west build -b *board_target* -- -DCONFIG_BT_DIRECTED_ADVERTISING=n -DCONFIG_BT_PRIVACY=n
+   west build -b *board_target* -- -DCONFIG_SAMPLE_BT_DIRECTED_ADVERTISING=n -DCONFIG_BT_PRIVACY=n
 
 .. note::
    If you want to combine this build configuration with the :ref:`peripheral_hids_mouse_bt_rpc_build`, use the following command:
@@ -146,7 +205,38 @@ To build the sample in the compatible configuration, use the following command:
    .. parsed-literal::
       :class: highlight
 
-      west build -b *board_target* -S nordic-bt-rpc -- -DFILE_SUFFIX=bt_rpc -DCONFIG_BT_DIRECTED_ADVERTISING=n -DCONFIG_BT_PRIVACY=n -Dipc_radio_CONFIG_BT_PRIVACY=n
+      west build -b *board_target* -S nordic-bt-rpc -- -DFILE_SUFFIX=bt_rpc -DCONFIG_SAMPLE_BT_DIRECTED_ADVERTISING=n -DCONFIG_BT_PRIVACY=n -Dipc_radio_CONFIG_BT_PRIVACY=n
+
+Memory footprint usage
+======================
+
+The sample supports a dedicated ``release`` configuration that disables debug features like logs or assertions.
+You can use the configuration to verify the memory footprint of the sample as it is closer to the configuration used by a final product.
+
+.. note::
+   The ``release`` configuration does not emit logs (and :c:func:`printk` messages).
+   Because of that, it cannot enable passkey display MITM protection (:option:`CONFIG_SAMPLE_BT_HIDS_SECURITY_MITM`).
+
+Use the following command to build the sample in ``release`` configuration:
+
+.. parsed-literal::
+   :class: highlight
+
+   west build -b *board_target* -- -DFILE_SUFFIX=release
+
+To get the memory footprint, run the following commands from the sample directory (:file:`nrf/samples/bluetooth/peripheral_hids_mouse`):
+
+.. parsed-literal::
+   :class: highlight
+
+   west build -d <build_dir>/peripheral_hids_mouse -t rom_report
+
+.. parsed-literal::
+   :class: highlight
+
+   west build -d <build_dir>/peripheral_hids_mouse -t ram_report
+
+For more information, see the Zephyr's :ref:`optimization_tools` documentation.
 
 Testing
 =======
@@ -295,4 +385,5 @@ References
 **********
 
 * `HID Service Specification`_
+* `HID Over GATT Profile Specification`_
 * `HID usage tables`_

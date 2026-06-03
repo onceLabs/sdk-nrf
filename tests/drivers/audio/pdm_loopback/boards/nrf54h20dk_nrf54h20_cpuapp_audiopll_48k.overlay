@@ -7,6 +7,7 @@
 / {
 	gpio_test {
 		compatible = "gpio-leds";
+
 		pulse_counter: pulse_counter {
 			gpios = <&gpio1 3 GPIO_ACTIVE_HIGH>;
 		};
@@ -45,17 +46,5 @@ pdm_dev: &pdm0 {
 };
 
 &timer130 {
-	status = "okay";
-};
-
-&dppic130 {
-	owned-channels = <1>;
-	source-channels = <1>;
-	status = "okay";
-};
-
-&dppic133 {
-	owned-channels = <1>;
-	sink-channels = <1>;
 	status = "okay";
 };

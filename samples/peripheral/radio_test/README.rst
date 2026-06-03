@@ -81,7 +81,7 @@ User interface
    :header-rows: 1
 
    * - Command
-     - Argument
+     - Arguments
      - Description
    * - cancel
      -
@@ -98,19 +98,33 @@ User interface
    * - output_power
      - <sub_cmd>
      - Output power set.
-       If a front-end module is attached and the :ref:`CONFIG_RADIO_TEST_POWER_CONTROL_AUTOMATIC <CONFIG_RADIO_TEST_POWER_CONTROL_AUTOMATIC>` Kconfig option is enabled, it has the same effect as the ``total_output_power`` command.
+       If a front-end module is attached and the :option:`CONFIG_RADIO_TEST_POWER_CONTROL_AUTOMATIC` Kconfig option is enabled, it has the same effect as the ``total_output_power`` command.
    * - parameters_print
      -
      - Print current delay, channel, and other parameters.
+   * - print_channel_sequence
+     -
+     - Print the custom sequence set with the set_channel_sequence command
    * - print_rx
      -
      - Print the received RX payload.
+   * - set_channel_sequence
+     - <sequence of up to 80 channels>
+     - Set a custom channel sequence for the start_tx_with_sleep command
+   * - set_channel_sequence_hopping_mode
+     - <hopping_mode>
+     - Set the hopping mode for the channel sequence.
+       Sequential (default order) | random <seed>
    * - start_channel
      - <channel>
      - Start channel for the sweep or the channel for the constant carrier (in MHz, as difference from 2400 MHz).
    * - start_duty_cycle_modulated_tx
      - <duty_cycle>
+
+       <packet_num> (optional)
      - Duty cycle as a percentage (two decimal digits, ranging from 01 to 90).
+
+       Number of packets to transmit (default is 0, which means continuous TX).
    * - start_rx
      - <packet_num>
      - Start RX (continuous RX mode is used if no argument is provided).
@@ -126,6 +140,12 @@ User interface
    * - start_tx_sweep
      -
      - Start the TX sweep.
+   * - start_tx_sweep_with_sleep
+     - <tx_time> (us) <sleep_time> (us)
+     - Start TX sweep with a controlled sleep cycle
+   * - start_tx_sweep_with_sleep_modulated
+     - <tx_time> (us) <sleep_time> (us)
+     - Start modulated TX sweep with a controlled sleep cycle
    * - time_on_channel
      - <time>
      - Time on each channel in ms (between 1 and 99).
@@ -151,14 +171,14 @@ The behavior of the commands vary depending on the hardware configuration and Kc
   * The ``output_power`` command sets the SoC output command with a subcommand set.
     The output power is set directly in the radio peripheral.
 
-* Radio Test with front-end module support in default configuration (the :ref:`CONFIG_RADIO_TEST_POWER_CONTROL_AUTOMATIC <CONFIG_RADIO_TEST_POWER_CONTROL_AUTOMATIC>` Kconfig option is enabled):
+* Radio Test with front-end module support in default configuration (the :option:`CONFIG_RADIO_TEST_POWER_CONTROL_AUTOMATIC` Kconfig option is enabled):
 
   * The ``output_power`` command sets the total output power, including front-end module gain.
   * The ``total_output_power`` command sets the total output power, including front-end module gain with a value in dBm unit provided by user.
   * For these commands, the radio peripheral and FEM transmit power control is calculated and set automatically to meet your requirements.
   * If an exact output power value cannot be set, a lower value is used.
 
-* Radio Test with front-end module support and manual TX output power control (the :ref:`CONFIG_RADIO_TEST_POWER_CONTROL_AUTOMATIC <CONFIG_RADIO_TEST_POWER_CONTROL_AUTOMATIC>` Kconfig option is disabled):
+* Radio Test with front-end module support and manual TX output power control (the :option:`CONFIG_RADIO_TEST_POWER_CONTROL_AUTOMATIC` Kconfig option is disabled):
 
   * The ``output_power`` command sets the SoC output command with a subcommands set.
   * The ``fem`` command with the ``tx_power_control`` subcommand sets the front-end module transmit power control to a value for given specific front-end module.
@@ -169,23 +189,10 @@ Configuration
 
 |config|
 
-Configuration options
-=====================
+The following sample-specific Kconfig options are used in this sample (located in :file:`samples/peripheral/radio_test/Kconfig`) :
 
-Check and configure the following Kconfig options:
-
-.. _CONFIG_RADIO_TEST_USB:
-
-CONFIG_RADIO_TEST_USB
-   Selects USB instead of UART as the Radio Test shell transport.
-   For nRF5340 the USB from application core is used as the communication interface.
-
-.. _CONFIG_RADIO_TEST_POWER_CONTROL_AUTOMATIC:
-
-CONFIG_RADIO_TEST_POWER_CONTROL_AUTOMATIC
-   Sets the SoC output power and front-end module gain to achieve the requested TX output power.
-   If the exact value cannot be achieved, power is set to closest value that does not exceed the limits.
-   If this option is disabled, set the SoC output power and FEM gain with separate commands.
+.. options-from-kconfig::
+   :show-type:
 
 Building and running
 ********************
@@ -194,11 +201,26 @@ Building and running
 
 .. include:: /includes/build_and_run.txt
 
-.. include:: /includes/nRF54H20_erase_UICR.txt
-
 .. note::
    On the nRF5340 or nRF7002 development kit, the Radio Test sample requires the :ref:`nrf5340_remote_shell` sample on the application core.
    The Remote IPC shell sample is built and programmed automatically by default.
+
+Pin debugging of RADIO events
+================================
+
+The sample can be built with an extra overlay file to enable pin debugging of RADIO events for nR54L series devices with the following command:
+
+.. code-block:: console
+
+   west build -bnrf54l15dk/nrf54l15/cpuapp -p -- -DEXTRA_DTC_OVERLAY_FILE=pin_debug_54l.overlay
+
+
+With pin debugging enabled two GPIOs will be configured to toggle on RADIO events:
+- One pin is set high on the ``RADIO->EVENTS_READY`` and low on the ``RADIO->EVENTS_DISABLED``.
+- One pin is set high on the ``RADIO->EVENTS_ADDRESS`` and low on the ``RADIO->EVENTS_END``.
+
+The pins used for debugging are configured in :file:`samples/peripheral/radio_test/pin_debug_54l.overlay`.
+
 
 Remote USB CDC ACM Shell variant
 ================================
@@ -216,8 +238,6 @@ You can use the following command:
 .. code-block:: console
 
    west build samples/peripheral/radio_test -b nrf5340dk/nrf5340/cpunet -- -DSHIELD=nrf21540ek -DFILE_SUFFIX=usb
-
-.. include:: /includes/nRF54H20_erase_UICR.txt
 
 .. note::
    You can also build the sample with the remote IPC Service Shell for the |nRF7002DKnoref| using the ``nrf7002dk/nrf5340/cpunet`` board target in the commands.

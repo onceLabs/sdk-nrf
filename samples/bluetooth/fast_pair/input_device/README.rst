@@ -27,11 +27,6 @@ The sample supports the following development kits:
 
 .. include:: /includes/tfm.txt
 
-.. note::
-   This sample does not build or run for the ``nrf54h20dk/nrf54h20/cpuapp`` board target due to the IronSide SE migration.
-   See the ``NCSDK-34821`` in the :ref:`known_issues` page for more information.
-   The codebase and documentation will be updated in the future releases to address this issue.
-
 Overview
 ********
 
@@ -351,6 +346,11 @@ Test not discoverable advertising by completing `Testing`_ and the following add
             .. note::
                Do not remove Bluetooth bond information related to the Fast Pair Provider.
 
+            .. note::
+               On Android 16 and later, the system automatically reconnects to bonded HID devices that start connectable advertisements.
+               This is expected behavior for HID over GATT Profile (HOGP) devices.
+               To disconnect, disable Bluetooth on the Android device or use the :guilabel:`Input device` toggle in the device's Bluetooth settings and tap :guilabel:`Disconnect`.
+
             After disconnection, the provider automatically switches from the discoverable advertising to the not discoverable advertising with the show UI indication mode.
             **LED 3** is blinking rapidly.
 
@@ -408,6 +408,11 @@ Test not discoverable advertising by completing `Testing`_ and the following add
 
             .. note::
                Do not remove Bluetooth bond information related to the Fast Pair Provider.
+
+            .. note::
+               On Android 16 and later, the system automatically reconnects to bonded HID devices that start connectable advertisements.
+               This is expected behavior for HID over GATT Profile (HOGP) devices.
+               To disconnect, disable Bluetooth on the Android device or use the :guilabel:`Input device` toggle in the device's Bluetooth settings and tap :guilabel:`Disconnect`.
 
             After disconnection, the provider automatically switches from the discoverable advertising to the not discoverable advertising with the show UI indication mode.
             **LED 2** is blinking rapidly.
@@ -482,6 +487,12 @@ Complete the following steps to test `Fast Pair Battery Notification extension`_
 
       #. Pair the Fast Pair Provider with at least one Fast Pair Seeker.
       #. Disconnect the Fast Pair Seeker from the Fast Pair Provider.
+
+         .. note::
+            On Android 16 and later, the system automatically reconnects to bonded HID devices that start connectable advertisements.
+            This is expected behavior for HID over GATT Profile (HOGP) devices.
+            To disconnect, disable Bluetooth on the Android device or use the :guilabel:`Input device` toggle in the device's Bluetooth settings and tap :guilabel:`Disconnect`.
+
       #. After disconnection, the provider automatically switches from the discoverable advertising to the not discoverable advertising with the show UI indication mode and starts advertising sample battery data.
          **LED 3** is blinking rapidly.
       #. Verify that the Provider is advertising sample battery data using the `nRF Connect for Mobile`_ application:
@@ -496,6 +507,12 @@ Complete the following steps to test `Fast Pair Battery Notification extension`_
 
       #. Pair the Fast Pair Provider with at least one Fast Pair Seeker.
       #. Disconnect the Fast Pair Seeker from the Fast Pair Provider.
+
+         .. note::
+            On Android 16 and later, the system automatically reconnects to bonded HID devices that start connectable advertisements.
+            This is expected behavior for HID over GATT Profile (HOGP) devices.
+            To disconnect, disable Bluetooth on the Android device or use the :guilabel:`Input device` toggle in the device's Bluetooth settings and tap :guilabel:`Disconnect`.
+
       #. After disconnection, the provider automatically switches from the discoverable advertising to the not discoverable advertising with the show UI indication mode and starts advertising sample battery data.
          **LED 2** is blinking rapidly.
       #. Verify that the Provider is advertising sample battery data using the `nRF Connect for Mobile`_ application:

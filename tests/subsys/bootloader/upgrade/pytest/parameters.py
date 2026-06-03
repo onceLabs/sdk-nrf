@@ -13,8 +13,8 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from imgtool_wrapper import ImgtoolParams
 from twister_harness.helpers.utils import find_in_config
+from twister_harness_ext.utils.imgtool_wrapper import ImgtoolParams
 
 # This is needed to load edt.pickle files.
 ZEPHYR_BASE = os.getenv("ZEPHYR_BASE")
@@ -174,5 +174,5 @@ class BuildParameters:
             self.imgtool_params.sha = 512
         if find_in_config(
             sysbuild_config, "SB_CONFIG_BOOT_SIGNATURE_TYPE_ED25519"
-        ) and find_in_config(sysbuild_config, "SB_CONFIG_SOC_SERIES_NRF54LX"):
+        ) and find_in_config(sysbuild_config, "SB_CONFIG_SOC_SERIES_NRF54L"):
             self.imgtool_params.hmac_sha = 512

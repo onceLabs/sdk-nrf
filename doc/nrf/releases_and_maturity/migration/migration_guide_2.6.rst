@@ -1,6 +1,6 @@
 .. _migration_2.6:
 
-Migration guide for |NCS| v2.6.0
+Migration notes for |NCS| v2.6.0
 ################################
 
 .. contents::
@@ -71,10 +71,10 @@ Matter
        To :ref:`inherit Thread certification <ug_matter_device_certification_reqs_dependent>` from Nordic Semiconductor, you must use the PSA Crypto API backend.
      * The device can automatically migrate all operational keys from the Matter's generic persistent storage to the PSA ITS secure storage.
        This means that all keys needed to establish the secure connection between Matter nodes will be moved to the PSA ITS secure storage.
-       To enable operational keys migration, set the :ref:`CONFIG_NCS_SAMPLE_MATTER_OPERATIONAL_KEYS_MIGRATION_TO_ITS<CONFIG_NCS_SAMPLE_MATTER_OPERATIONAL_KEYS_MIGRATION_TO_ITS>` Kconfig option to ``y``.
+       To enable operational keys migration, set the :option:`CONFIG_NCS_SAMPLE_MATTER_OPERATIONAL_KEYS_MIGRATION_TO_ITS` Kconfig option to ``y``.
 
        The default reaction to migration failure in |NCS| Matter samples is a factory reset of the device.
-       To change the default reaction, set the :ref:`CONFIG_NCS_SAMPLE_MATTER_FACTORY_RESET_ON_KEY_MIGRATION_FAILURE<CONFIG_NCS_SAMPLE_MATTER_FACTORY_RESET_ON_KEY_MIGRATION_FAILURE>` Kconfig option to ``n`` and implement the reaction in your Matter event handler.
+       To change the default reaction, set the :option:`CONFIG_NCS_SAMPLE_MATTER_FACTORY_RESET_ON_KEY_MIGRATION_FAILURE` Kconfig option to ``n`` and implement the reaction in your Matter event handler.
      * When the Device Attestation Certificate (DAC) private key exists in the factory data set, it can migrate to the PSA ITS secure storage.
 
        You can also have the DAC private key replaced by zeros in the factory data partition by setting the :kconfig:option:`CONFIG_CHIP_CRYPTO_PSA_MIGRATE_DAC_PRIV_KEY` Kconfig option to ``y``.
@@ -790,19 +790,19 @@ LwM2M
    * For LwM2M applications, replace the :kconfig:option:`CONFIG_LWM2M_CLIENT_UTILS_DTLS_CID` Kconfig option with :kconfig:option:`CONFIG_LWM2M_DTLS_CID`.
 
 
-.. _nrf5340_audio_migration_notes:
+.. _nrf_audio_migration_notes:
 
 nRF5340 Audio applications
 --------------------------
 
 .. toggle::
 
-   * The :ref:`nrf53_audio_app` have changed the default controller from the LE Audio controller for nRF5340 library to Nordic Semiconductor's standard :ref:`ug_ble_controller_softdevice` (:ref:`softdevice_controller_iso`).
+   * The :ref:`nrf_audio_app` have changed the default controller from the LE Audio controller for nRF5340 library to Nordic Semiconductor's standard :ref:`ug_ble_controller_softdevice` (:ref:`softdevice_controller_iso`).
      :ref:`ug_ble_controller_softdevice` is included and built automatically.
      For |NCS| 2.6.0, tests have been run and issues documented as before for the previously used LE Audio controller for nRF5340 library.
      However, the LE Audio controller for nRF5340 library is marked as deprecated, it will be removed soon, and there will be no new features or fixes to this controller.
      Make sure to remove references to LE Audio controller for nRF5340 from your application and transition to the new controller.
-     There should be no negative impact on performance of the nRF5340 Audio applications with the :ref:`ug_ble_controller_softdevice`.
+     There should be no negative impact on performance of the nRF Audio applications with the :ref:`ug_ble_controller_softdevice`.
      This change enables the use of standard |NCS| tools and procedures for building, configuring and DFU.
 
 Bluetooth® Mesh

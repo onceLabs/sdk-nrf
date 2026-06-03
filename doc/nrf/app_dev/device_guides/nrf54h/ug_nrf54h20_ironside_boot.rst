@@ -8,15 +8,18 @@ Managing boot flows
    :depth: 2
 
 
-This page describes the following:
+This page describes how to configure and interact with the boot flow managed by |ISE|, including secondary firmware setup, boot commands, the boot report, and register formats.
+For an overview of the hardware-level boot sequence, including what triggers a cold boot, the step-by-step startup order of all domains, and boot sequence diagrams, see :ref:`ug_nrf54h20_architecture_boot`.
+
+This page covers the following topics:
 
 * The :ref:`boot flow of local domains <ug_nrf54h20_ironside_se_local_domain_boot>`
 * The :ref:`reset handling of local domains <ug_nrf54h20_ironside_se_local_domain_reset>`
 * The :ref:`secondary firmware boot path <ug_nrf54h20_ironside_se_secondary_firmware>`
-* The :ref:`|ISE| boot report <ug_nrf54h20_ironside_se_boot_report>`
+* The :ref:`IronSide SE boot report <ug_nrf54h20_ironside_se_boot_report>`
 * :ref:`Register formats <ug_nrf54h20_ironside_se_boot_register_formats>`
 * :ref:`Boot commands <ug_nrf54h20_ironside_se_boot_commands>`
-* :ref:`How to configure |ISE| SPU MRAMC feature <ug_nrf54h20_ironside_se_spu_mramc_feature_configuration>`
+* :ref:`How to configure IronSide SE SPU MRAMC feature <ug_nrf54h20_ironside_se_spu_mramc_feature_configuration>`
 
 .. _ug_nrf54h20_ironside_se_local_domain_boot:
 
@@ -248,7 +251,7 @@ Local domain context
 ====================
 
 This field is populated by the local domain that is invoking the CPUCONF service.
-It is set to `0` for the application core which is booted by |ISE|.
+It is set to ``0`` for the application core which is booted by |ISE|.
 This service is used when one local domain boots another local domain.
 The caller can populate this field with arbitrary data that will be made available to the local domain being booted.
 Typical examples of data that could be passed include IPC buffer sizes or the application firmware version.
@@ -435,6 +438,8 @@ In production-ready devices, enabling both access-port protection (:kconfig:opti
 .. note::
    When an ``ERASEALL`` request is blocked by :kconfig:option:`CONFIG_GEN_UICR_ERASEPROTECT`, CTRLAP.BOOTSTATUS.CMDERROR is set to ``0x1``.
 
+.. _ug_nrf54h20_ironside_se_debugwait_command:
+
 ``DEBUGWAIT`` command
 =====================
 
@@ -444,6 +449,9 @@ This prevents the CPU from executing any instructions until the CPUWAIT register
 Use this command to begin debugging at the very first instruction or to program flash memory safely without concurrent CPU access.
 
 The ``DEBUGWAIT`` command does not define any command-specific values for the CTRLAP.BOOTSTATUS.CMDERROR field.
+
+.. note::
+   You can also use the ``cpuconf`` service to set CPUWAIT when booting other cores.
 
 .. _ug_nrf54h20_ironside_se_spu_mramc_feature_configuration:
 

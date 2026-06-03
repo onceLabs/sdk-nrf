@@ -7,6 +7,8 @@ Partition Manager
    :local:
    :depth: 2
 
+.. include:: ../../doc/nrf/includes/pm_deprecation.txt
+
 The Partition Manager is a Python script that sets the start address and size of all the flash and RAM partitions in a multi-image build context.
 When creating an application that requires other images, like a bootloader, you can configure the Partition Manager to control where each image should be placed in memory, and how the RAM should be shared.
 
@@ -462,7 +464,7 @@ The information extracted from devicetree is the alignment value for some partit
 
    provision:
      size: CONFIG_PM_PARTITION_SIZE_PROVISION
-   #if defined(CONFIG_SOC_SERIES_NRF91X) || defined(CONFIG_SOC_NRF5340_CPUAPP)
+   #if defined(CONFIG_SOC_SERIES_NRF91) || defined(CONFIG_SOC_NRF5340_CPUAPP)
      region: otp
    #else
      placement:

@@ -13,6 +13,8 @@ Matter
 `Matter`_ (formerly Project Connected Home over IP or Project CHIP) is an open-source application layer that aims at creating a unified communication standard across smart home devices, mobile applications, and cloud services.
 It supports a wide range of existing technologies, including Wi-Fi®, Thread, and Bluetooth® LE, and uses IPv6-based transport protocols like TCP and UDP to ensure connectivity between different kinds of networks.
 
+If you want to go through a hands-on online training to familiarize yourself with Matter development, enroll in the `Matter Fundamentals course`_ in the `Nordic Developer Academy`_.
+
 .. matter_intro_end
 
 |NCS| |release| allows you to develop applications with Matter specification version 1.5.0 and `Matter SDK version`_ 1.5.0.0.
@@ -23,9 +25,19 @@ For a full list of |NCS| and Matter versions, view the following table:
    +--------------------------+-----------------------------------------------------+------------------------+
    | nRF Connect SDK version  | Matter specification version                        | Matter SDK version     |
    +==========================+=====================================================+========================+
-   | v3.2.99 (latest)         | :ref:`1.5.0 <ug_matter_overview_dev_model_support>` | 1.5.0.0                |
+   | v3.3.99 (latest)         | :ref:`1.5.0 <ug_matter_overview_dev_model_support>` | 1.5.0.0                |
    +--------------------------+                                                     |                        |
    | |release|                |                                                     |                        |
+   +--------------------------+                                                     |                        |
+   | v3.2.4                   |                                                     |                        |
+   +--------------------------+                                                     |                        |
+   | v3.2.3                   |                                                     |                        |
+   +--------------------------+                                                     |                        |
+   | v3.2.2                   |                                                     |                        |
+   +--------------------------+                                                     |                        |
+   | v3.2.1                   |                                                     |                        |
+   +--------------------------+                                                     |                        |
+   | v3.2.0                   |                                                     |                        |
    +--------------------------+-----------------------------------------------------+------------------------+
    | v3.1.1                   | :ref:`1.4.2 <ug_matter_overview_dev_model_support>` | 1.4.2.0                |
    +--------------------------+                                                     |                        |
@@ -37,7 +49,9 @@ For a full list of |NCS| and Matter versions, view the following table:
    +--------------------------+                                                     |                        |
    | v3.0.0                   |                                                     |                        |
    +--------------------------+-----------------------------------------------------+------------------------+
-   | v2.9.2                   | :ref:`1.4.0 <ug_matter_overview_dev_model_support>` | 1.4.0.0                |
+   | v2.9.3                   | :ref:`1.4.0 <ug_matter_overview_dev_model_support>` | 1.4.0.0                |
+   +--------------------------+                                                     |                        |
+   | v2.9.2                   |                                                     |                        |
    +--------------------------+                                                     |                        |
    | v2.9.1                   |                                                     |                        |
    +--------------------------+                                                     |                        |
@@ -49,7 +63,11 @@ For a full list of |NCS| and Matter versions, view the following table:
    +--------------------------+                                                     |                        |
    | v2.7.0                   |                                                     |                        |
    +--------------------------+-----------------------------------------------------+------------------------+
-   | v2.6.4                   | :ref:`1.2.0 <ug_matter_overview_dev_model_support>` | 1.2.0.1                |
+   | v2.6.6                   | :ref:`1.2.0 <ug_matter_overview_dev_model_support>` | 1.2.0.1                |
+   +--------------------------+                                                     |                        |
+   | v2.6.5                   |                                                     |                        |
+   +--------------------------+                                                     |                        |
+   | v2.6.4                   |                                                     |                        |
    +--------------------------+                                                     |                        |
    | v2.6.3                   |                                                     |                        |
    +--------------------------+                                                     |                        |

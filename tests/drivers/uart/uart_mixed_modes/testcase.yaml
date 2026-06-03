@@ -15,7 +15,7 @@ tests:
     integration_platforms:
       - nrf54h20dk/nrf54h20/cpuapp
     extra_args:
-      - CONFIG_ASYNC_AND_INT=y
+      - CONFIG_TEST_ASYNC_AND_INT=y
       - CONFIG_UART_ASYNC_API=y
       - CONFIG_UART_INTERRUPT_DRIVEN=y
       - CONFIG_UART_134_INTERRUPT_DRIVEN=n
@@ -29,7 +29,7 @@ tests:
     integration_platforms:
       - nrf54h20dk/nrf54h20/cpuapp
     extra_args:
-      - CONFIG_ASYNC_AND_POLL=y
+      - CONFIG_TEST_ASYNC_AND_POLL=y
       - CONFIG_UART_ASYNC_API=y
       - CONFIG_UART_INTERRUPT_DRIVEN=n
       - CONFIG_UART_134_ASYNC=y
@@ -41,7 +41,7 @@ tests:
     integration_platforms:
       - nrf54h20dk/nrf54h20/cpuapp
     extra_args:
-      - CONFIG_INT_AND_POLL=y
+      - CONFIG_TEST_INT_AND_POLL=y
       - CONFIG_UART_ASYNC_API=n
       - CONFIG_UART_INTERRUPT_DRIVEN=y
       - CONFIG_UART_134_INTERRUPT_DRIVEN=y
@@ -51,10 +51,13 @@ tests:
     platform_allow:
       - nrf54l15dk/nrf54l15/cpuapp
       - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+      - nrf54ls05dk/nrf54ls05a/cpuapp
+      - nrf54ls05dk/nrf54ls05b/cpuapp
     integration_platforms:
       - nrf54l15dk/nrf54l15/cpuapp
     extra_args:
-      - CONFIG_ASYNC_AND_INT=y
+      - CONFIG_TEST_ASYNC_AND_INT=y
       - CONFIG_UART_ASYNC_API=y
       - CONFIG_UART_INTERRUPT_DRIVEN=y
       - CONFIG_UART_21_INTERRUPT_DRIVEN=n
@@ -66,10 +69,13 @@ tests:
     platform_allow:
       - nrf54l15dk/nrf54l15/cpuapp
       - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+      - nrf54ls05dk/nrf54ls05a/cpuapp
+      - nrf54ls05dk/nrf54ls05b/cpuapp
     integration_platforms:
       - nrf54l15dk/nrf54l15/cpuapp
     extra_args:
-      - CONFIG_ASYNC_AND_POLL=y
+      - CONFIG_TEST_ASYNC_AND_POLL=y
       - CONFIG_UART_ASYNC_API=y
       - CONFIG_UART_INTERRUPT_DRIVEN=n
       - CONFIG_UART_21_ASYNC=y
@@ -79,11 +85,161 @@ tests:
     platform_allow:
       - nrf54l15dk/nrf54l15/cpuapp
       - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+      - nrf54ls05dk/nrf54ls05a/cpuapp
+      - nrf54ls05dk/nrf54ls05b/cpuapp
     integration_platforms:
       - nrf54l15dk/nrf54l15/cpuapp
     extra_args:
-      - CONFIG_INT_AND_POLL=y
+      - CONFIG_TEST_INT_AND_POLL=y
       - CONFIG_UART_ASYNC_API=n
       - CONFIG_UART_INTERRUPT_DRIVEN=y
       - CONFIG_UART_21_INTERRUPT_DRIVEN=y
       - CONFIG_UART_22_INTERRUPT_DRIVEN=n
+
+  # nrf54lv10 has uarte30 (console) and uarte20/21 only
+  drivers.uart.async_int.nrf54lv10:
+    platform_allow:
+      - nrf54lv10dk/nrf54lv10a/cpuapp
+    integration_platforms:
+      - nrf54lv10dk/nrf54lv10a/cpuapp
+    extra_args:
+      - CONFIG_TEST_ASYNC_AND_INT=y
+      - CONFIG_UART_ASYNC_API=y
+      - CONFIG_UART_INTERRUPT_DRIVEN=y
+      - CONFIG_UART_20_INTERRUPT_DRIVEN=n
+      - CONFIG_UART_20_ASYNC=y
+      - CONFIG_UART_21_INTERRUPT_DRIVEN=y
+      - CONFIG_UART_21_ASYNC=n
+
+  drivers.uart.async_poll.nrf54lv10:
+    platform_allow:
+      - nrf54lv10dk/nrf54lv10a/cpuapp
+    integration_platforms:
+      - nrf54lv10dk/nrf54lv10a/cpuapp
+    extra_args:
+      - CONFIG_TEST_ASYNC_AND_POLL=y
+      - CONFIG_UART_ASYNC_API=y
+      - CONFIG_UART_INTERRUPT_DRIVEN=n
+      - CONFIG_UART_20_ASYNC=y
+      - CONFIG_UART_21_ASYNC=n
+
+  drivers.uart.int_poll.nrf54lv10:
+    platform_allow:
+      - nrf54lv10dk/nrf54lv10a/cpuapp
+    integration_platforms:
+      - nrf54lv10dk/nrf54lv10a/cpuapp
+    extra_args:
+      - CONFIG_TEST_INT_AND_POLL=y
+      - CONFIG_UART_ASYNC_API=n
+      - CONFIG_UART_INTERRUPT_DRIVEN=y
+      - CONFIG_UART_20_INTERRUPT_DRIVEN=y
+      - CONFIG_UART_21_INTERRUPT_DRIVEN=n
+
+  drivers.uart.async_int.nrf54lc10:
+    platform_allow:
+      - nrf54lc10dk/nrf54lc10a/cpuapp
+    extra_args:
+      - CONFIG_TEST_ASYNC_AND_INT=y
+      - CONFIG_UART_ASYNC_API=y
+      - CONFIG_UART_INTERRUPT_DRIVEN=y
+      - CONFIG_UART_20_INTERRUPT_DRIVEN=n
+      - CONFIG_UART_20_ASYNC=y
+      - CONFIG_UART_21_INTERRUPT_DRIVEN=y
+      - CONFIG_UART_21_ASYNC=n
+
+  drivers.uart.async_poll.nrf54lc10:
+    platform_allow:
+      - nrf54lc10dk/nrf54lc10a/cpuapp
+    extra_args:
+      - CONFIG_TEST_ASYNC_AND_POLL=y
+      - CONFIG_UART_ASYNC_API=y
+      - CONFIG_UART_INTERRUPT_DRIVEN=n
+      - CONFIG_UART_20_ASYNC=y
+      - CONFIG_UART_21_ASYNC=n
+
+  drivers.uart.int_poll.nrf54lc10:
+    platform_allow:
+      - nrf54lc10dk/nrf54lc10a/cpuapp
+    extra_args:
+      - CONFIG_TEST_INT_AND_POLL=y
+      - CONFIG_UART_ASYNC_API=n
+      - CONFIG_UART_INTERRUPT_DRIVEN=y
+      - CONFIG_UART_20_INTERRUPT_DRIVEN=y
+      - CONFIG_UART_21_INTERRUPT_DRIVEN=n
+
+  drivers.uart.async_int.nrf5340dk:
+    platform_allow:
+      - nrf5340dk/nrf5340/cpuapp
+    integration_platforms:
+      - nrf5340dk/nrf5340/cpuapp
+    extra_args:
+      - CONFIG_TEST_ASYNC_AND_INT=y
+      - CONFIG_UART_ASYNC_API=y
+      - CONFIG_UART_INTERRUPT_DRIVEN=y
+      - CONFIG_UART_1_INTERRUPT_DRIVEN=n
+      - CONFIG_UART_1_ASYNC=y
+      - CONFIG_UART_2_INTERRUPT_DRIVEN=y
+      - CONFIG_UART_2_ASYNC=n
+
+  drivers.uart.async_poll.nrf5340dk:
+    platform_allow:
+      - nrf5340dk/nrf5340/cpuapp
+    integration_platforms:
+      - nrf5340dk/nrf5340/cpuapp
+    extra_args:
+      - CONFIG_TEST_ASYNC_AND_POLL=y
+      - CONFIG_UART_ASYNC_API=y
+      - CONFIG_UART_INTERRUPT_DRIVEN=n
+      - CONFIG_UART_1_ASYNC=y
+      - CONFIG_UART_2_ASYNC=n
+
+  drivers.uart.int_poll.nrf5340dk:
+    platform_allow:
+      - nrf5340dk/nrf5340/cpuapp
+    integration_platforms:
+      - nrf5340dk/nrf5340/cpuapp
+    extra_args:
+      - CONFIG_TEST_INT_AND_POLL=y
+      - CONFIG_UART_ASYNC_API=n
+      - CONFIG_UART_INTERRUPT_DRIVEN=y
+      - CONFIG_UART_1_INTERRUPT_DRIVEN=y
+      - CONFIG_UART_2_INTERRUPT_DRIVEN=n
+
+  drivers.uart.async_int.nrf9251:
+    platform_allow:
+      - nrf9251dk/nrf9251/cpuapp
+    integration_platforms:
+      - nrf9251dk/nrf9251/cpuapp
+    extra_args:
+      - CONFIG_TEST_ASYNC_AND_INT=y
+      - CONFIG_UART_ASYNC_API=y
+      - CONFIG_UART_INTERRUPT_DRIVEN=y
+      - CONFIG_UART_130_INTERRUPT_DRIVEN=n
+      - CONFIG_UART_130_ASYNC=y
+      - CONFIG_UART_131_INTERRUPT_DRIVEN=y
+      - CONFIG_UART_131_ASYNC=n
+
+  drivers.uart.async_poll.nrf9251:
+    platform_allow:
+      - nrf9251dk/nrf9251/cpuapp
+    integration_platforms:
+      - nrf9251dk/nrf9251/cpuapp
+    extra_args:
+      - CONFIG_TEST_ASYNC_AND_POLL=y
+      - CONFIG_UART_ASYNC_API=y
+      - CONFIG_UART_INTERRUPT_DRIVEN=n
+      - CONFIG_UART_130_ASYNC=y
+      - CONFIG_UART_131_ASYNC=n
+
+  drivers.uart.int_poll.nrf9251:
+    platform_allow:
+      - nrf9251dk/nrf9251/cpuapp
+    integration_platforms:
+      - nrf9251dk/nrf9251/cpuapp
+    extra_args:
+      - CONFIG_TEST_INT_AND_POLL=y
+      - CONFIG_UART_ASYNC_API=n
+      - CONFIG_UART_INTERRUPT_DRIVEN=y
+      - CONFIG_UART_130_INTERRUPT_DRIVEN=y
+      - CONFIG_UART_131_INTERRUPT_DRIVEN=n

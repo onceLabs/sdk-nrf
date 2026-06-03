@@ -74,7 +74,7 @@ Working with nRF54H Series
 Developing with nRF54L Series
 =============================
 
-* Added HMAC SHA-256 with a 128-bit key type to KMU, as detailed in the :ref:`ug_nrf54l_crypto_kmu_supported_key_types` documentation section.
+* Added HMAC SHA-256 with a 128-bit key type to KMU, as detailed in the :ref:`ug_kmu_guides_supported_key_types` documentation section.
 
 Developing with nRF53 Series
 ============================
@@ -390,15 +390,15 @@ Cellular samples
   * :ref:`lwm2m_carrier`
   * :ref:`lwm2m_client`
   * :ref:`modem_shell_application`
-  * :ref:`nrf_cloud_multi_service`
-  * :ref:`nrf_cloud_rest_fota`
+  * nRF Cloud multi-service
+  * nRF Cloud REST FOTA sample
 
 * :ref:`modem_shell_application` sample:
 
   * Removed the ``CONFIG_MOSH_LINK`` Kconfig option.
     The link control functionality is now always enabled and cannot be disabled.
 
-* :ref:`nrf_cloud_multi_service` sample:
+* nRF Cloud multi-service sample:
 
   * Fixed:
 
@@ -649,7 +649,7 @@ Modem libraries
 
 * Deprecated the AT parameters library.
 
-* :ref:`pdn_readme` library:
+* PDN library:
 
   * Deprecated the :c:func:`pdn_dynamic_params_get` function.
     Use the new function :c:func:`pdn_dynamic_info_get` instead.

@@ -68,6 +68,11 @@ The library has built-in connection awareness and tries to post the coredump to 
 If unsuccessful within the number of attempts, the library gives up.
 If at any point the network is lost during the retry process, the library waits for the device to reconnect before restarting the retry process.
 
+When a coredump is found after boot, the library automatically triggers a heartbeat and sends the heartbeat data along with the coredump to Memfault.
+
+To also send an initial heartbeat when no coredump is available, set the :kconfig:option:`CONFIG_MEMFAULT_NCS_POST_INITIAL_HEARTBEAT_ON_NETWORK_CONNECTED` Kconfig option to ``y``.
+This is useful for sending initial metrics to Memfault after boot without having to wait for the first automatic upload set by :kconfig:option:`CONFIG_MEMFAULT_HTTP_PERIODIC_UPLOAD_INTERVAL_SECS`.
+
 This feature is useful when you want to post the coredump as soon as possible after a crash and it is not desirable to wait for the next periodic upload set by :kconfig:option:`CONFIG_MEMFAULT_HTTP_PERIODIC_UPLOAD_INTERVAL_SECS`.
 Alternatively, you can manually trigger the coredump upload by calling the :c:func:`memfault_zephyr_port_post_data` function.
 You can use the :c:func:`memfault_coredump_has_valid_coredump` function to check whether a coredump is available.
@@ -105,7 +110,6 @@ Following are some of the configuration options that Memfault SDK defines:
 * :kconfig:option:`CONFIG_MEMFAULT_METRICS`
 * :kconfig:option:`CONFIG_MEMFAULT_METRICS_DEFAULT_SET_ENABLE`
 * :kconfig:option:`CONFIG_MEMFAULT_HTTP_PERIODIC_UPLOAD`
-* :kconfig:option:`CONFIG_MEMFAULT_ROOT_CERT_STORAGE_NRF9160_MODEM`
 
 For more details on each option, use ``menuconfig`` or ``guiconfig``, and see the Kconfig sources in ``modules/lib/memfault-firmware-sdk/ports/zephyr/Kconfig``.
 
@@ -114,7 +118,7 @@ For more details on each option, use ``menuconfig`` or ``guiconfig``, and see th
    The Memfault shell is enabled by default, using the UART interface.
    If :ref:`lib_at_host` library and the Memfault module are enabled simultaneously, both will not behave as expected, as they both require the same UART interface.
    Therefore, it is recommended to enable only one of these at a time.
-   To disable the Memfault shell, you need to disable the Kconfig options :kconfig:option:`CONFIG_MEMFAULT_SHELL` and :kconfig:option:`CONFIG_MEMFAULT_NRF_SHELL`.
+   To disable the Memfault shell, you need to disable the Kconfig option :kconfig:option:`CONFIG_MEMFAULT_SHELL`.
 
 Configuration options in |NCS|
 ==============================
@@ -122,6 +126,7 @@ Configuration options in |NCS|
 The Kconfig options for Memfault that are defined in |NCS| provide some additional features compared to the options that are already implemented in Memfault SDK:
 
 * :kconfig:option:`CONFIG_MEMFAULT_NCS_POST_COREDUMP_ON_NETWORK_CONNECTED`
+* :kconfig:option:`CONFIG_MEMFAULT_NCS_POST_INITIAL_HEARTBEAT_ON_NETWORK_CONNECTED`
 * :kconfig:option:`CONFIG_MEMFAULT_NCS_POST_MODEM_TRACE_ON_COREDUMP`
 * :kconfig:option:`CONFIG_MEMFAULT_NCS_PROJECT_KEY`
 * :kconfig:option:`CONFIG_MEMFAULT_NCS_PROVISION_CERTIFICATES`
@@ -130,6 +135,37 @@ The Kconfig options for Memfault that are defined in |NCS| provide some addition
 * :kconfig:option:`CONFIG_MEMFAULT_NCS_LOCATION_METRICS`
 * :kconfig:option:`CONFIG_MEMFAULT_NCS_STACK_METRICS`
 * :kconfig:option:`CONFIG_MEMFAULT_NCS_BT_METRICS`
+
+.. _snippet-memfault-coredump:
+
+Flash-backed coredump storage
+-----------------------------
+
+When the :kconfig:option:`CONFIG_MEMFAULT_NCS_INTERNAL_FLASH_BACKED_COREDUMP` Kconfig option is enabled, the storage region is resolved at build time using one of the following sources:
+
+* **Partition Manager** (legacy): When :kconfig:option:`CONFIG_PARTITION_MANAGER_ENABLED` is ``y``, a ``MEMFAULT_STORAGE`` partition is generated automatically.
+  The size defaults to 64 kB, and you can override it with :kconfig:option:`CONFIG_PM_PARTITION_SIZE_MEMFAULT_STORAGE`.
+* **Devicetree** (|NCS| v3.4.0 or later recommended): When Partition Manager is disabled, the backend locates a fixed partition labeled ``memfault_coredump_partition`` under the internal flash controller.
+
+The easiest way to enable the devicetree path is the :ref:`snippet-memfault-coredump` snippet that supplies a board-specific overlay defining the partition:
+
+.. code-block:: console
+
+   west build -b <board> -S memfault-coredump <application>
+
+For boards not covered by the snippet, add a node similar to the following to your application overlay:
+
+.. code-block:: dts
+
+   &flash0 {
+       partitions {
+           memfault_coredump_partition: partition@fc000 {
+               compatible = "zephyr,mapped-partition";
+               label = "memfault_coredump_partition";
+               reg = <0x000fc000 0x4000>;
+           };
+       };
+   };
 
 The |NCS| integration of `Memfault SDK`_ provides default values for some metadata that is required to identify the firmware when it is sent to Memfault cloud.
 You can control the defaults by using the configuration options below:

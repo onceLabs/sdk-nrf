@@ -42,29 +42,30 @@ BUILD_ASSERT((sizeof(CONFIG_NRF_CLOUD_CLIENT_ID) - 1) <= NRF_CLOUD_CLIENT_ID_MAX
  */
 #define NCT_SHDW_TPC_GET_REJECT "%s/shadow/get/rejected"
 
-/* nRF Cloud's custom delta update topic (device SUB).
+/* nRF Cloud's custom delta update topic limited to 1792 KB (device SUB).
  * Functionally identical to the AWS update/delta topic.
+ * Returns the delta with metadata.
+ * Otherwise, an error message is published to /shadow/update/delta/full/err
+ * Not currently used by the nrf_cloud library.
  */
 #define NCT_SHDW_TPC_DELTA_FULL "%s/shadow/update/delta/full"
 
-/* nRF Cloud's custom trimmed shadow request topic (device PUB).
- * Request only the shadow data needed (no metadata) for nrf_cloud library functionality.
- * Using the default AWS shadow topic to request the shadow can often result in the cloud
- * sending more data than the modem can receive (2kB for TLS). This is avoided by using
- * a custom trimmed shadow.
- */
-#define NCT_SHDW_TPC_GET_TRIM "%s/shadow/get/trim"
-
-/* nRF Cloud's custom trimmed shadow topic (device SUB).
- * Receives the trimmed shadow data.
- */
-#define NCT_SHDW_TPC_GET_ACCEPT_TRIM "%s/shadow/get/accepted/trim"
-
-/* nRF Cloud's custom trimmed delta topic (device SUB).
- * Returns the delta without the metadata.
+/* nRF Cloud's custom delta update topic error (device SUB).
+ * If the delta exceeds the 1792 KB limit, an error message is published to this topic.
  * Not currently used by the nrf_cloud library.
  */
+#define NCT_SHDW_TPC_DELTA_FULL_ERR "%s/shadow/update/delta/full/err"
+
+/* nRF Cloud's custom trimmed delta topic limited to 1792 KB (device SUB).
+ * Returns the delta without metadata.
+ * Otherwise, an error message is published to /shadow/update/delta/trim/err
+ */
 #define NCT_SHDW_TPC_DELTA_TRIM "%s/shadow/update/delta/trim"
+
+/* nRF Cloud's custom trimmed delta topic error (device SUB).
+ * If the delta exceeds the 1792 KB limit, an error message is published to this topic.
+ */
+#define NCT_SHDW_TPC_DELTA_TRIM_ERR "%s/shadow/update/delta/trim/err"
 
 /* nRF Cloud's custom shadow transform (JSONata expression) request topic (device PUB).
  * Request shadow data according to the provided transform.
@@ -111,18 +112,12 @@ static struct nct {
 	uint8_t payload_buf[CONFIG_NRF_CLOUD_MQTT_PAYLOAD_BUFFER_LEN + 1];
 } nct;
 
-#if defined(CONFIG_NRF_CLOUD_MQTT_SHADOW_TRANSFORMS)
 #define CC_RX_LIST_CNT 4
-#define CC_TX_LIST_CNT 3
-#else
-#define CC_RX_LIST_CNT 3
 #define CC_TX_LIST_CNT 2
-#endif
+
 static uint32_t const nct_cc_rx_opcode_map[CC_RX_LIST_CNT] = {
-	NCT_CC_OPCODE_UPDATE_ACCEPTED, NCT_CC_OPCODE_UPDATE_REJECTED, NCT_CC_OPCODE_UPDATE_DELTA,
-#if defined(CONFIG_NRF_CLOUD_MQTT_SHADOW_TRANSFORMS)
-	NCT_CC_OPCODE_TRANSFORM
-#endif
+	NCT_CC_OPCODE_TRANSFORM, NCT_CC_OPCODE_UPDATE_REJECTED, NCT_CC_OPCODE_UPDATE_DELTA,
+	NCT_CC_OPCODE_UPDATE_DELTA_ERR
 };
 static struct mqtt_topic nct_cc_rx_list[CC_RX_LIST_CNT];
 
@@ -267,19 +262,6 @@ static int nct_client_id_set(const char *const client_id)
 	return 0;
 }
 
-int nct_stage_get(char *cur_stage, const int cur_stage_len)
-{
-	int len = strlen(stage);
-
-	if (cur_stage_len <= len) {
-		return -EMSGSIZE;
-	} else if ((cur_stage != NULL) && len) {
-		strncpy(cur_stage, stage, cur_stage_len);
-		return 0;
-	}
-	return -EINVAL;
-}
-
 int nct_tenant_id_get(char *cur_tenant, const int cur_tenant_len)
 {
 	int len = strlen(tenant);
@@ -295,29 +277,39 @@ int nct_tenant_id_get(char *cur_tenant, const int cur_tenant_len)
 
 void nct_set_topic_prefix(const char *topic_prefix)
 {
-	char *end_of_stage = strchr(topic_prefix, '/');
-	int len;
+	const char *end_of_stage = strchr(topic_prefix, '/');
+	size_t total_len;
+	size_t stage_len;
+	size_t tenant_len;
 
-	if (end_of_stage) {
-		len = end_of_stage - topic_prefix;
-		if (len >= sizeof(stage)) {
-			LOG_WRN("Truncating copy of stage string length "
-				"from %d to %zd",
-				len, sizeof(stage));
-			len = sizeof(stage) - 1;
-		}
-		memcpy(stage, topic_prefix, len);
-		stage[len] = '\0';
-		len = strlen(topic_prefix) - len - 2; /* skip both / */
-		if (len >= sizeof(tenant)) {
-			LOG_WRN("Truncating copy of tenant id string length "
-				"from %d to %zd",
-				len, sizeof(tenant));
-			len = sizeof(tenant) - 1;
-		}
-		memcpy(tenant, end_of_stage + 1, len);
-		tenant[len] = '\0';
+	if (!end_of_stage) {
+		return;
 	}
+
+	total_len = strlen(topic_prefix);
+	stage_len = (size_t)(end_of_stage - topic_prefix);
+
+	if (total_len < stage_len + 2) {
+		LOG_ERR("Malformed topic prefix");
+		return;
+	}
+
+	if (stage_len >= sizeof(stage)) {
+		LOG_WRN("Truncating copy of stage string length from %zu to %zu",
+			stage_len, sizeof(stage) - 1);
+		stage_len = sizeof(stage) - 1;
+	}
+	memcpy(stage, topic_prefix, stage_len);
+	stage[stage_len] = '\0';
+
+	tenant_len = total_len - stage_len - 2;
+	if (tenant_len >= sizeof(tenant)) {
+		LOG_WRN("Truncating copy of tenant id string length from %zu to %zu",
+			tenant_len, sizeof(tenant) - 1);
+		tenant_len = sizeof(tenant) - 1;
+	}
+	memcpy(tenant, end_of_stage + 1, tenant_len);
+	tenant[tenant_len] = '\0';
 }
 
 static int allocate_and_format_topic(struct mqtt_utf8 *const topic,
@@ -368,9 +360,9 @@ static void nct_topic_lists_populate(void)
 	/* Add RX (subscribe) topics, aligning with opcode list */
 	for (int idx = 0; idx < CC_RX_LIST_CNT; ++idx) {
 		switch (nct_cc_rx_opcode_map[idx]) {
-		case NCT_CC_OPCODE_UPDATE_ACCEPTED:
+		case NCT_CC_OPCODE_TRANSFORM:
 			nct_cc_rx_list[idx].qos = MQTT_QOS_1_AT_LEAST_ONCE;
-			nct_cc_rx_list[idx].topic = nct.cc.e[CC_RX_ACCEPT];
+			nct_cc_rx_list[idx].topic = nct.cc.e[CC_RX_ACCEPT_TF];
 			break;
 		case NCT_CC_OPCODE_UPDATE_REJECTED:
 			nct_cc_rx_list[idx].qos = MQTT_QOS_1_AT_LEAST_ONCE;
@@ -380,12 +372,10 @@ static void nct_topic_lists_populate(void)
 			nct_cc_rx_list[idx].qos = MQTT_QOS_1_AT_LEAST_ONCE;
 			nct_cc_rx_list[idx].topic = nct.cc.e[CC_RX_DELTA];
 			break;
-#if defined(CONFIG_NRF_CLOUD_MQTT_SHADOW_TRANSFORMS)
-		case NCT_CC_OPCODE_TRANSFORM:
+		case NCT_CC_OPCODE_UPDATE_DELTA_ERR:
 			nct_cc_rx_list[idx].qos = MQTT_QOS_1_AT_LEAST_ONCE;
-			nct_cc_rx_list[idx].topic = nct.cc.e[CC_RX_ACCEPT_TF];
+			nct_cc_rx_list[idx].topic = nct.cc.e[CC_RX_DELTA_ERR];
 			break;
-#endif
 		default:
 			__ASSERT(false, "Op code not added to RX list");
 			break;
@@ -393,16 +383,11 @@ static void nct_topic_lists_populate(void)
 	}
 
 	/* Add TX topics */
-	nct_cc_tx_list[NCT_CC_OPCODE_GET_REQ].qos = MQTT_QOS_1_AT_LEAST_ONCE;
-	nct_cc_tx_list[NCT_CC_OPCODE_GET_REQ].topic = nct.cc.e[CC_TX_GET];
+	nct_cc_tx_list[NCT_CC_OPCODE_UPDATE].qos = MQTT_QOS_1_AT_LEAST_ONCE;
+	nct_cc_tx_list[NCT_CC_OPCODE_UPDATE].topic = nct.cc.e[CC_TX_UPDATE];
 
-	nct_cc_tx_list[NCT_CC_OPCODE_UPDATE_ACCEPTED].qos = MQTT_QOS_1_AT_LEAST_ONCE;
-	nct_cc_tx_list[NCT_CC_OPCODE_UPDATE_ACCEPTED].topic = nct.cc.e[CC_TX_UPDATE];
-
-#if defined(CONFIG_NRF_CLOUD_MQTT_SHADOW_TRANSFORMS)
 	nct_cc_tx_list[NCT_CC_OPCODE_TRANSFORM].qos = MQTT_QOS_1_AT_LEAST_ONCE;
 	nct_cc_tx_list[NCT_CC_OPCODE_TRANSFORM].topic = nct.cc.e[CC_TX_GET_TF];
-#endif
 }
 
 static int nct_topics_populate(void)
@@ -413,7 +398,7 @@ static int nct_topics_populate(void)
 
 	nct_reset_topics();
 
-	ret = allocate_and_format_topic(&nct.cc.e[CC_RX_ACCEPT], NCT_SHDW_TPC_GET_ACCEPT_TRIM);
+	ret = allocate_and_format_topic(&nct.cc.e[CC_RX_ACCEPT_TF], NCT_SHDW_TPC_GET_ACCEPT_TF);
 	if (ret) {
 		goto err_cleanup;
 	}
@@ -421,7 +406,11 @@ static int nct_topics_populate(void)
 	if (ret) {
 		goto err_cleanup;
 	}
-	ret = allocate_and_format_topic(&nct.cc.e[CC_RX_DELTA], NCT_SHDW_TPC_DELTA_FULL);
+	ret = allocate_and_format_topic(&nct.cc.e[CC_RX_DELTA], NCT_SHDW_TPC_DELTA_TRIM);
+	if (ret) {
+		goto err_cleanup;
+	}
+	ret = allocate_and_format_topic(&nct.cc.e[CC_RX_DELTA_ERR], NCT_SHDW_TPC_DELTA_TRIM_ERR);
 	if (ret) {
 		goto err_cleanup;
 	}
@@ -429,21 +418,10 @@ static int nct_topics_populate(void)
 	if (ret) {
 		goto err_cleanup;
 	}
-	ret = allocate_and_format_topic(&nct.cc.e[CC_TX_GET], NCT_SHDW_TPC_GET_TRIM);
-	if (ret) {
-		goto err_cleanup;
-	}
-
-#if defined(CONFIG_NRF_CLOUD_MQTT_SHADOW_TRANSFORMS)
 	ret = allocate_and_format_topic(&nct.cc.e[CC_TX_GET_TF], NCT_SHDW_TPC_GET_TF);
 	if (ret) {
 		goto err_cleanup;
 	}
-	ret = allocate_and_format_topic(&nct.cc.e[CC_RX_ACCEPT_TF], NCT_SHDW_TPC_GET_ACCEPT_TF);
-	if (ret) {
-		goto err_cleanup;
-	}
-#endif
 
 	LOG_DBG("CC topics:");
 	for (int cnt = 0; cnt < CC__COUNT; ++cnt) {
@@ -1076,18 +1054,6 @@ int nct_dc_connect(void)
 
 	const struct mqtt_subscription_list subscription_list = {
 		.list = &subscribe_topic, .list_count = 1, .message_id = NCT_MSG_ID_DC_SUB};
-
-#if defined(CONFIG_NRF_CLOUD_GATEWAY)
-	/** The topic for cloud to device we receive in the shadow for
-	 * BLE gateway devices is incorrect. The <device_id>/+/r suffix is invalid and
-	 * must be corrected here to be <device_id>/c2g. Using it without this
-	 * change results in immediate disconnection from nRF Cloud.
-	 */
-	char *p = (char *)subscribe_topic.topic.utf8;
-	int l = subscribe_topic.topic.size;
-
-	memcpy(&p[l - 3], NRF_CLOUD_JSON_KEY_CLOUD_TO_DEVICE, 3);
-#endif
 
 	LOG_DBG("Subscribing to:");
 	for (int i = 0; i < subscription_list.list_count; i++) {

@@ -1,83 +1,160 @@
 /*
  * Default Flash planning
  *
- * Zephyr build with ARM TrustZone-M support, implies building Secure and
- * Non-Secure Zephyr images.
+ * Zephyr build with ARM TrustZone-M support, implies building secure and non-secure Zephyr images.
  *
- * Secure image will be placed, by default, in flash0 (or in slot0, if MCUboot
- * is present). Secure image will use sram0 for system memory.
+ * Secure image will be placed, by default, in flash0 (or in slot0_s_partition, if MCUboot is
+ * present). Secure image will use sram0_s for system memory.
  *
- * Non-Secure image will be placed in slot0_ns, and use sram0_ns for system
- * memory.
+ * Non-Secure image will be placed in slot0_ns_partition, and use sram0_ns for system memory.
  *
- * Note that the Secure image only requires knowledge of the beginning of the
- * Non-Secure image (not its size).
+ * Note that the secure image only requires knowledge of the beginning of the non-secure image (not
+ * its size).
  */
 &flash0 {
+	/*
+	 * Default Flash planning for nRF91 series SoCs.
+	 * This layout matches (by necessity) that in the TF-M repository:
+	 *
+	 * 0x0000_0000 BL2 - MCUBoot (64 KB)
+	 * 0x0001_0000 Primary image area (448 KB):
+	 *    0x0001_0000 Secure     image primary (256 KB)
+	 *    0x0005_0000 Non-secure image primary (192 KB)
+	 * 0x0008_0000 Secondary image area (448 KB):
+	 *    0x0008_0000 Secure     image secondary (256 KB)
+	 *    0x000c_0000 Non-secure image secondary (192 KB)
+	 * 0x000f_0000 Protected Storage Area (16 KB)
+	 * 0x000f_4000 Internal Trusted Storage Area (8 KB)
+	 * 0x000f_6000 OTP / NV counters area (8 KB)
+	 * 0x000f_8000 Non-secure storage, used when built with NRF_NS_STORAGE=ON,
+	 *             otherwise unused (32 KB)
+	 */
 	partitions {
-		compatible = "fixed-partitions";
-		#address-cells = <1>;
-		#size-cells = <1>;
-
-		boot_partition: partition@0 {
-			label = "mcuboot";
-			reg = <0x00000000 DT_SIZE_K(64)>;
-		};
-
-		slot0_partition: partition@10000 {
-			label = "image-0";
-			reg = <0x00010000 DT_SIZE_K(256)>;
-		};
-
-		slot0_ns_partition: partition@50000 {
-			label = "image-0-nonsecure";
-			reg = <0x00050000 DT_SIZE_K(212)>;
-		};
-
-		slot1_partition: partition@85000 {
-			label = "image-1";
-			reg = <0x00085000 DT_SIZE_K(256)>;
-		};
-
-		slot1_ns_partition: partition@c5000 {
-			label = "image-1-nonsecure";
-			reg = <0x000c5000 DT_SIZE_K(212)>;
-		};
-
-		storage_partition: partition@fa000 {
-			label = "storage";
-			reg = <0x000fa000 DT_SIZE_K(24)>;
-		};
-	};
-};
-
-
-/* Default SRAM planning when building with ARM TrustZone-M support:
- * - Lowest 88 kB SRAM allocated to Secure image (sram0_s).
- * - 40 kB SRAM reserved for and used by the modem library (sram0_modem). This
- *   memory is Non-Secure.
- * - Upper 128 kB allocated to Non-Secure image (sram0_ns). When building with
- *   TF-M, both sram0_modem and sram0_ns are allocated to the Non-Secure image.
- */
-/ {
-	reserved-memory {
 		#address-cells = <1>;
 		#size-cells = <1>;
 		ranges;
 
-		/* Secure image memory */
-		sram0_s: image_s@20000000 {
-			reg = <0x20000000 DT_SIZE_K(88)>;
+		boot_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			label = "mcuboot";
+			reg = <0x0 0x10000>;
 		};
 
-		/* Modem (shared) memory */
-		sram0_modem: image_modem@20016000 {
-			reg = <0x20016000 DT_SIZE_K(40)>;
+		slot0_partition: partition@10000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-0";
+			reg = <0x10000 0x70000>;
+			ranges = <0x0 0x10000 0x70000>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			slot0_s_partition: partition@0 {
+				compatible = "zephyr,mapped-partition";
+				label = "image-0-secure";
+				reg = <0x0 0x40000>;
+			};
+
+			slot0_ns_partition: partition@40000 {
+				compatible = "zephyr,mapped-partition";
+				label = "image-0-nonsecure";
+				reg = <0x40000 0x30000>;
+			};
 		};
 
-		/* Non-Secure image memory */
-		sram0_ns: image_ns@20020000 {
-			reg = <0x20020000 DT_SIZE_K(128)>;
+		slot1_partition: partition@80000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-1";
+			reg = <0x80000 0x70000>;
+			ranges = <0x0 0x80000 0x70000>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+
+			slot1_s_partition: partition@0 {
+				compatible = "zephyr,mapped-partition";
+				label = "image-1-secure";
+				reg = <0x0 0x40000>;
+			};
+
+			slot1_ns_partition: partition@40000 {
+				compatible = "zephyr,mapped-partition";
+				label = "image-1-nonsecure";
+				reg = <0x40000 0x30000>;
+			};
+		};
+
+		tfm_ps_partition: partition@f0000 {
+			compatible = "zephyr,mapped-partition";
+			label = "tfm-ps";
+			reg = <0xf0000 0x4000>;
+		};
+
+		tfm_its_partition: partition@f4000 {
+			compatible = "zephyr,mapped-partition";
+			label = "tfm-its";
+			reg = <0xf4000 0x2000>;
+		};
+
+		tfm_otp_partition: partition@f6000 {
+			compatible = "zephyr,mapped-partition";
+			label = "tfm-otp";
+			reg = <0xf6000 0x2000>;
+		};
+
+		storage_partition: partition@f8000 {
+			compatible = "zephyr,mapped-partition";
+			label = "storage";
+			reg = <0xf8000 0x8000>;
+		};
+	};
+};
+
+&sram0 {
+	/*
+	 * 0x2000_0000  Secure RAM                      (   88 kB)
+	 * 0x2001_6000  Non-secure RAM area             (  168 kB)
+	 *   0x2001_6000  Modem shared area             ( 17768 B)
+	 *     0x2001_6000  control                     (  1256 B)
+	 *     0x2001_64e8  app -> cell                 (  8320 B)
+	 *     0x2001_8568  cell -> app                 (    8 kB)
+	 *   0x2001_a568  Application RAM               (154264 B)
+	 */
+	sram0_s: sram@0 {
+		reg = <0x0 0x16000>;
+	};
+
+	sram0_ns: sram@16000 {
+		reg = <0x16000 0x2a000>;
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges = <0x0 0x16000 0x2a000>;
+
+		/* Must be in first 128 kB of RAM. */
+		sram0_ns_modem: sram0_ns@0 {
+			/* Modem (shared) memory */
+			reg = <0x0 0x4568>;
+			#address-cells = <1>;
+			#size-cells = <1>;
+			ranges = <0x0 0x0 0x4568>;
+
+			cpuapp_cpucell_ipc_shm_ctrl: sram0_ns_modem@0 {
+				/* Modem IPC control */
+				reg = <0x0 0x4e8>;
+			};
+
+			cpuapp_cpucell_ipc_shm_heap: sram0_ns_modem@4e8 {
+				/* Modem IPC transmit */
+				reg = <0x4e8 0x2080>;
+			};
+
+			cpucell_cpuapp_ipc_shm_heap: sram0_ns_modem@2568 {
+				/* Modem IPC receive */
+				reg = <0x2568 0x2000>;
+			};
+		};
+
+		sram0_ns_app: sram0_ns@4568 {
+			/* Non-Secure application memory */
+			reg = <0x4568 0x25a98>;
 		};
 	};
 };

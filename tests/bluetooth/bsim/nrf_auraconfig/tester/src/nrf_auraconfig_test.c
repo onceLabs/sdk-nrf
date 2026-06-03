@@ -202,7 +202,7 @@ static bool print_base_subgroup_bis_cb(const struct bt_bap_base_subgroup_bis *bi
 		LOG_DBG("\t\t\tBIS %d: Mono", info->bis_index);
 	} else {
 		for (size_t i = 0; i < 32; i++) {
-			const uint8_t bit_val = BIT(i);
+			uint32_t bit_val = BIT(i);
 
 			if (chan_allocation & bit_val) {
 				LOG_DBG("\t\t\tBIS %d: %s", info->bis_index,
@@ -300,7 +300,7 @@ static bool print_base_subgroup_cb(const struct bt_bap_base_subgroup *subgroup, 
 			dut.subgroups[info.sub_index].context = ret;
 			/* Iterate through the context bits */
 			for (size_t i = 0U; i < 16; i++) {
-				const uint16_t bit_val = BIT(i);
+				uint16_t bit_val = BIT(i);
 
 				if (ret & bit_val) {
 					LOG_DBG("\t\tContext: %s",
@@ -738,10 +738,25 @@ static uint16_t interval_to_sync_timeout(uint16_t interval)
 
 static int pa_sync_create(void)
 {
+	int err;
+	struct bt_le_local_features feature;
 	struct bt_le_per_adv_sync_param create_params = {0};
 
 	bt_addr_le_copy(&create_params.addr, &broadcaster_addr);
-	create_params.options = BT_LE_PER_ADV_SYNC_OPT_FILTER_DUPLICATE;
+
+	err = bt_le_get_local_features(&feature);
+	if (err < 0) {
+		LOG_WRN("Failed to get local le features (err %d)", err);
+		return err;
+	}
+
+	if (BT_FEAT_LE_PER_ADV_ADI_SUPP(feature.features)) {
+		create_params.options = BT_LE_PER_ADV_SYNC_OPT_FILTER_DUPLICATE;
+	} else {
+		create_params.options = BT_LE_PER_ADV_SYNC_OPT_NONE;
+		LOG_WRN("Not supported: LE Per Adv ADI");
+	}
+
 	create_params.sid = broadcaster_info.sid;
 	create_params.skip = PA_SYNC_SKIP;
 	create_params.timeout = interval_to_sync_timeout(broadcaster_info.interval);

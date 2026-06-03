@@ -13,7 +13,7 @@ Enabling images
 ***************
 
 To add an additional image using sysbuild, you must modify the central sysbuild configuration.
-This is typically done in a `sysbuild.conf` file within an application, which is a Kconfig fragment applied to the default sysbuild configuration when a project is configured.
+This is typically done in a :file:`sysbuild.conf` file within an application, which is a Kconfig fragment applied to the default sysbuild configuration when a project is configured.
 
 .. note::
    On the nRF54H20 SoC, do not use any ``SECURE_BOOT`` or ``MCUBOOT`` option.
@@ -65,6 +65,8 @@ These options specify the image for the firmware loader:
 Adding custom images
 ********************
 
+.. include:: ../../../includes/pm_deprecation.txt
+
 Custom images can be added directly to a project (or board) or to a Zephyr module, making them accessible to multiple projects.
 
 .. _sysbuild_images_adding_to_single_project:
@@ -83,7 +85,7 @@ If the image selection is mandatory, the :file:`Kconfig.sysbuild` file can be om
 
         config MY_APP_IMAGE_ABC
             bool "Include ABC image"
-            depends on SOC_SERIES_NRF53X
+            depends on SOC_SERIES_NRF53
             default y if BOARD_NRF5340DK_NRF5340_CPUAPP
             help
               Will include the ABC image in the build, which will...
@@ -240,7 +242,7 @@ Kconfig.sysbuild:
 
     config MY_APP_IMAGE_ABC
         bool "Include ABC image"
-        depends on SOC_SERIES_NRF53X
+        depends on SOC_SERIES_NRF53
         default y if BOARD_NRF5340DK_NRF5340_CPUAPP
         help
           Will include the ABC image in the build, which will...
@@ -262,7 +264,7 @@ sysbuild.cmake:
 Adding through a Zephyr module
 ==============================
 
-To add images in a Zephyr module, create a folder within the module to hold the `Kconfig.sysbuild` and (optionally, if needed) `CMakeLists.txt` files.
+To add images in a Zephyr module, create a folder within the module to hold the :file:`Kconfig.sysbuild` and (optionally, if needed) :file:`CMakeLists.txt` files.
 Then, add this folder to the Zephyr module file:
 
 .. code-block:: yaml
@@ -271,11 +273,11 @@ Then, add this folder to the Zephyr module file:
       sysbuild-cmake: sysbuild  # Only needed if a sysbuild CMakeLists.txt file is being added
       sysbuild-kconfig: sysbuild/Kconfig.sysbuild
 
-The ``CMakeLists.txt`` file is the same as the ``sysbuild.cmake`` file from the previous examples.
-The ``Kconfig.sysbuild`` file is the same as the file from the previous examples but without the Zephyr sourcing.
+The :file:`CMakeLists.txt` file is the same as the :file:`sysbuild.cmake` file from the previous examples.
+The :file:`Kconfig.sysbuild` file is the same as the file from the previous examples but without the Zephyr sourcing.
 When images are configured, these additional images will be available from sysbuild and can be used in any project within the tree.
 
-Kconfig.sysbuild:
+:file:`Kconfig.sysbuild`:
 
 .. code-block:: kconfig
 

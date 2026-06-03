@@ -267,13 +267,33 @@
 | :ref:`nRF54L15 DK <ug_nrf54l>` | PCA10156 | :zephyr:board:`nrf54l15dk <nrf54l15dk>` |
 ``nrf54l15dk/nrf54l15/cpuflpr/xip`` |
 
+.. nrf54l15tag_nrf54l15_cpuapp
+
+| :ref:`nRF54L15 TAG <ug_nrf54l>` | PCA20072 | :zephyr:board:`nrf54l15tag <nrf54l15dk>` | ``nrf54l15tag/nrf54l15/cpuapp`` |
+
 .. nrf54lv10dk_nrf54lv10a_cpuapp
 
-| nRF54LV10 DK | PCA10188 | nrf54lv10dk | ``nrf54lv10dk/nrf54lv10a/cpuapp`` |
+| nRF54LV10 DK | PCA10188 | :ref:`nrf54lv10dk <board_nrf54lv10dk>` | ``nrf54lv10dk/nrf54lv10a/cpuapp`` |
 
 .. nrf54lv10dk_nrf54lv10a_cpuapp_ns
 
-| nRF54LV10 DK | PCA10188 | nrf54lv10dk | ``nrf54lv10dk/nrf54lv10a/cpuapp/ns`` |
+| nRF54LV10 DK | PCA10188 | :ref:`nrf54lv10dk <board_nrf54lv10dk>` | ``nrf54lv10dk/nrf54lv10a/cpuapp/ns`` |
+
+.. nrf54lv10dk_nrf54lv10a_cpuflpr
+
+| nRF54LV10 DK | PCA10188 | :ref:`nrf54lv10dk <board_nrf54lv10dk>` | ``nrf54lv10dk/nrf54lv10a/cpuflpr`` |
+
+.. nrf54lc10dk_nrf54lc10a_cpuapp
+
+| nRF54LC10 DK | PCA10226 | nrf54lc10dk | ``nrf54lc10dk/nrf54lc10a/cpuapp`` |
+
+.. nrf54lc10dk_nrf54lc10a_cpuapp_ns
+
+| nRF54LC10 DK | PCA10226 | nrf54lc10dk | ``nrf54lc10dk/nrf54lc10a/cpuapp/ns`` |
+
+.. nrf54lc10dk_nrf54lc10a_cpuflpr
+
+| nRF54LC10 DK | PCA10226 | nrf54lc10dk | ``nrf54lc10dk/nrf54lc10a/cpuflpr`` |
 
 .. nrf54lm20pdk_nrf54lm20a_cpuapp
 
@@ -287,6 +307,14 @@
 
 | :ref:`nRF54LM20 DK <ug_nrf54l>` | PCA10184 | :zephyr:board:`nrf54lm20dk <nrf54lm20dk>` | ``nrf54lm20dk/nrf54lm20a/cpuapp/ns`` |
 
+.. nrf54lm20dk_nrf54lm20b_cpuapp
+
+| :ref:`nRF54LM20 DK <ug_nrf54l>` | PCA10184 | :zephyr:board:`nrf54lm20dk <nrf54lm20dk>` | ``nrf54lm20dk/nrf54lm20b/cpuapp`` |
+
+.. nrf54lm20dk_nrf54lm20b_cpuapp_ns
+
+| :ref:`nRF54LM20 DK <ug_nrf54l>` | PCA10184 | :zephyr:board:`nrf54lm20dk <nrf54lm20dk>` | ``nrf54lm20dk/nrf54lm20b/cpuapp/ns`` |
+
 .. nrf54lm20dk_nrf54lm20a_cpuflpr
 
 | :ref:`nRF54LM20 DK <ug_nrf54l>` | PCA10184 | :zephyr:board:`nrf54lm20dk <nrf54lm20dk>` | ``nrf54lm20dk/nrf54lm20a/cpuflpr`` |
@@ -295,10 +323,62 @@
 
 | :ref:`nRF54LM20 DK <ug_nrf54l>` | PCA10184 | :zephyr:board:`nrf54lm20dk <nrf54lm20dk>` | ``nrf54lm20dk/nrf54lm20a/cpuflpr/xip`` |
 
+.. nrf54lm20dk_nrf54lm20b_cpuflpr
+
+| :ref:`nRF54LM20 DK <ug_nrf54l>` | PCA10184 | :zephyr:board:`nrf54lm20dk <nrf54lm20dk>` | ``nrf54lm20dk/nrf54lm20b/cpuflpr`` |
+
+.. nrf54lm20dk_nrf54lm20b_cpuflpr_xip
+
+| :ref:`nRF54LM20 DK <ug_nrf54l>` | PCA10184 | :zephyr:board:`nrf54lm20dk <nrf54lm20dk>` | ``nrf54lm20dk/nrf54lm20b/cpuflpr/xip`` |
+
+.. nrf54lm20dongle_nrf54lm20b_cpuapp
+
+| :ref:`nRF54LM20 Dongle <ug_nrf54l>` | PCA10208 | nrf54lm20dongle | ``nrf54lm20dongle/nrf54lm20b/cpuapp`` |
+
+.. nrf54ls05dk_nrf54ls05a_cpuapp
+
+| nRF54LS05 DK | PCA10214 | nrf54ls05dk | ``nrf54ls05dk/nrf54ls05a/cpuapp`` |
+
 .. nrf54ls05dk_nrf54ls05b_cpuapp
 
-| nRF54LS05 DK |   | nrf54ls05dk | ``nrf54ls05dk/nrf54ls05b/cpuapp`` |
+| nRF54LS05 DK | PCA10214 | nrf54ls05dk | ``nrf54ls05dk/nrf54ls05b/cpuapp`` |
 
-.. nrf7120pdk_nrf7120_cpuapp
+.. nrf54ls05dk@0.2.0_nrf54ls05b_cpuapp
 
-| nRF7120 PDK |   | nrf7120pdk | ``nrf7120pdk/nrf7120/cpuapp`` |
+| nRF54LS05 DK |   | nrf54ls05dk | ``nrf54ls05dk@0.2.0/nrf54ls05b/cpuapp`` |
+
+.. nrf7120dk_nrf7120_cpuapp
+
+| nRF7120 DK |   | nrf7120dk | ``nrf7120dk/nrf7120/cpuapp`` |
+
+.. nrf7120dk_nrf7120_cpuapp_ns
+
+| nRF7120 DK |   | nrf7120dk | ``nrf7120dk/nrf7120/cpuapp/ns`` |
+
+.. nrf7120dk_nrf7120_cpuflpr
+
+| nRF7120 DK |   | nrf7120dk | ``nrf7120dk/nrf7120/cpuflpr`` |
+
+.. nrf9251dk_nrf9251_cpuapp
+
+| nRF9251 DK |   | nrf9251dk | ``nrf9251dk/nrf9251/cpuapp`` |
+
+.. nrf9251dk_nrf9251_cpuapp_ns
+
+| nRF9251 DK |   | nrf9251dk | ``nrf9251dk/nrf9251/cpuapp/ns`` |
+
+.. nrf9251dk_nrf9251_cpuflpr
+
+| nRF9251 DK |   | nrf9251dk | ``nrf9251dk/nrf9251/cpuflpr`` |
+
+.. nrf9251dk_nrf9251_cpuflpr_xip
+
+| nRF9251 DK |   | nrf9251dk | ``nrf9251dk/nrf9251/cpuflpr/xip`` |
+
+.. nrf9251dk_nrf9251_cpuppr
+
+| nRF9251 DK |   | nrf9251dk | ``nrf9251dk/nrf9251/cpuppr`` |
+
+.. nrf9251dk_nrf9251_cpuppr_xip
+
+| nRF9251 DK |   | nrf9251dk | ``nrf9251dk/nrf9251/cpuppr/xip`` |

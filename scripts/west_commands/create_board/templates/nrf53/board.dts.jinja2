@@ -1,7 +1,8 @@
 {% if target['core'] == "cpuapp" %}
 {% if target['ns'] %}
 /dts-v1/;
-#include <nordic/nrf5340_cpuappns_qkaa.dtsi>
+
+#include <arm/nordic/nrf5340_cpuapp_ns_qkaa.dtsi>
 #include "{{ board }}-pinctrl.dtsi"
 
 / {
@@ -9,13 +10,17 @@
 	compatible = "{{ vendor }},{{ board | replace("_", "-") }}-cpuapp-ns";
 
 	chosen {
-		zephyr,sram = &sram0_ns;
+		zephyr,sram = &sram0_ns_app;
 		zephyr,flash = &flash0;
 		zephyr,code-partition = &slot0_ns_partition;
+		zephyr,bt-hci = &bt_hci_ipc0;
+		nordic,802154-spinel-ipc = &ipc0;
+		zephyr,ieee802154 = &ieee802154;
 	};
 };
 {% else %}
 /dts-v1/;
+
 #include <nordic/nrf5340_cpuapp_qkaa.dtsi>
 #include "{{ board }}-pinctrl.dtsi"
 
@@ -29,14 +34,22 @@
 		zephyr,code-partition = &slot0_partition;
 		zephyr,sram-secure-partition = &sram0_s;
 		zephyr,sram-non-secure-partition = &sram0_ns;
+		zephyr,bt-hci = &bt_hci_ipc0;
+		nordic,802154-spinel-ipc = &ipc0;
+		zephyr,ieee802154 = &ieee802154;
 	};
 };
 {% endif %}
 
-#include "{{ board }}-cpuapp_partitioning.dtsi"
+&ieee802154 {
+	status = "okay";
+};
+
+#include "{{ board }}_cpuapp-partitioning.dtsi"
 #include "{{ board }}-shared_sram.dtsi"
 {% else %}
 /dts-v1/;
+
 #include <nordic/nrf5340_cpunet_qkaa.dtsi>
 #include "{{ board }}-pinctrl.dtsi"
 
@@ -48,33 +61,44 @@
 		zephyr,sram = &sram1;
 		zephyr,flash = &flash1;
 		zephyr,code-partition = &slot0_partition;
+		zephyr,bt-hci-ipc = &ipc0;
+		nordic,802154-spinel-ipc = &ipc0;
+		zephyr,ieee802154 = &ieee802154;
 	};
+};
+
+&ieee802154 {
+	status = "okay";
 };
 
 &flash1 {
 	partitions {
-		compatible = "fixed-partitions";
 		#address-cells = <1>;
 		#size-cells = <1>;
+		ranges;
 
 		boot_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
 			label = "mcuboot";
-			reg = <0x00000000 DT_SIZE_K(48)>;
+			reg = <0x0 DT_SIZE_K(48)>;
 		};
 
 		slot0_partition: partition@c000 {
+			compatible = "zephyr,mapped-partition";
 			label = "image-0";
-			reg = <0x0000c000 DT_SIZE_K(92)>;
+			reg = <0xc000 DT_SIZE_K(92)>;
 		};
 
 		slot1_partition: partition@23000 {
+			compatible = "zephyr,mapped-partition";
 			label = "image-1";
-			reg = <0x00023000 DT_SIZE_K(92)>;
+			reg = <0x23000 DT_SIZE_K(92)>;
 		};
 
 		storage_partition: partition@3a000 {
+			compatible = "zephyr,mapped-partition";
 			label = "storage";
-			reg = <0x0003a000 DT_SIZE_K(24)>;
+			reg = <0x3a000 DT_SIZE_K(24)>;
 		};
 	};
 };

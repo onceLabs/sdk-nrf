@@ -1,6 +1,6 @@
 .. _migration_3.2:
 
-Migration guide for |NCS| v3.2.0
+Migration notes for |NCS| v3.2.0
 ################################
 
 .. contents::
@@ -73,6 +73,18 @@ nRF54H20 power management
         &s2ram {
                 status = "disabled";
         };
+
+   * For a correct configuration of power management on your custom nRF54H20-based device, you must define ``pm_ramfunc`` also for the radio core.
+     For a configuration example, see the `pm_ramfunc radio core configuration`_  in the :file:`nrf54h20dk_nrf54h20_cpurad.dts` file.
+
+nRF54H20 entropy provider
+-------------------------
+
+.. toggle::
+
+   * PSA RNG is the new default Zephyr entropy provider for the nRF54H20 DK.
+     It is recommended to use PSA RNG as your Zephyr entropy provider also on your custom nRF54H20-based device.
+     For a configuration example, see the new `PSA RNG configuration`_ in DTS for both the application and radio cores of the nRF54H20 DK.
 
 Samples and applications
 ========================
@@ -387,7 +399,7 @@ PDN library
 
 .. toggle::
 
-   * The :ref:`pdn_readme` library has been deprecated in favor of the PDN management functionality provided by the :ref:`lte_lc_readme` library and will be removed in a future |NCS| release.
+   * The PDN library has been deprecated in favor of the PDN management functionality provided by the :ref:`lte_lc_readme` library and will be removed in a future |NCS| release.
 
      To migrate your application to use LTE link control PDN management instead of the PDN library, complete the following steps:
 

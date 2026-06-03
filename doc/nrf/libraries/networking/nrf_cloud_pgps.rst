@@ -18,7 +18,7 @@ To get a position fix, a :term:`Global Navigation Satellite System (GNSS)` modul
 
 Predicted GPS (P-GPS) is a form of assistance that reduces the :term:`Time to First Fix (TTFF)`, the time needed by a GNSS module to estimate its position.
 It is provided through :term:`nRF Cloud` services.
-In P-GPS, nRF Cloud provides data containing information about the estimated orbits (`Ephemerides <Ephemeris_>`_) of the 32 GPS satellites for up to two weeks.
+In P-GPS, nRF Cloud provides data containing information about the estimated orbits (`Ephemerides <Ephemeris_>`_) of the 32 GPS satellites for multiple days into the future.
 Each set of ephemerides predictions is valid for a specific four-hour period within the set of all provided predictions.
 A device using P-GPS downloads the ephemeris predictions from the cloud, stores them in its flash memory, and later injects them into the GNSS module when needed.
 
@@ -26,10 +26,7 @@ P-GPS is designed for devices that are frequently disconnected from the cloud bu
 This is possible because a device does not need to download ephemerides from the satellite broadcast.
 However, P-GPS should not be used for general use cases that already work with :term:`Assisted GNSS (A-GNSS)` only.
 
-.. note::
-   When using two-week ephemeris prediction sets, the TTFF towards the end of the second week increases due to the accumulated errors in the predictions and the decreases in the number of satellite ephemerides in the later prediction periods.
-
-P-GPS requires a cloud connection approximately once a week to download new predictions, depending on the configuration settings.
+P-GPS requires a cloud connection to download new predictions.
 With A-GNSS, new ephemerides are needed on average every two hours, or if the fix interval is longer, whenever GNSS is started.
 
 .. note::
@@ -52,7 +49,6 @@ Configure one of the following options to control the network transport for down
 
 Configure these additional options to refine the behavior of P-GPS:
 
-* :kconfig:option:`CONFIG_NRF_CLOUD_PGPS_PREDICTION_PERIOD`
 * :kconfig:option:`CONFIG_NRF_CLOUD_PGPS_NUM_PREDICTIONS`
 * :kconfig:option:`CONFIG_NRF_CLOUD_PGPS_REPLACEMENT_THRESHOLD`
 * :kconfig:option:`CONFIG_NRF_CLOUD_PGPS_DOWNLOAD_FRAGMENT_SIZE`
@@ -186,14 +182,13 @@ The first two steps use the network transport defined by the :kconfig:option:`CO
 The default configuration selects the :kconfig:option:`CONFIG_NRF_CLOUD_PGPS_TRANSPORT_MQTT` option if the :kconfig:option:`CONFIG_NRF_CLOUD_MQTT` option is active.
 MQTT use is built into the P-GPS library.
 
-The library uses REST, CoAP, or other transports by means of the :kconfig:option:`CONFIG_NRF_CLOUD_PGPS_TRANSPORT_NONE` option.
-REST support is not built into the P-GPS library and must be provided by the application, whereas CoAP support is built into the :ref:`lib_nrf_cloud_coap` nRF Cloud CoAP library.
-The :ref:`gnss_sample` sample is one example of using REST.
+The library uses CoAP or other transports by means of the :kconfig:option:`CONFIG_NRF_CLOUD_PGPS_TRANSPORT_NONE` option.
+CoAP support is built into the :ref:`lib_nrf_cloud_coap` nRF Cloud CoAP library.
+The :ref:`gnss_sample` sample is one example of using CoAP.
 
 The third step uses the network transport defined by the :kconfig:option:`CONFIG_NRF_CLOUD_PGPS_DOWNLOAD_TRANSPORT` option.
 
 The P-GPS library uses the :kconfig:option:`CONFIG_NRF_CLOUD_PGPS_DOWNLOAD_TRANSPORT_HTTP` option when using MQTT for the main transport.
-Applications that use REST for the main transport usually use the HTTP option for the download transport.
 This download transport is built into the P-GPS library.
 
 Alternatively, use the :kconfig:option:`CONFIG_NRF_CLOUD_PGPS_DOWNLOAD_TRANSPORT_CUSTOM` with :kconfig:option:`CONFIG_NRF_CLOUD_PGPS_TRANSPORT_NONE` to manage the full flow of data outside of the P-GPS library.
@@ -215,15 +210,9 @@ The library offers two different ways to control the timing of P-GPS cloud reque
     * Call the function :c:func:`nrf_cloud_pgps_request_all` to request a full set of predictions.
     * Alternatively, pass a properly initialized :c:struct:`gps_pgps_request` structure to the :c:func:`nrf_cloud_pgps_request` function.
 
-  * If :kconfig:option:`CONFIG_NRF_CLOUD_PGPS_TRANSPORT_NONE` and :kconfig:option:`CONFIG_NRF_CLOUD_REST` are enabled:
-
-    1. Pass a properly initialized :c:struct:`nrf_cloud_rest_pgps_request` structure to the :c:func:`nrf_cloud_rest_pgps_data_get` function.
-    #. Pass the response to the :c:func:`nrf_cloud_pgps_process` function.
-    #. If either call fails, call the :c:func:`nrf_cloud_pgps_request_reset` function.
-
   * If :kconfig:option:`CONFIG_NRF_CLOUD_PGPS_TRANSPORT_NONE` and :kconfig:option:`CONFIG_NRF_CLOUD_COAP` are enabled:
 
-    1. Pass a properly initialized :c:struct:`nrf_cloud_rest_pgps_request` structure to the :c:func:`nrf_cloud_coap_pgps_url_get` function.
+    1. Pass a properly initialized :c:struct:`nrf_cloud_coap_pgps_request` structure to the :c:func:`nrf_cloud_coap_pgps_url_get` function.
     #. Pass the response to the :c:func:`nrf_cloud_pgps_update` function.
     #. If either call fails, call the :c:func:`nrf_cloud_pgps_request_reset` function.
 

@@ -1,0 +1,62 @@
+sample:
+  name: Wi-Fi nRF Cloud Sample
+tests:
+  sample.wifi.conn.mqtt:
+    sysbuild: true
+    build_only: true
+    integration_platforms:
+      - nrf7002dk/nrf5340/cpuapp/ns
+      - nrf7120dk/nrf7120/cpuapp/ns
+    platform_allow:
+      - nrf7002dk/nrf5340/cpuapp/ns
+      - nrf7120dk/nrf7120/cpuapp/ns
+    tags:
+      - ci_build
+      - sysbuild
+      - ci_samples_wifi
+  sample.wifi.conn.coap:
+    sysbuild: true
+    build_only: true
+    integration_platforms:
+      - nrf7002dk/nrf5340/cpuapp/ns
+      - nrf7120dk/nrf7120/cpuapp/ns
+    platform_allow:
+      - nrf7002dk/nrf5340/cpuapp/ns
+      - nrf7120dk/nrf7120/cpuapp/ns
+    extra_args:
+      - EXTRA_CONF_FILE="coap.conf"
+    tags:
+      - ci_build
+      - sysbuild
+      - ci_samples_wifi
+  sample.wifi.conn.nrf7002eb2.mqtt:
+    sysbuild: true
+    build_only: true
+    integration_platforms:
+      - nrf54lm20dk/nrf54lm20a/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20b/cpuapp/ns
+    platform_allow:
+      - nrf54lm20dk/nrf54lm20a/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20b/cpuapp/ns
+    extra_args:
+      - SHIELD=nrf7002eb2
+    tags:
+      - ci_build
+      - sysbuild
+      - ci_samples_wifi
+  sample.wifi.conn.nrf7002eb2.coap:
+    sysbuild: true
+    build_only: true
+    integration_platforms:
+      - nrf54lm20dk/nrf54lm20a/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20b/cpuapp/ns
+    platform_allow:
+      - nrf54lm20dk/nrf54lm20a/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20b/cpuapp/ns
+    extra_args:
+      - SHIELD=nrf7002eb2
+      - EXTRA_CONF_FILE="coap.conf"
+    tags:
+      - ci_build
+      - sysbuild
+      - ci_samples_wifi

@@ -10,7 +10,12 @@ Configuring global resources using UICR
 
 |ISE| uses the User Information Configuration Registers (UICR) to securely configure persistent global resource settings.
 The UICR is a dedicated non-volatile memory region (and its associated registers) located in the first NVR page (NVR0).
-It holds device-specific configuration data, such as application-owned memory boundaries and selected peripheral parameters, which are used to configure the system before the application starts.
+It holds device-specific configuration data, such as application-owned memory boundaries and selected peripheral parameters, which are used to configure the system.
+
+|ISE| applies the UICR configuration as part of the system boot procedure, before starting the application core.
+Updates to the UICR configuration require a system reset to take effect.
+If |ISE| detects an invalid UICR configuration, it reports a :ref:`boot error <ug_nrf54h20_ironside_se_bootstatus_register_format>` and starts the application CPU in halted mode.
+Additional details about the UICR error are written to the :ref:`boot report <ug_nrf54h20_ironside_se_boot_report>`.
 
 .. note::
    When you configure a custom devicetree for your board, the build system automatically generates UICR content based on the devicetree configuration.
@@ -50,8 +55,48 @@ The following UICR fields are supported:
 +----------------------+---------------------------------------------------------------------+
 
 .. note::
-   If no UICR values are programmed, |ISE| applies a set of default configurations.
+   If no UICR values are programmed, |ISE| applies a set of :ref:`default configurations <ug_nrf54h20_ironside_se_protecting>`.
    Applications that do not require custom settings can rely on these defaults without modifying the UICR.
+
+Performing an :ref:`ERASEALL <ug_nrf54h20_ironside_se_eraseall_command>` operation will erase all UICR contents and remove all protection mechanisms enforced through UICR.
+See :ref:`ug_nrf54h20_ironside_se_protecting` for more information on protecting UICR contents in the field.
+
+UICR integrity checking
+***********************
+
+Some UICR fields use integrity checking to protect their contents.
+The system performs this integrity checking by calculating a HMAC value over the UICR field itself or over associated data.
+The device-unique PUF provides the keying material for the HMAC calculation.
+The system stores the calculated HMAC values in non-volatile memory to ensure that the protection persists across resets.
+IronSide SE calculates and stores the HMAC values during the first reset that occurs after the corresponding UICR fields are written.
+The system sets and verifies HMAC values before booting any other domain.
+For this reason, a reset is required to enable integrity checking for a UICR field.
+The configuration associated with a UICR field does not take effect until this reset has completed.
+
+The system performs direct integrity checking on the values of UICR.PROTECTEDMEM, UICR.SECONDARY_PROTECTEDMEM, and UICR.ERASEPROTECT.
+When UICR.LOCK is set, the system protects the entire UICR region through a single integrity check.
+
+Only the Secure Domain can access the memory used to store HMAC values.
+The IPC interfaces, referred to as *IronSide calls*, implement software-based validation of all pointers and buffers.
+This validation prevents IronSide calls from accessing memory regions that store HMAC values.
+
+Modifying UICR fields with integrity checking
+=============================================
+
+You can modify UICR fields that use integrity checking, but certain limitations apply.
+You can update these fields directly only if no reset has occurred since integrity checking was enabled.
+
+UICR behavior after reset with integrity checking enabled
+---------------------------------------------------------
+
+When UICR.LOCK is enabled and its corresponding HMAC value is written to non-volatile memory, you cannot modify any UICR field directly.
+In this state, the only supported method to modify any UICR field is to perform an ERASEALL operation.
+See :ref:`ERASEALL <ug_nrf54h20_ironside_se_eraseall_command>`  for more information.
+
+You can update UICR.ERASEPROTECT, UICR.PROTECTEDMEM, and UICR.SECONDARY_PROTECTEDMEM directly after they are enabled and their HMAC values are written to non-volatile memory.
+However, these updates do not take effect until a reset has been performed.
+
+.. _ug_nrf54h20_ironside_se_uicr_image:
 
 Generating the UICR image
 *************************
@@ -89,12 +134,12 @@ UICR image generation process
 
 The UICR image generation process:
 
-1. Devicetree analysis: The build system analyzes all devicetrees in the sysbuild build to identify peripheral usage and pin assignments across all images.
-2. PERIPHCONF generation: Python scripts generate C source code containing UICR configuration macros based on the devicetree.
-3. Compilation: The generated C code is compiled into ELF binaries containing PERIPHCONF sections.
-4. ELF extraction: The UICR generator extracts PERIPHCONF data from ELF files and merges them together.
-5. Kconfig extraction: The UICR generator uses an application-specific UICR Kconfig to populate the UICR entries.
-6. HEX file creation: Multiple HEX files are generated for different purposes. See the table above for details.
+1. Devicetree analysis - The build system analyzes all devicetrees in the sysbuild build to identify peripheral usage and pin assignments across all images.
+#. PERIPHCONF generation - Python scripts generate C source code containing UICR configuration macros based on the devicetree.
+#. Compilation - The generated C code is compiled into ELF binaries containing PERIPHCONF sections.
+#. ELF extraction - The UICR generator extracts PERIPHCONF data from ELF files and merges them together.
+#. Kconfig extraction - The UICR generator uses an application-specific UICR Kconfig to populate the UICR entries.
+#. HEX file creation - Multiple HEX files are generated for different purposes.
 
 Configuring the UICR image
 **************************
@@ -194,7 +239,16 @@ UICR.VERSION
 UICR.VERSION specifies the version of the UICR format in use.
 It is divided into a 16-bit major version and a 16-bit minor version.
 
-This versioning scheme allows IronSide to support multiple UICR formats, enabling updates to the format without breaking compatibility with existing configurations.
+|ISE| requires that the VERSION field contains a supported version number.
+An invalid or unsupported version number results in an error.
+The versioning scheme allows |ISE| to support multiple UICR formats, enabling updates to the format without breaking compatibility with existing configurations.
+
+The UICR erase value is interpreted as the highest version supported by the installed |ISE|.
+
+.. note::
+   Deployed devices must have the VERSION field configured, to ensure forward compatibility with newer |ISE| releases.
+
+In the UICR generated by the build system, the VERSION field is set automatically based on the enabled features.
 
 .. _ug_nrf54h20_ironside_se_uicr_lock:
 
@@ -208,7 +262,8 @@ When :kconfig:option:`CONFIG_GEN_UICR_LOCK` is enabled, you can modify the UICR 
 .. note::
    While BICR is not erased during an ERASEALL operation, executing ERASEALL lifts the :kconfig:option:`CONFIG_GEN_UICR_LOCK` restriction, allowing write access to BICR.
 
-Locking is enforced through an integrity check and by configuring the NVR page as read-only in the MRAMC.
+Locking is enforced through an HMAC integrity check and by configuring the NVR page as read-only in the MRAMC.
+The MAC is computed and stored on the first boot after the LOCK field has been enabled in the UICR.
 
 If the integrity check fails, the application CPU subsystem will still be given clock and power, but the CPU will be stalled and prevented from executing instructions.
 It is not possible to boot the secondary firmware if the integrity check fails.
@@ -243,7 +298,7 @@ UICR.ERASEPROTECT
 Enabling :kconfig:option:`CONFIG_GEN_UICR_ERASEPROTECT` blocks the ERASEALL operation.
 However, it does not prevent erase operations initiated through other means, such as writing erase values via a debugger.
 
-.. note::
+.. caution::
    If this configuration is enabled and :kconfig:option:`CONFIG_GEN_UICR_LOCK` is also set, it is no longer possible to modify the UICR in any way.
    Therefore, this configuration should only be enabled during the final stages of production.
 
@@ -311,6 +366,8 @@ After applying the entry, |ISE| performs a read-back check: it reads back the re
 The configuration procedure is aborted if an entry fails either the validation or the read-back check.
 If a failure occurs, BOOTSTATUS.BOOTERROR is set to indicate the error condition, and a description of the failed entry is written to the boot report.
 
+.. _ug_nrf54h20_ironside_se_periphconf_devicetree:
+
 Generating PERIPHCONF from devicetree
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -323,9 +380,9 @@ To determine which peripherals are in use, the build system analyzes the devicet
 
 It then generates the appropriate configuration values by reusing existing properties.
 The build system outputs the generated entries as a C file named :file:`periphconf_entries_generated.c` in the build directory, which is added as a source file to the build.
-The generated C code uses the macros defined in :file:`zephyr/soc/nordic/common/uicr/uicr.h` to insert entries into a special PERIPHCONF section in the ELF file which can be read by the UICR image.
+The generated C code uses the macros defined in :file:`zephyr/modules/hal_nordic/ironside/se/include/ironside_zephyr/se/uicr_periphconf.h` to insert entries into a special PERIPHCONF section in the ELF file which can be read by the UICR image.
 
-See the following table for a mapping between the devicetree input used by the PERIPHCONF entry generator script and the resulting output in the :file:`periphconf_entries_generated.c` file.
+See the following table for a mapping between the devicetree input used by the PERIPHCONF entry generator script and the resulting output in the :file:`periphconf_entries_generated.c` file:
 
 .. list-table:: Mapping between devicetree and PERIPHCONF entry output (UICR Configuration)
    :header-rows: 1
@@ -344,17 +401,21 @@ See the following table for a mapping between the devicetree input used by the P
 
        ``interrupt-parent``
      - SPU Peripheral Permissions:
-       UICR_SPU_PERIPH_PERM_SET(...) sets ownership and secure attribute based on bit 28 of bus parent or peripheral address.
+       PERIPHCONF_SPU_PERIPH_PERM(...) sets ownership and secure attribute based on bit 28 of bus parent or peripheral address.
 
        IRQ Routing:
-       UICR_IRQMAP_IRQ_SINK_SET(...) maps interrupt to processor owning the interrupt controller or devicetree processor.
+       PERIPHCONF_IRQMAP_IRQ_SINK(...) maps interrupt to processor owning the interrupt controller or devicetree processor.
      -
        .. code-block:: c
 
           /* SPU137 configuration for uart136 */
-          UICR_SPU_PERIPH_PERM_SET(0x5f9d0000UL, 5, true, true, NRF_OWNER_APPLICATION);
+          UICR_PERIPHCONF_ENTRY(
+             PERIPHCONF_SPU_PERIPH_PERM(0x5f9d0000UL, 5, true, true, NRF_OWNER_APPLICATION)
+          );
           /* uart136 IRQ => APPLICATION */
-          UICR_IRQMAP_IRQ_SINK_SET(469, NRF_PROCESSOR_APPLICATION);
+          UICR_PERIPHCONF_ENTRY(
+             PERIPHCONF_IRQMAP_IRQ_SINK(469, NRF_PROCESSOR_APPLICATION);
+         );
    * - Channel-Based Features
      -
      -
@@ -366,12 +427,14 @@ See the following table for a mapping between the devicetree input used by the P
 
        ``nonsecure-channels``
      - GPIOTE Channel Control:
-       UICR_SPU_FEATURE_GPIOTE_CH_SET(...) sets channel ownership to devicetree processor. Secure attribute from explicit specification or address logic.
+       PERIPHCONF_SPU_FEATURE_GPIOTE_CH(...) sets channel ownership to devicetree processor. Secure attribute from explicit specification or address logic.
      -
        .. code-block:: c
 
           /* SPU131 feature configuration for gpiote130 ch. 0 */
-          UICR_SPU_FEATURE_GPIOTE_CH_SET(0x5f920000UL, 0, 0, true, NRF_OWNER_APPLICATION);
+          UICR_PERIPHCONF_ENTRY(
+             PERIPHCONF_SPU_FEATURE_GPIOTE_CH(0x5f920000UL, 0, 0, true, NRF_OWNER_APPLICATION);
+          );
    * - Nordic global domain DPPIC peripheral with status ``= {"okay", "reserved"}``
      - ``owned-channels``
 
@@ -379,35 +442,43 @@ See the following table for a mapping between the devicetree input used by the P
 
        ``nonsecure-channels``
      - DPPIC Channel Control:
-       UICR_SPU_FEATURE_DPPIC_CH_SET(...) configures channel ownership and security.
+       PERIPHCONF_SPU_FEATURE_DPPIC_CH_SET(...) configures channel ownership and security.
      -
        .. code-block:: c
 
           /* SPU131 feature configuration for DPPIC130 ch. 0 */
-          UICR_SPU_FEATURE_DPPIC_CH_SET(0x5f920000UL, 0, false, NRF_OWNER_RADIOCORE);
+          UICR_PERIPHCONF_ENTRY(
+             PERIPHCONF_SPU_FEATURE_DPPIC_CH(0x5f920000UL, 0, false, NRF_OWNER_RADIOCORE)
+          );
    * - Nordic global domain DPPIC peripheral with status ``= {"okay", "reserved"}``
      - ``owned-channel-groups``
 
        ``nonsecure-channel-groups``
      - DPPIC Channel Group Control:
-       UICR_SPU_FEATURE_DPPIC_CHG_SET(...) configures channel group ownership and security.
+       PERIPHCONF_SPU_FEATURE_DPPIC_CHG(...) configures channel group ownership and security.
      -
        .. code-block:: c
 
           /* SPU131 feature configuration for DPPIC130 ch. group 0 */
-          UICR_SPU_FEATURE_DPPIC_CHG_SET(0x5f920000UL, 0, true, NRF_OWNER_APPLICATION);
+          UICR_PERIPHCONF_ENTRY(
+             PERIPHCONF_SPU_FEATURE_DPPIC_CHG(0x5f920000UL, 0, true, NRF_OWNER_APPLICATION)
+          );
    * - Nordic global domain DPPIC peripheral with status ``= {"okay", "reserved"}``
      - ``sink-channels``
 
        ``source-channels``
      - PPIB Cross-Domain Connection:
-       UICR_PPIB_SUBSCRIBE_SEND_ENABLE(...) and UICR_PPIB_PUBLISH_RECEIVE_ENABLE(...) connect PPI domains. Property name determines connection direction. (Ignored for DPPIC130)
+       PERIPHCONF_PPIB_SUBSCRIBE_SEND(...) and PERIPHCONF_PPIB_PUBLISH_RECEIVE(...) connect PPI domains. Property name determines connection direction. (Ignored for DPPIC130)
      -
        .. code-block:: c
 
           /* PPIB133 ch. 0 => PPIB130 ch. 8 */
-          UICR_PPIB_SUBSCRIBE_SEND_ENABLE(0x5f99d000UL, 0);
-          UICR_PPIB_PUBLISH_RECEIVE_ENABLE(0x5f925000UL, 8);
+          UICR_PERIPHCONF_ENTRY(
+             PERIPHCONF_PPIB_SUBSCRIBE_SEND(0x5f99d000UL, 0)
+          );
+          UICR_PERIPHCONF_ENTRY(
+             PERIPHCONF_PPIB_PUBLISH_RECEIVE(0x5f925000UL, 8)
+          );
    * - Nordic global domain IPCT peripheral with status ``= {"okay", "reserved"}``
      - ``owned-channels``
 
@@ -415,23 +486,27 @@ See the following table for a mapping between the devicetree input used by the P
 
        ``nonsecure-channels``
      - IPCT Channel Control:
-       UICR_SPU_FEATURE_IPCT_CH_SET(...) sets channel ownership and security attributes.
+       PERIPHCONF_SPU_FEATURE_IPCT_CH_SET(...) sets channel ownership and security attributes.
      -
        .. code-block:: c
 
           /* SPU131 feature configuration for ipct130 ch. 0 */
-          UICR_SPU_FEATURE_IPCT_CH_SET(0x5f920000UL, 0, true, NRF_OWNER_RADIOCORE);
+          UICR_PERIPHCONF_ENTRY(
+             PERIPHCONF_SPU_FEATURE_IPCT_CH(0x5f920000UL, 0, true, NRF_OWNER_RADIOCORE)
+          );
    * - Nordic IPCT peripheral with status ``= {"okay", "reserved"}``
      - ``source-channel-links``
 
        ``sink-channel-links``
      - IPC Domain Mapping:
-       UICR_IPCMAP_CHANNEL_CFG(...) connects channels between domains.
+       PERIPHCONF_IPCMAP_CHANNEL_CFG(...) connects channels between domains.
      -
        .. code-block:: c
 
           /* RADIOCORE IPCT ch. 2 => GLOBALSLOW IPCT ch. 2 */
-          UICR_IPCMAP_CHANNEL_CFG(0, NRF_DOMAIN_RADIOCORE, 2, NRF_DOMAIN_GLOBALSLOW, 2);
+          UICR_PERIPHCONF_ENTRY(
+             PERIPHCONF_IPCMAP_CHANNEL(0, NRF_DOMAIN_RADIOCORE, 2, NRF_DOMAIN_GLOBALSLOW, 2)
+          );
    * - Nordic GRTC peripheral with status ``= {"okay", "reserved"}``
      - ``owned-channels``
 
@@ -439,12 +514,14 @@ See the following table for a mapping between the devicetree input used by the P
 
        ``nonsecure-channels``
      - GRTC Compare Channel Control:
-       UICR_SPU_FEATURE_GRTC_CC_SET(...) configures compare channel ownership and security.
+       PERIPHCONF_SPU_FEATURE_GRTC_CC_SET(...) configures compare channel ownership and security.
      -
        .. code-block:: c
 
           /* SPU133 feature configuration for GRTC CC4 */
-          UICR_SPU_FEATURE_GRTC_CC_SET(0x5f990000UL, 4, true, NRF_OWNER_APPLICATION);
+          UICR_PERIPHCONF_ENTRY(
+             PERIPHCONF_SPU_FEATURE_GRTC_CC(0x5f990000UL, 4, true, NRF_OWNER_APPLICATION)
+          );
    * - GPIO Pin Control
      -
      -
@@ -452,51 +529,67 @@ See the following table for a mapping between the devicetree input used by the P
    * - Nodes with GPIO pin properties
      - Any property with type ``phandle-array`` named *gpios* or ending with *-gpios*
      - GPIO Pin Ownership + Multiplexing:
-       UICR_SPU_FEATURE_GPIO_PIN_SET(...) sets pin ownership. UICR_GPIO_PIN_CNF_CTRLSEL_SET(...) configures pin multiplexer using internal lookup table.
+       PERIPHCONF_SPU_FEATURE_GPIO_PIN(...) sets pin ownership. PERIPHCONF_GPIO_PIN_CNF_CTRLSEL(...) configures pin multiplexer using internal lookup table.
      -
        .. code-block:: c
 
           /* SPU131 feature configuration for gpio9, P9.0 */
-          UICR_SPU_FEATURE_GPIO_PIN_SET(0x5f920000UL, 9, 0, true, NRF_OWNER_APPLICATION);
+          UICR_PERIPHCONF_ENTRY(
+             PERIPHCONF_SPU_FEATURE_GPIO_PIN(0x5f920000UL, 9, 0, true, NRF_OWNER_APPLICATION)
+          );
           /* gpio9 - P9.0 CTRLSEL = 0 */
-          UICR_GPIO_PIN_CNF_CTRLSEL_SET(0x5f939200UL, 0, 0);
+          UICR_PERIPHCONF_ENTRY(
+             PERIPHCONF_GPIO_PIN_CNF_CTRLSEL(0x5f939200UL, 0, 0)
+          );
    * - Nodes with pinctrl configuration properties
      - Pinctrl configuration properties ("pinctrl-0", "pinctrl-1", etc.)
      - Pin Function Control:
-       UICR_SPU_FEATURE_GPIO_PIN_SET(...) for ownership. UICR_GPIO_PIN_CNF_CTRLSEL_SET(...) for function-specific multiplexing.
+       PERIPHCONF_SPU_FEATURE_GPIO_PIN(...) for ownership. PERIPHCONF_GPIO_PIN_CNF_CTRLSEL(...) for function-specific multiplexing.
      -
        .. code-block:: c
 
           /* SPU131 feature configuration for gpio6, P6.0 */
-          UICR_SPU_FEATURE_GPIO_PIN_SET(0x5f920000UL, 6, 0, true, NRF_OWNER_APPLICATION);
+          UICR_PERIPHCONF_ENTRY(
+             PERIPHCONF_SPU_FEATURE_GPIO_PIN(0x5f920000UL, 6, 0, true, NRF_OWNER_APPLICATION)
+          );
           /* gpio6 - P6.0 CTRLSEL = 4 */
-          UICR_GPIO_PIN_CNF_CTRLSEL_SET(0x5f938c00UL, 0, 4);
+          UICR_PERIPHCONF_ENTRY(
+             PERIPHCONF_GPIO_PIN_CNF_CTRLSEL(0x5f938c00UL, 0, 4)
+          );
    * - Nordic SAADC peripheral
      - ``zephyr,input-positive``
 
        ``zephyr,input-negative``
      - Analog Pin Control:
-       UICR_SPU_FEATURE_GPIO_PIN_SET(...) for pin ownership. UICR_GPIO_PIN_CNF_CTRLSEL_SET(...) for analog function.
+       PERIPHCONF_SPU_FEATURE_GPIO_PIN(...) for pin ownership. PERIPHCONF_GPIO_PIN_CNF_CTRLSEL(...) for GPIO function.
      -
        .. code-block:: c
 
           /* SPU131 feature configuration for gpio0, P0.4 */
-          UICR_SPU_FEATURE_GPIO_PIN_SET(0x5f920000UL, 0, 4, true, NRF_OWNER_APPLICATION);
-          /* gpio0 - P0.4 CTRLSEL = 5 */
-          UICR_GPIO_PIN_CNF_CTRLSEL_SET(0x5f938000UL, 4, 5);
+          UICR_PERIPHCONF_ENTRY(
+             PERIPHCONF_SPU_FEATURE_GPIO_PIN(0x5f920000UL, 0, 4, true, NRF_OWNER_APPLICATION)
+          );
+          /* gpio0 - P0.4 CTRLSEL = 0 */
+          UICR_PERIPHCONF_ENTRY(
+             PERIPHCONF_GPIO_PIN_CNF_CTRLSEL(0x5f938000UL, 4, 0)
+          );
    * - Nordic COMP/LPCOMP peripherals
      - ``psel``
 
        ``extrefsel``
      - Comparator Pin Control:
-       UICR_SPU_FEATURE_GPIO_PIN_SET(...) for pin ownership. UICR_GPIO_PIN_CNF_CTRLSEL_SET(...) for comparator function.
+       PERIPHCONF_SPU_FEATURE_GPIO_PIN(...) for pin ownership. PERIPHCONF_GPIO_PIN_CNF_CTRLSEL(...) for GPIO function.
      -
        .. code-block:: c
 
           /* SPU131 feature configuration for gpio1, P1.2 */
-          UICR_SPU_FEATURE_GPIO_PIN_SET(0x5f920000UL, 1, 2, true, NRF_OWNER_APPLICATION);
-          /* gpio1 - P1.2 CTRLSEL = 3 */
-          UICR_GPIO_PIN_CNF_CTRLSEL_SET(0x5f938400UL, 2, 3);
+          UICR_PERIPHCONF_ENTRY(
+             PERIPHCONF_SPU_FEATURE_GPIO_PIN(0x5f920000UL, 1, 2, true, NRF_OWNER_APPLICATION)
+          );
+          /* gpio1 - P1.2 CTRLSEL = 0 */
+          UICR_PERIPHCONF_ENTRY(
+             PERIPHCONF_GPIO_PIN_CNF_CTRLSEL(0x5f938400UL, 2, 0)
+          );
 
 .. _ug_nrf54h20_ironside_se_uicr_wdtstart:
 

@@ -10,9 +10,7 @@
 #include "nrf_cloud_mem.h"
 #include "nrf_cloud_transport.h"
 #include <zephyr/kernel.h>
-#include <net/nrf_cloud_alert.h>
 #include <net/nrf_cloud_codec.h>
-#include <net/nrf_cloud_log.h>
 #include <zephyr/logging/log.h>
 #if defined(CONFIG_NRF_CLOUD_AGNSS)
 #include <net/nrf_cloud_agnss.h>
@@ -165,7 +163,7 @@ static int state_ua_pin_wait(void)
 {
 	int err;
 	struct nct_cc_data msg = {
-		.opcode = NCT_CC_OPCODE_UPDATE_ACCEPTED,
+		.opcode = NCT_CC_OPCODE_UPDATE,
 		.message_id = NCT_MSG_ID_STATE_REPORT,
 	};
 
@@ -212,7 +210,7 @@ static int state_ua_pin_complete(void)
 {
 	int err;
 	struct nct_cc_data msg = {
-		.opcode = NCT_CC_OPCODE_UPDATE_ACCEPTED,
+		.opcode = NCT_CC_OPCODE_UPDATE,
 		.message_id = NCT_MSG_ID_PAIR_STATUS_REPORT,
 	};
 
@@ -317,12 +315,12 @@ static int cc_connection_handler(const struct nct_evt *nct_evt)
 	/* Set the state according to the status of the event.
 	 * If status the connection, request state synchronization.
 	 */
-	const struct nct_cc_data get_request = {
-		.opcode = NCT_CC_OPCODE_GET_REQ,
-		.message_id = NCT_MSG_ID_STATE_REQUEST,
-	};
 	int err;
 	const struct nrf_cloud_evt evt = {.type = NRF_CLOUD_EVT_ERROR, .status = nct_evt->status};
+	/* Transform request for desired topic prefix and pairing. */
+	const char cc_req_transform_topic_pairing[] =
+	"{ \"" NRF_CLOUD_JSON_KEY_TOPIC_PRFX "\": state.desired." NRF_CLOUD_JSON_KEY_TOPIC_PRFX ", "
+	"\"" NRF_CLOUD_JSON_KEY_PAIRING "\": state.desired." NRF_CLOUD_JSON_KEY_PAIRING " }";
 
 	if (nct_evt->status != NRF_CLOUD_ERR_STATUS_NONE) {
 		/* Send error event and initiate disconnect */
@@ -333,8 +331,8 @@ static int cc_connection_handler(const struct nct_evt *nct_evt)
 
 	nfsm_set_current_state_and_notify(STATE_CC_CONNECTED, NULL);
 
-	/* Request the shadow state now. */
-	err = nct_cc_send(&get_request);
+	/* Only request the topic prefix and pairing state. */
+	err = nrf_cloud_shadow_transform_request(cc_req_transform_topic_pairing, 0);
 	if (err) {
 		nfsm_set_current_state_and_notify(STATE_CONNECTED, &evt);
 		return err;
@@ -351,10 +349,10 @@ static int set_endpoint_data(const struct nrf_cloud_obj_shadow_data *const input
 	struct nct_dc_endpoints eps;
 	struct nrf_cloud_obj *desired_obj = NULL;
 
-	if (input->type == NRF_CLOUD_OBJ_SHADOW_TYPE_ACCEPTED) {
-		desired_obj = &input->accepted->desired;
-	} else if (input->type == NRF_CLOUD_OBJ_SHADOW_TYPE_DELTA) {
+	if (input->type == NRF_CLOUD_OBJ_SHADOW_TYPE_DELTA) {
 		desired_obj = &input->delta->state;
+	} else if (input->type == NRF_CLOUD_OBJ_SHADOW_TYPE_TF) {
+		desired_obj = &input->transform->result.obj;
 	} else {
 		return -ENOTSUP;
 	}
@@ -377,11 +375,7 @@ static int set_endpoint_data(const struct nrf_cloud_obj_shadow_data *const input
 
 static void shadow_control_process(struct nrf_cloud_obj_shadow_data *const input)
 {
-	if (input->type == NRF_CLOUD_OBJ_SHADOW_TYPE_TF) {
-		return;
-	}
-
-	struct nct_cc_data msg = {.opcode = NCT_CC_OPCODE_UPDATE_ACCEPTED,
+	struct nct_cc_data msg = {.opcode = NCT_CC_OPCODE_UPDATE,
 				  .message_id = NCT_MSG_ID_STATE_REPORT};
 	int err = nrf_cloud_shadow_control_process(input, &msg.data);
 
@@ -391,7 +385,7 @@ static void shadow_control_process(struct nrf_cloud_obj_shadow_data *const input
 		LOG_DBG("No reply needed for device control shadow update");
 		return;
 	} else if (err) {
-		LOG_ERR("Failed to process device control shadow update, error: err");
+		LOG_ERR("Failed to process device control shadow update, error: %d", err);
 		return;
 	}
 
@@ -448,7 +442,6 @@ static int cc_rx_data_handler(const struct nct_evt *nct_evt)
 	bool discon = false;
 	enum nfsm_state new_state;
 	const enum nfsm_state current_state = nfsm_get_current_state();
-	struct nrf_cloud_obj_shadow_accepted shadow_accepted = {0};
 	struct nrf_cloud_obj_shadow_delta shadow_delta = {0};
 	struct nrf_cloud_obj_shadow_transform shadow_tf = {0};
 	struct nrf_cloud_obj_shadow_data shadow_data = {0};
@@ -460,11 +453,9 @@ static int cc_rx_data_handler(const struct nct_evt *nct_evt)
 		(const char *)nct_evt->param.cc->data.ptr);
 
 	switch (nct_evt->param.cc->opcode) {
-	case NCT_CC_OPCODE_UPDATE_ACCEPTED:
 	case NCT_CC_OPCODE_UPDATE_DELTA:
-#if defined(CONFIG_NRF_CLOUD_MQTT_SHADOW_TRANSFORMS)
+	case NCT_CC_OPCODE_UPDATE_DELTA_ERR:
 	case NCT_CC_OPCODE_TRANSFORM:
-#endif
 		break;
 	case NCT_CC_OPCODE_UPDATE_REJECTED:
 		LOG_DBG("Rejected shadow: %s", (char *)nct_evt->param.cc->data.ptr);
@@ -482,21 +473,20 @@ static int cc_rx_data_handler(const struct nct_evt *nct_evt)
 	}
 
 	/* Decode data based on the topic */
-	if (nct_evt->param.cc->opcode == NCT_CC_OPCODE_UPDATE_ACCEPTED) {
-		err = nrf_cloud_obj_shadow_accepted_decode(&shadow_obj, &shadow_accepted);
-		if (!err) {
-			shadow_data.type = NRF_CLOUD_OBJ_SHADOW_TYPE_ACCEPTED;
-			shadow_data.accepted = &shadow_accepted;
-			LOG_DBG("Accepted shadow decoded");
-		}
-	} else if (nct_evt->param.cc->opcode == NCT_CC_OPCODE_UPDATE_DELTA) {
+	if (nct_evt->param.cc->opcode == NCT_CC_OPCODE_UPDATE_DELTA) {
 		err = nrf_cloud_obj_shadow_delta_decode(&shadow_obj, &shadow_delta);
 		if (!err) {
 			shadow_data.type = NRF_CLOUD_OBJ_SHADOW_TYPE_DELTA;
 			shadow_data.delta = &shadow_delta;
 			LOG_DBG("Delta shadow decoded");
 		}
-#if defined(CONFIG_NRF_CLOUD_MQTT_SHADOW_TRANSFORMS)
+	} else if (nct_evt->param.cc->opcode == NCT_CC_OPCODE_UPDATE_DELTA_ERR) {
+		err = nrf_cloud_obj_shadow_delta_decode(&shadow_obj, &shadow_delta);
+		if (!err) {
+			shadow_data.type = NRF_CLOUD_OBJ_SHADOW_TYPE_DELTA;
+			shadow_data.delta = &shadow_delta;
+			LOG_DBG("Delta shadow error decoded");
+		}
 	} else if (nct_evt->param.cc->opcode == NCT_CC_OPCODE_TRANSFORM) {
 		err = nrf_cloud_obj_shadow_transform_decode(&shadow_obj, &shadow_tf);
 		if (!err) {
@@ -504,7 +494,6 @@ static int cc_rx_data_handler(const struct nct_evt *nct_evt)
 			shadow_data.transform = &shadow_tf;
 			LOG_DBG("Transform result received");
 		}
-#endif
 	}
 
 	nrf_cloud_obj_free(&shadow_obj);
@@ -513,20 +502,22 @@ static int cc_rx_data_handler(const struct nct_evt *nct_evt)
 		return 0;
 	}
 
-	/* Check for (device/cloud association) state data */
-	err = nrf_cloud_shadow_data_state_decode(&shadow_data, &new_state);
-	if (!err) {
-		accept_associated_or_wait_state(current_state, new_state, &accept, &discon);
-	}
+	if (shadow_data.delta->is_err == false || shadow_data.transform->is_err == false) {
+		/* Check for (device/cloud association) state data */
+		err = nrf_cloud_shadow_data_state_decode(&shadow_data, &new_state);
+		if (!err) {
+			accept_associated_or_wait_state(current_state, new_state, &accept, &discon);
+		}
 
-	/* If accepting the association complete state, set the endpoint data */
-	if (accept && (new_state == STATE_UA_PIN_COMPLETE)) {
-		/* Get and set endpoint data */
-		(void)set_endpoint_data(&shadow_data);
-	}
+		/* If accepting the association complete state, set the endpoint data */
+		if (accept && (new_state == STATE_UA_PIN_COMPLETE)) {
+			/* Get and set endpoint data */
+			(void)set_endpoint_data(&shadow_data);
+		}
 
-	/* Process control data */
-	(void)shadow_control_process(&shadow_data);
+		/* Process control data */
+		(void)shadow_control_process(&shadow_data);
+	}
 
 	/* Check if data should be sent to the application */
 	if (nrf_cloud_shadow_app_send_check(&shadow_data)) {
@@ -540,7 +531,6 @@ static int cc_rx_data_handler(const struct nct_evt *nct_evt)
 	}
 
 	/* Free the shadow objects */
-	nrf_cloud_obj_shadow_accepted_free(&shadow_accepted);
 	nrf_cloud_obj_shadow_delta_free(&shadow_delta);
 	nrf_cloud_obj_shadow_transform_free(&shadow_tf);
 

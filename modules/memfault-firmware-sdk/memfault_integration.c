@@ -22,6 +22,10 @@
 #include <zephyr/net/wifi.h>
 #endif /* defined(CONFIG_MEMFAULT_NCS_DEVICE_ID_NET_MAC) */
 
+#if defined(CONFIG_MEMFAULT_NCS_DEVICE_ID_NRF_CLOUD)
+#include <net/nrf_cloud.h>
+#endif
+
 #include <memfault/core/build_info.h>
 #include <memfault/core/compiler.h>
 #include <memfault/core/platform/device_info.h>
@@ -34,7 +38,7 @@ LOG_MODULE_REGISTER(memfault_ncs, CONFIG_MEMFAULT_NCS_LOG_LEVEL);
 
 #define IMEI_LEN 15
 
-#if defined(CONFIG_SOC_SERIES_NRF91X)
+#if defined(CONFIG_SOC_SERIES_NRF91)
 #define MEMFAULT_URL "https://goto.memfault.com/create-key/nrf91"
 #else
 #define MEMFAULT_URL "https://goto.memfault.com/create-key/nrf"
@@ -57,7 +61,7 @@ sMfltHttpClientConfig g_mflt_http_client_config = {
 	.api_key = CONFIG_MEMFAULT_NCS_PROJECT_KEY,
 };
 
-#if defined(CONFIG_MEMFAULT_DEVICE_INFO_BUILTIN)
+#if defined(CONFIG_MEMFAULT_NCS_DEVICE_INFO_BUILTIN)
 /* Firmware type check */
 BUILD_ASSERT(sizeof(CONFIG_MEMFAULT_NCS_FW_TYPE) > 1, "Firmware type must be configured");
 
@@ -71,6 +75,8 @@ BUILD_ASSERT(sizeof(CONFIG_MEMFAULT_NCS_FW_VERSION_STATIC) > 1,
 static char device_serial[HW_ID_LEN + 1];
 #elif defined(CONFIG_MEMFAULT_NCS_DEVICE_ID_NET_MAC) || defined(CONFIG_MEMFAULT_NCS_DEVICE_ID_IMEI)
 static char device_serial[15 + 1]; /* IMEI is 15 characters, NET_MAC is 12 characters */
+#elif defined(CONFIG_MEMFAULT_NCS_DEVICE_ID_NRF_CLOUD)
+static char device_serial[NRF_CLOUD_CLIENT_ID_MAX_LEN + 1];
 #elif defined(CONFIG_MEMFAULT_NCS_DEVICE_ID_STATIC)
 BUILD_ASSERT(sizeof(CONFIG_MEMFAULT_NCS_DEVICE_ID) > 1, "The device ID must be configured");
 static char device_serial[] = CONFIG_MEMFAULT_NCS_DEVICE_ID;
@@ -80,6 +86,12 @@ static char device_serial[CONFIG_MEMFAULT_NCS_DEVICE_ID_MAX_LEN + 1];
 
 /* Hardware version check */
 BUILD_ASSERT(sizeof(CONFIG_MEMFAULT_NCS_HW_VERSION) > 1, "Hardware version must be configured");
+
+#if defined(CONFIG_MEMFAULT_NCS_DEVICE_ID_HW_ID) && \
+	defined(CONFIG_HW_ID_LIBRARY_SOURCE_BT_DEVICE_ADDRESS)
+/* Forward declaration needed when fetching device info in this configuration */
+static int device_info_init(void);
+#endif
 
 void memfault_platform_get_device_info(sMemfaultDeviceInfo *info)
 {
@@ -102,7 +114,22 @@ void memfault_platform_get_device_info(sMemfaultDeviceInfo *info)
 	static const char *fw_version = CONFIG_MEMFAULT_NCS_FW_VERSION;
 #endif /* defined(CONFIG_MEMFAULT_NCS_FW_VERSION_AUTO) */
 
-	*info = (sMemfaultDeviceInfo) {
+	/* When using hw_id and Bluetooth Address, the address is only available
+	 * after bt_enable() or settings_load() has completed (bt_enable() can run
+	 * deferred too!). It's possible the device serial has not been set: if this
+	 * is running from non-ISR context, check and try to retrieve it again.
+	 */
+#if defined(CONFIG_MEMFAULT_NCS_DEVICE_ID_HW_ID) && \
+	defined(CONFIG_HW_ID_LIBRARY_SOURCE_BT_DEVICE_ADDRESS)
+	if (!k_is_in_isr()) {
+		/* check if device_serial is "Unknown" */
+		if (strcmp(device_serial, "Unknown") == 0) {
+			(void)device_info_init();
+		}
+	}
+#endif
+
+	*info = (sMemfaultDeviceInfo){
 		.device_serial = device_serial,
 		.software_type = CONFIG_MEMFAULT_NCS_FW_TYPE,
 		.software_version = fw_version,
@@ -132,7 +159,7 @@ int memfault_ncs_device_id_set(const char *device_id, size_t len)
 
 	return 0;
 }
-#endif /* defined(CONFIG_MEMFAULT_DEVICE_INFO_BUILTIN) */
+#endif /* defined(CONFIG_MEMFAULT_NCS_DEVICE_INFO_BUILTIN) */
 
 #if defined(CONFIG_MEMFAULT_NCS_DEVICE_ID_HW_ID)
 static int device_info_init(void)
@@ -142,13 +169,16 @@ static int device_info_init(void)
 
 	err = hw_id_get(hw_id_buf, sizeof(hw_id_buf));
 	if (err) {
-		strncat(device_serial, "Unknown",
-			sizeof(device_serial) - strlen(device_serial) - 1);
+		strncpy(device_serial, "Unknown", sizeof(device_serial) - 1);
+#if defined(CONFIG_HW_ID_LIBRARY_SOURCE_BT_DEVICE_ADDRESS)
+		err = 0; /* Not a critical error if BLE MAC is not ready yet */
+#else
 		LOG_ERR("Failed to get HW ID, error: %d", err);
+#endif
 	} else {
-		strncat(device_serial, hw_id_buf,
-			sizeof(device_serial) - strlen(device_serial) - 1);
+		strncpy(device_serial, hw_id_buf, sizeof(device_serial) - 1);
 	}
+	device_serial[sizeof(device_serial) - 1] = '\0';
 
 	LOG_DBG("Device serial generated: %s", device_serial);
 
@@ -176,6 +206,18 @@ static int device_info_init(void)
 
 	(void)strncpy(device_serial, imei_buf, sizeof(device_serial) - 1);
 	device_serial[sizeof(device_serial) - 1] = '\0';
+
+	return 0;
+}
+#elif defined(CONFIG_MEMFAULT_NCS_DEVICE_ID_NRF_CLOUD)
+static int device_info_init(void)
+{
+	int err = nrf_cloud_client_id_get(device_serial, sizeof(device_serial));
+
+	if (err) {
+		LOG_ERR("Failed to get nRF Cloud client ID, error: %d", err);
+		return err;
+	}
 
 	return 0;
 }
@@ -224,7 +266,8 @@ static int init(void)
 	}
 
 #if defined(CONFIG_MEMFAULT_NCS_DEVICE_ID_HW_ID) || defined(CONFIG_MEMFAULT_NCS_DEVICE_ID_IMEI) || \
-		defined(CONFIG_MEMFAULT_NCS_DEVICE_ID_NET_MAC)
+	defined(CONFIG_MEMFAULT_NCS_DEVICE_ID_NET_MAC) || \
+	defined(CONFIG_MEMFAULT_NCS_DEVICE_ID_NRF_CLOUD)
 	err = device_info_init();
 	if (err) {
 		LOG_ERR("Device info initialization failed, error: %d", err);

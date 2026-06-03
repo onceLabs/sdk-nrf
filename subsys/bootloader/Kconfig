@@ -10,10 +10,29 @@ config SECURE_BOOT
 	bool "Use Secure Bootloader"
 	depends on !IS_SECURE_BOOTLOADER
 	select FW_INFO
-	select SW_VECTOR_RELAY if SOC_SERIES_NRF51X
+	select SW_VECTOR_RELAY if SOC_SERIES_NRF51
+	select USE_DT_CODE_PARTITION if !PARTITION_MANAGER_ENABLED
 	help
 	  Set this option to enable the first stage bootloader which
 	  verifies the signature of the app.
+
+config SB_IMAGE_BOOT_OFFSET
+	hex
+	depends on !PARTITION_MANAGER_ENABLED
+	default 0x800 if SOC_SERIES_NRF54L
+	default 0x200 if SOC_SERIES_NRF53 || SOC_SERIES_NRF91
+	default 0x200 if SOC_SERIES_NRF52
+	help
+	  Size of offset, from the beginning of storage partition, or __rom_start,
+	  where to application code begins. This is usually size of non-executable
+	  header that precedes the entry point and is not used by the applicaiton
+	  itself.
+	  The value provied here is used to skip to bootable code but also to calculate
+	  offsets of various linker sections, in application image, that B0 does access.
+	  In case of images built for MCUboot the value here will be equivalent to
+	  ROM_START_OFFSET set for an application image; it is literal here because
+	  ROM_START_OFFSET of secure bootloader does not reflect value set in image it boots.
+	  Note that when Partition Manager is enabled this value will be 0 and is useless.
 
 if SECURE_BOOT
 
@@ -27,16 +46,17 @@ endif # SECURE_BOOT
 
 config PM_PARTITION_SIZE_PROVISION
 	hex
-	default 0x280 if SOC_SERIES_NRF91X || SOC_NRF5340_CPUAPP # Stored in OTP region
+	depends on PARTITION_MANAGER_ENABLED
+	default 0x280 if SOC_SERIES_NRF91 || SOC_NRF5340_CPUAPP # Stored in OTP region
 	# Monotonic counter slot takes 4 bytes on nRF54L Series
 	default 0x460 if SOC_NRF54L15_CPUAPP || SOC_NRF54L05_CPUAPP || SOC_NRF54L10_CPUAPP || \
-			 SOC_NRF54LV10A_ENGA_CPUAPP || SOC_NRF54LM20A_ENGA_CPUAPP
+			 SOC_NRF54LV10A_CPUAPP || SOC_NRF54LM20A_CPUAPP || SOC_NRF54LM20B_CPUAPP
 	default 0x280 if SOC_NRF5340_CPUNET # Second instance stored in internal flash of NET
 	default FPROTECT_BLOCK_SIZE
 	prompt "Flash space reserved for PROVISION" if !(SOC_NRF9160 || SOC_NRF5340_CPUAPP || \
 							 SOC_NRF54L15_CPUAPP || SOC_NRF54L05_CPUAPP || \
-							 SOC_NRF54L10_CPUAPP || SOC_NRF54LV10A_ENGA_CPUAPP || \
-							 SOC_NRF54LM20A_ENGA_CPUAPP)
+							 SOC_NRF54L10_CPUAPP || SOC_NRF54LV10A_CPUAPP || \
+							 SOC_NRF54LM20A_CPUAPP || SOC_NRF54LM20B_CPUAPP)
 help
 	  Flash space set aside for the PROVISION partition.
 
@@ -45,12 +65,13 @@ config B0_MIN_PARTITION_SIZE
 
 config PM_PARTITION_SIZE_B0_IMAGE
 	hex "Flash space reserved for B0_IMAGE"
-	default 0x8000 if !B0_MIN_PARTITION_SIZE && (SOC_SERIES_NRF91X || SOC_NRF5340_CPUAPP || SOC_NRF52840)
+	depends on PARTITION_MANAGER_ENABLED
+	default 0x8000 if !B0_MIN_PARTITION_SIZE && (SOC_SERIES_NRF91 || SOC_NRF5340_CPUAPP || SOC_NRF52840)
 	default 0x7800 if !B0_MIN_PARTITION_SIZE && (SOC_NRF5340_CPUNET)
-	default FPROTECT_BLOCK_SIZE if SOC_SERIES_NRF91X || SOC_NRF5340_CPUAPP
+	default FPROTECT_BLOCK_SIZE if SOC_SERIES_NRF91 || SOC_NRF5340_CPUAPP
 	default 0x3800 if SOC_NRF5340_CPUNET
 	default 0x7800 if SOC_NRF54L15_CPUAPP || SOC_NRF54L05_CPUAPP || SOC_NRF54L10_CPUAPP || \
-			  SOC_NRF54LV10A_ENGA_CPUAPP || SOC_NRF54LM20A_ENGA_CPUAPP
+			  SOC_NRF54LV10A_CPUAPP || SOC_NRF54LM20A_CPUAPP || SOC_NRF54LM20B_CPUAPP
 	default 0x7000 if !B0_MIN_PARTITION_SIZE
 	default 0x4000
 	help
@@ -60,8 +81,8 @@ menuconfig IS_SECURE_BOOTLOADER
 	bool "Current app is bootloader"
 	select SECURE_BOOT_VALIDATION
 	select SECURE_BOOT_STORAGE
-	select SW_VECTOR_RELAY if SOC_SERIES_NRF51X
-	imply NRFX_NVMC if !SOC_SERIES_NRF54LX
+	select SW_VECTOR_RELAY if SOC_SERIES_NRF51
+	imply NRFX_NVMC if !SOC_SERIES_NRF54L
 	help
 	  This option is set by the first stage bootloader app to include all
 	  files and set all the options required.
@@ -91,8 +112,9 @@ config SB_INFINITE_LOOP_AFTER_RAM_CLEANUP
 config SB_DISABLE_SELF_RWX_SUPPORTED
 	bool
 	default y if SOC_NRF54L15_CPUAPP || SOC_NRF54L05_CPUAPP || SOC_NRF54L10_CPUAPP
-	default y if SOC_NRF54LV10A_ENGA_CPUAPP
-	default y if SOC_NRF54LM20A_ENGA_CPUAPP
+	default y if SOC_NRF54LV10A_CPUAPP
+	default y if SOC_NRF54LM20A_CPUAPP || SOC_NRF54LM20B_CPUAPP
+	default y if SOC_NRF54LS05B_CPUAPP
 
 config SB_DISABLE_SELF_RWX
 	bool "Disable read and execution on self NVM"
@@ -101,13 +123,24 @@ config SB_DISABLE_SELF_RWX
 	  Sets RRAMC's BOOTCONF region protection before jumping to application.
 	  It disables reads writes and execution memory area which holds NSIB.
 
+config SB_DISABLE_SELF_RWX_SKIP_SIZE
+	hex
+	depends on SB_DISABLE_SELF_RWX
+	depends on !PARTITION_MANAGER_ENABLED
+	default SB_IMAGE_BOOT_OFFSET
+	help
+	  Size of region, at the beginning of the partition, that does not require
+	  protections. This is used, for example, when MCUboot type image is protected
+	  but the header does not have to be. Allows to spare some protection bits.
+	  Note that when Partition Manager is enabled this value will be 0 and is useless.
+
 config SB_DISABLE_NEXT_W
 	bool "Disable writes for next stage"
 	depends on SB_DISABLE_SELF_RWX_SUPPORTED && !FPROTECT
 	help
 	  NSIB disables writes on next stage in bootloading chain.
 	  It uses RRAMC's region 4 and is limited to 31KB for nRF54L15, nRF54L10 and nRF54L05
-	  and to 127KB for nRF54LV10a and nRF54LM20a.
+	  and to 127KB for nRF54LV10a and nRF54LM20 (A/B).
 
 config SB_MONOTONIC_COUNTER_ROLLBACK_PROTECTION
 	bool "HW monotonic version counter rollback protection (informative only, do not change)"
@@ -188,5 +221,25 @@ config NCS_MCUBOOT_MANIFEST_IMAGE_INDEX
 	  This is a Kconfig which is informative only, the value should not be changed.
 
 endif # NCS_MCUBOOT_MANIFEST_UPDATES
+
+DT_CHOSEN_Z_CODE_PARTITION := zephyr,code-partition
+DT_NODELABEL_SECONDARY_PARTITION := secondary_app_partition
+DT_NODELABEL_SLOT1_PARTITION := slot1_partition
+
+config NCS_IS_VARIANT_IMAGE
+	bool
+	default y if "$(dt_nodelabel_exists,$(DT_NODELABEL_SECONDARY_PARTITION))" && \
+			"$(sub, \
+				$(dt_nodelabel_reg_addr_int,$(DT_NODELABEL_SECONDARY_PARTITION)), \
+				$(dt_chosen_reg_addr_int,$(DT_CHOSEN_Z_CODE_PARTITION)))" = 0
+	default y if "$(dt_nodelabel_exists,$(DT_NODELABEL_SLOT1_PARTITION))" && \
+			"$(sub, \
+				$(dt_nodelabel_reg_addr_int,$(DT_NODELABEL_SLOT1_PARTITION)), \
+				$(dt_chosen_reg_addr_int,$(DT_CHOSEN_Z_CODE_PARTITION)))" = 0
+	help
+	  This is an internal configuration option used to distinguish between
+	  the main image and the variant image when building multi-image applications.
+	  This option is set automatically based on devicetree partitions and should not require
+	  manual intervention.
 
 endmenu

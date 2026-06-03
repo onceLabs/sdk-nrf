@@ -1,6 +1,6 @@
 .. _ncs_release_notes_changelog:
 
-Changelog for |NCS| v3.2.99
+Changelog for |NCS| v3.3.99
 ###########################
 
 .. contents::
@@ -23,7 +23,7 @@ Known issues
 ************
 
 Known issues are only tracked for the latest official release.
-See `known issues for nRF Connect SDK v3.2.0`_ for the list of issues valid for the latest release.
+See `known issues for nRF Connect SDK v3.3.0`_ for the list of issues valid for the latest release.
 
 Changelog
 *********
@@ -63,7 +63,11 @@ Developing with nRF70 Series
 Developing with nRF54L Series
 =============================
 
-|no_changes_yet_note|
+* Added:
+
+  * The :kconfig:option:`CONFIG_SB_CRACEN_KMU_INVALIDATE_PROTECTED_RAM_SLOTS` sysbuild Kconfig option to populate the Key Management Unit (KMU) slots for invalidation of the CRACEN-protected RAM using nrfutil.
+    This option requires ``nrfutil device`` version 2.15.4 or later to work.
+    When enabled, the :kconfig:option:`CONFIG_CRACEN_PROVISION_PROT_RAM_INV_SLOTS_ON_INIT` and :kconfig:option:`CONFIG_CRACEN_PROVISION_PROT_RAM_INV_SLOTS_WITH_IMPORT` Kconfig options become unavailable, as they implement the same feature through alternative provisioning paths.
 
 Developing with nRF54H Series
 =============================
@@ -113,12 +117,18 @@ Developing with custom boards
 Security
 ========
 
-* Added support for the WPA3-SAE and WPA3-SAE-PT in the :ref:`CRACEN driver <crypto_drivers_cracen>`.
+|no_changes_yet_note|
+
+Trusted Firmware-M (TF-M)
+-------------------------
+
+|no_changes_yet_note|
 
 Protocols
 =========
 
-|no_changes_yet_note|
+This section provides detailed lists of changes by :ref:`protocol <protocols>`.
+See `Samples`_ for lists of changes for the protocol-related samples.
 
 Bluetooth® LE
 -------------
@@ -128,7 +138,7 @@ Bluetooth® LE
 Bluetooth Mesh
 --------------
 
-|no_changes_yet_note|
+* Added the :ref:`dfu_conf` guide on how to configure DFU for Bluetooth Mesh samples.
 
 DECT NR+
 --------
@@ -139,8 +149,6 @@ Enhanced ShockBurst (ESB)
 -------------------------
 
 |no_changes_yet_note|
-
-* Fixed invalid radio configuration for legacy ESB protocol.
 
 Gazell
 ------
@@ -175,15 +183,15 @@ Wi-Fi®
 Applications
 ============
 
-nRF5340 Audio
--------------
-
-* Added dynamic configuration of the number of channels for the encoder based on the configured audio locations.
-  The number of channels is set during runtime using the :c:func:`audio_system_encoder_num_ch_set` function.
-  This allows configuring mono or stereo encoding depending on the configured audio locations, potentially saving CPU and memory resources.
+This section provides detailed lists of changes by :ref:`application <applications>`.
 
 Connectivity bridge
 -------------------
+
+|no_changes_yet_note|
+
+High-Performance Framework (HPF)
+--------------------------------
 
 |no_changes_yet_note|
 
@@ -197,16 +205,15 @@ Matter bridge
 
 |no_changes_yet_note|
 
-nRF5340 Audio
--------------
+nRF Audio (formerly nRF5340 Audio)
+----------------------------------
 
 |no_changes_yet_note|
 
 nRF Desktop
 -----------
 
-* Updated the :option:`CONFIG_DESKTOP_BT` Kconfig option to no longer select the deprecated :kconfig:option:`CONFIG_BT_SIGNING` Kconfig option.
-  Application relies on Bluetooth LE security mode 1 and security level of at least 2 to ensure data confidentiality through encryption.
+|no_changes_yet_note|
 
 nRF Machine Learning (Edge Impulse)
 -----------------------------------
@@ -215,6 +222,11 @@ nRF Machine Learning (Edge Impulse)
 
 Thingy:53: Matter weather station
 ---------------------------------
+
+|no_changes_yet_note|
+
+Installer (MCUboot Firmware Loader installer)
+-----------------------------------------------
 
 |no_changes_yet_note|
 
@@ -246,12 +258,15 @@ Cellular samples
 Cryptography samples
 --------------------
 
-* :ref:`crypto_aes_ccm` sample:
-
-  * Added support for the ``nrf54lm20dk/nrf54lm20a/cpuapp`` board target.
+|no_changes_yet_note|
 
 Debug samples
 -------------
+
+|no_changes_yet_note|
+
+DFU samples
+-----------
 
 |no_changes_yet_note|
 
@@ -276,7 +291,7 @@ Gazell samples
 |no_changes_yet_note|
 
 |ISE| samples
---------------
+-------------
 
 |no_changes_yet_note|
 
@@ -288,9 +303,7 @@ Keys samples
 Matter samples
 --------------
 
-* :ref:`matter_manufacturer_specific_sample`:
-
-  * Added support for the ``NRF_MATTER_CLUSTER_INIT`` macro.
+|no_changes_yet_note|
 
 Networking samples
 ------------------
@@ -310,7 +323,7 @@ nRF5340 samples
 Peripheral samples
 ------------------
 
-|no_changes_yet_note|
+* Added the :ref:`ppi_seq_spi_sample` sample that demonstrates use of :ref:`ppi_seq_i2c_spi`.
 
 PMIC samples
 ------------
@@ -361,6 +374,8 @@ Drivers
 =======
 
 This section provides detailed lists of changes by :ref:`driver <drivers>`.
+
+|no_changes_yet_note|
 
 Wi-Fi drivers
 -------------
@@ -415,9 +430,9 @@ Security libraries
 Modem libraries
 ---------------
 
-* :ref:`lte_lc_readme` library:
+* :ref:`lib_location` library:
 
-  * Added support for new PDN events :c:enumerator:`LTE_LC_EVT_PDN_SUSPENDED` and :c:enumerator:`LTE_LC_EVT_PDN_RESUMED`.
+  * Updated the library to always use the chosen ``zephyr,wifi`` node instead of ``ncs,location-wifi`` to find the used Wi-Fi device.
 
 Multiprotocol Service Layer libraries
 -------------------------------------
@@ -442,9 +457,10 @@ nRF RPC libraries
 Other libraries
 ---------------
 
-* :ref:`lib_hw_id` library:
+* Added:
 
-  * The ``CONFIG_HW_ID_LIBRARY_SOURCE_BLE_MAC`` Kconfig option has been renamed to :kconfig:option:`CONFIG_HW_ID_LIBRARY_SOURCE_BT_DEVICE_ADDRESS`.
+  * The :ref:`ppi_seq` library for triggering periodic hardware tasks using PPI.
+  * The :ref:`ppi_seq_i2c_spi` driver, which is using :ref:`ppi_seq` to perform batches of periodic I2C/SPI transfers without waking up the CPU.
 
 Shell libraries
 ---------------
@@ -458,6 +474,8 @@ See the changelog for each library in the :doc:`nrfxlib documentation <nrfxlib:R
 
 Scripts
 =======
+
+This section provides detailed lists of changes by :ref:`script <scripts>`.
 
 |no_changes_yet_note|
 
@@ -479,9 +497,9 @@ Edge Impulse integration
 Memfault integration
 --------------------
 
-* Updated:
-
-  * The ``CONFIG_MEMFAULT_DEVICE_INFO_BUILTIN`` Kconfig option has been renamed to :kconfig:option:`CONFIG_MEMFAULT_NCS_DEVICE_INFO_BUILTIN`.
+* Removed the ``CONFIG_MEMFAULT_NCS_PROVISION_CERTIFICATES`` Kconfig option from nRF91x targets.
+  Certificate provisioning for nRF91x targets is now handled automatically by the `Memfault firmware SDK`_.
+  The option remains available for nRF7002 targets, which do not have automatic certificate provisioning.
 
 AVSystem integration
 --------------------
@@ -519,21 +537,21 @@ Zephyr
 
 .. NOTE TO MAINTAINERS: All the Zephyr commits in the below git commands must be handled specially after each upmerge and each nRF Connect SDK release.
 
-The Zephyr fork in |NCS| (``sdk-zephyr``) contains all commits from the upstream Zephyr repository up to and including ``911b3da1394dc6846c706868b1d407495701926f``, with some |NCS| specific additions.
+The Zephyr fork in |NCS| (``sdk-zephyr``) contains all commits from the upstream Zephyr repository up to and including ``684c9e8f32e4373a21098559f748f06915f950c9``, with some |NCS| specific additions.
 
 For the list of upstream Zephyr commits (not including cherry-picked commits) incorporated into |NCS| since the most recent release, run the following command from the :file:`ncs/zephyr` repository (after running ``west update``):
 
 .. code-block:: none
 
-   git log --oneline 911b3da139 ^0fe59bf1e4
+   git log --oneline 684c9e8f32 ^911b3da139
 
 For the list of |NCS| specific commits, including commits cherry-picked from upstream, run:
 
 .. code-block:: none
 
-   git log --oneline manifest-rev ^911b3da139
+   git log --oneline manifest-rev ^684c9e8f32
 
-The current |NCS| main branch is based on revision ``0fe59bf1e4`` of Zephyr.
+The current |NCS| main branch is based on revision ``684c9e8f32`` of Zephyr.
 
 .. note::
    For possible breaking changes and changes between the latest Zephyr release and the current Zephyr version, refer to the :ref:`Zephyr release notes <zephyr_release_notes>`.
@@ -548,17 +566,7 @@ zcbor
 
 |no_changes_yet_note|
 
-Trusted Firmware-M
-==================
-
-|no_changes_yet_note|
-
-cJSON
-=====
-
-|no_changes_yet_note|
-
 Documentation
 =============
 
-* Updated the :ref:`install_ncs` page with minor updates and fixes to the :ref:`additional_deps` section.
+|no_changes_yet_note|

@@ -26,7 +26,7 @@ Added the following features as supported:
     * Protocol support on the nRF54L10 SoC for Bluetooth® LE, Amazon Sidewalk, :ref:`Thread 1.4 <thread_ug_supported_features_v14>`, and Matter over Thread.
     * Protocol support on the nRF54L05 SoC for Bluetooth LE and Thread 1.4.
     * All standard SoC peripherals.
-    * :ref:`PSA Crypto APIs <ug_nrf54l_cryptography>` (hardware-accelerated) for cryptographic operations and key storage.
+    * :ref:`PSA Crypto APIs <ug_crypto_kmu_psa_key_programming_model>` (hardware-accelerated) for cryptographic operations and key storage.
 
 * Bluetooth:
 
@@ -94,7 +94,7 @@ See the following documentation for an overview of which modem firmware versions
 * `Modem firmware compatibility matrix for the nRF9160 SoC`_
 
 Use the latest version of the `Programmer app`_ of `nRF Connect for Desktop`_ to update the modem firmware.
-See the `Programming nRF91 Series DK firmware` page for instructions.
+See the `Programming nRF91 Series DK firmware`_ page for instructions.
 
 Modem-related libraries and versions
 ====================================
@@ -169,7 +169,7 @@ Developing with nRF54L Series
 * Added:
 
   * The :ref:`nRF54l_signing_app_with_flpr_payload` page that includes instructions for building separate applications, merging them, and signing them for MCUboot.
-  * The :ref:`ug_nrf54l_developing_basics_kmu` page explaining basic concepts and recommendations.
+  * The :ref:`ug_kmu_guides_cracen_overview` page explaining basic concepts and recommendations.
 
 Developing with nRF53 Series
 ============================
@@ -293,14 +293,14 @@ Matter bridge
 
   * Support for the ``UniqueID`` attribute in the Bridged Device Basic Information cluster.
   * Version 2 of the bridged device data scheme containing ``UniqueID``.
-  * Kconfig options :ref:`CONFIG_BRIDGE_MIGRATE_PRE_2_7_0 <CONFIG_BRIDGE_MIGRATE_PRE_2_7_0>` and :ref:`CONFIG_BRIDGE_MIGRATE_VERSION_1 <CONFIG_BRIDGE_MIGRATE_VERSION_1>` to enable migration from older data schemes.
+  * Kconfig options :option:`CONFIG_BRIDGE_MIGRATE_PRE_2_7_0` and :option:`CONFIG_BRIDGE_MIGRATE_VERSION_1` to enable migration from older data schemes.
 
 nRF5340 Audio
 -------------
 
 * Updated:
 
-  * The documentation for :ref:`nrf53_audio_app_building` with cross-links and additional information, based on user feedback.
+  * The documentation for :ref:`nrf_audio_app_building` with cross-links and additional information, based on user feedback.
   * The calculation in ``audio_datapath.num_blks_in_fifo`` to consider wrapping.
 
 nRF Desktop
@@ -430,9 +430,9 @@ Cellular samples
 
 * Updated the :kconfig:option:`CONFIG_NRF_CLOUD_CHECK_CREDENTIALS` Kconfig option to be optional and enabled by default for the following samples:
 
-  * :ref:`nrf_cloud_rest_cell_location`
-  * :ref:`nrf_cloud_rest_device_message`
-  * :ref:`nrf_cloud_rest_fota`
+  * nRF Cloud REST cellular location sample
+  * nRF Cloud REST Device Message sample
+  * nRF Cloud REST FOTA sample
 
 * :ref:`location_sample` sample:
 
@@ -445,7 +445,7 @@ Cellular samples
 
   * Updated the Wi-Fi configurations to reduce the RAM usage by about 25 kB.
 
-* :ref:`nrf_cloud_multi_service` sample:
+* nRF Cloud multi-service sample:
 
   * Updated the Wi-Fi configurations to reduce the RAM usage by about 12 kB for an nRF91 Series DK and 25 kB for the Thingy:91 X.
 
@@ -473,8 +473,8 @@ Edge Impulse samples
 
 * Added support for the :zephyr:board:`nrf54h20dk` board target in the following samples:
 
-  * :ref:`ei_data_forwarder_sample`
-  * :ref:`ei_wrapper_sample`
+  * Edge Impulse: Data forwarder
+  * Edge Impulse: Wrapper
 
 Matter samples
 --------------
@@ -492,7 +492,7 @@ Matter samples
   * All Matter samples to enable the ZMS file subsystem in all devices that contain MRAM, such as the nRF54H Series devices.
 
 * Disabled pausing Matter watchdog while CPU is in idle state in all Matter samples.
-  To enable it, set the :ref:`CONFIG_NCS_SAMPLE_MATTER_WATCHDOG_PAUSE_IN_SLEEP<CONFIG_NCS_SAMPLE_MATTER_WATCHDOG_PAUSE_IN_SLEEP>` Kconfig option to ``y``.
+  To enable it, set the :option:`CONFIG_NCS_SAMPLE_MATTER_WATCHDOG_PAUSE_IN_SLEEP` Kconfig option to ``y``.
 
 * :ref:`matter_template_sample` sample:
 

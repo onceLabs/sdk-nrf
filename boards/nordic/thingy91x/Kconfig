@@ -2,21 +2,10 @@
 # SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 
 module=BOARD
-module-dep=LOG
-module-str=Log level for board
+module-str=board
 source "$(ZEPHYR_BASE)/subsys/logging/Kconfig.template.log_config"
 
-if BOARD_THINGY91X_NRF5340_CPUAPP || BOARD_THINGY91X_NRF5340_CPUAPP_NS
-
-config BOARD_ENABLE_DCDC_APP
-	bool "Application MCU DCDC converter"
-	select SOC_DCDC_NRF53X_APP
-	default y
-
-config BOARD_ENABLE_DCDC_NET
-	bool "Network MCU DCDC converter"
-	select SOC_DCDC_NRF53X_NET
-	default y
+if BOARD_THINGY91X_NRF5340_CPUAPP
 
 config DOMAIN_CPUNET_BOARD
 	string

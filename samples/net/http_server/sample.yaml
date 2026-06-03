@@ -6,7 +6,10 @@ tests:
     build_only: true
     integration_platforms:
       - nrf7002dk/nrf5340/cpuapp/ns
-    platform_allow: nrf7002dk/nrf5340/cpuapp/ns
+      - nrf7120dk/nrf7120/cpuapp/ns
+    platform_allow:
+      - nrf7002dk/nrf5340/cpuapp/ns
+      - nrf7120dk/nrf7120/cpuapp/ns
     tags:
       - ci_build
       - sysbuild
@@ -16,8 +19,11 @@ tests:
     build_only: true
     integration_platforms:
       - nrf7002dk/nrf5340/cpuapp/ns
-    platform_allow: nrf7002dk/nrf5340/cpuapp/ns
-    extra_args: OVERLAY_CONFIG=overlay-tls-nrf7002dk.conf
+      - nrf7120dk/nrf7120/cpuapp/ns
+    platform_allow:
+      - nrf7002dk/nrf5340/cpuapp/ns
+      - nrf7120dk/nrf7120/cpuapp/ns
+    extra_args: EXTRA_CONF_FILE=tls-wifi.conf
     tags:
       - ci_build
       - sysbuild
@@ -42,7 +48,7 @@ tests:
     platform_allow: nrf5340dk/nrf5340/cpuapp/ns
     extra_args:
       - http_server_SHIELD="nrf7002ek"
-      - OVERLAY_CONFIG=overlay-tls-nrf7002dk.conf
+      - EXTRA_CONF_FILE=tls-wifi.conf
     tags:
       - ci_build
       - sysbuild
@@ -51,15 +57,12 @@ tests:
     sysbuild: true
     build_only: true
     integration_platforms:
-      - nrf9161dk/nrf9161/ns
       - nrf9151dk/nrf9151/ns
       - nrf9160dk/nrf9160/ns
-      - thingy91/nrf9160/ns
     platform_allow:
       - nrf9161dk/nrf9161/ns
       - nrf9151dk/nrf9151/ns
       - nrf9160dk/nrf9160/ns
-      - thingy91/nrf9160/ns
     tags:
       - ci_build
       - sysbuild
@@ -68,16 +71,13 @@ tests:
     sysbuild: true
     build_only: true
     integration_platforms:
-      - nrf9161dk/nrf9161/ns
       - nrf9151dk/nrf9151/ns
       - nrf9160dk/nrf9160/ns
-      - thingy91/nrf9160/ns
     platform_allow:
       - nrf9161dk/nrf9161/ns
       - nrf9151dk/nrf9151/ns
       - nrf9160dk/nrf9160/ns
-      - thingy91/nrf9160/ns
-    extra_args: OVERLAY_CONFIG=overlay-tls-nrf91.conf
+    extra_args: EXTRA_CONF_FILE=overlay-tls-nrf91.conf
     tags:
       - ci_build
       - sysbuild
@@ -91,6 +91,20 @@ tests:
     tags:
       - ci_build
       - ci_samples_net
+  sample.net.http_server.nrf54h20.wifi:
+    sysbuild: true
+    build_only: true
+    integration_platforms:
+      - nrf54h20dk/nrf54h20/cpuapp
+    platform_allow:
+      - nrf54h20dk/nrf54h20/cpuapp
+    tags:
+      - ci_build
+      - sysbuild
+      - ci_samples_net
+    extra_args:
+      - http_server_SHIELD="nrf7002eb_interposer_p1;nrf7002eb"
+      - http_server_SNIPPET=nrf70-wifi
   sample.net.http_server.nrf54l15_nrf7002eb2.wifi:
     sysbuild: true
     build_only: true
@@ -110,8 +124,10 @@ tests:
     build_only: true
     integration_platforms:
       - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
     platform_allow:
       - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
     tags:
       - ci_build
       - sysbuild

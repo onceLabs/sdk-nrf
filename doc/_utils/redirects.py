@@ -165,7 +165,6 @@ NRF = (
     ("device_guides/working_with_nrf/nrf91/nrf91_features", "app_dev/device_guides/nrf91/nrf91_features"),
     ("device_guides/nrf91/nrf91_features", "app_dev/device_guides/nrf91/nrf91_features"),
     ("device_guides/nrf91/nrf91_board_controllers", "app_dev/device_guides/nrf91/nrf91_board_controllers"), # Configuring board controller
-    ("device_guides/nrf91/nrf91_cloud_certificate", "app_dev/device_guides/nrf91/nrf91_cloud_certificate"), # Updating the nRF Cloud certificate
     ("device_guides/nrf91/nrf91_dk_updating_fw_programmer", "app_dev/device_guides/nrf91/nrf91_dk_updating_fw_programmer"), # Updating the firmware for nRF91 Series devices (landing)
     ("device_guides/nrf91/nrf91_updating_fw_programmer", "app_dev/device_guides/nrf91/nrf91_dk_updating_fw_programmer"), # Updating the DK firmware using Programmer
     ("device_guides/nrf91/nrf91_building", "app_dev/device_guides/nrf91/nrf91_building"), # Configuring and building with nRF91 Series
@@ -221,6 +220,9 @@ NRF = (
     ("app_dev/device_guides/working_with_nrf/nrf54l/testing_dfu", "app_dev/device_guides/nrf54l/fota_update"),
     ("app_dev/device_guides/nrf54l/testing_dfu", "app_dev/device_guides/nrf54l/fota_update"),
     ("app_dev/device_guides/nrf54l/snippets", "app_dev/device_guides/nrf54l/index"), # Snippets for nRF54L05 and nRF54L10 (removed after 2.8.0)
+    ("app_dev/device_guides/nrf54l/cryptography", "app_dev/device_guides/kmu_guides/kmu_cracen_overview"), # Cryptography (replaced after 3.2.0 with KMU guides)
+    ("app_dev/device_guides/nrf54l/kmu_basics", "app_dev/device_guides/kmu_guides/kmu_cracen_overview"), # KMU basics (replaced after 3.2.0 with KMU guides)
+    ("app_dev/device_guides/nrf54l/kmu_provision", "app_dev/device_guides/kmu_guides/kmu_provisioning_overview"), # KMU provisioning (replaced after 3.2.0 with KMU guides)
     ("ug_nrf53", "app_dev/device_guides/nrf53/index"), # Developing with nRF53 Series (landing)
     ("nrf53", "app_dev/device_guides/nrf53/index"),
     ("device_guides/nrf53", "app_dev/device_guides/nrf53/index"),
@@ -428,17 +430,32 @@ NRF = (
     ("protocols/zigbee/other_ecosystems", "protocols/zigbee/index"),
     ("ug_zigbee_tools", "protocols/zigbee/index"), # Zigbee tools (removed after v3.0.0)
     ("protocols/zigbee/tools", "protocols/zigbee/index"),
-    ("applications/nrf5340_audio/README", "applications/nrf5340_audio/index"), # nRF5340 Audio applications (landing)
+    ("applications/nrf5340_audio/README", "applications/nrf_audio/index"), # nRF Audio applications (landing)
+    ("applications/nrf5340_audio/index", "applications/nrf_audio/index"),
+    ("applications/nrf5340_audio/doc/audio_api", "applications/nrf_audio/doc/audio_api"),
+    ("applications/nrf5340_audio/doc/configuration_options", "applications/nrf_audio/doc/configuration_options"),
+    ("applications/nrf5340_audio/doc/adapting_application", "applications/nrf_audio/doc/adapting_application"),
+    ("applications/nrf5340_audio/doc/building", "applications/nrf_audio/doc/building"),
+    ("applications/nrf5340_audio/doc/configuration", "applications/nrf_audio/doc/configuration"),
+    ("applications/nrf5340_audio/doc/feature_support", "applications/nrf_audio/doc/feature_support"),
+    ("applications/nrf5340_audio/doc/firmware_architecture", "applications/nrf_audio/doc/firmware_architecture"),
+    ("applications/nrf5340_audio/doc/requirements", "applications/nrf_audio/doc/requirements"),
+    ("applications/nrf5340_audio/doc/user_interface", "applications/nrf_audio/doc/user_interface"),
+    ("applications/nrf5340_audio/broadcast_sink/README", "applications/nrf_audio/broadcast_sink/README"),
+    ("applications/nrf5340_audio/broadcast_source/README", "applications/nrf_audio/broadcast_source/README"),
+    ("applications/nrf5340_audio/unicast_client/README", "applications/nrf_audio/unicast_client/README"),
+    ("applications/nrf5340_audio/unicast_server/README", "applications/nrf_audio/unicast_server/README"),
     ("applications/sdp/gpio/README", "applications/hpf/gpio/README"), #High-Performance Framework applications
     ("samples/samples_bl", "samples/bl"), # Bluetooth samples (landing)
     ("samples/bluetooth/connection_event_trigger/README", "samples/bluetooth/event_trigger/README"),
     ("samples/bluetooth/broadcast_config_tool/README", "samples/bluetooth/nrf_auraconfig/README"),
     ("samples/bluetooth/central_and_peripheral_hr/README", "samples/bluetooth/central_and_peripheral_hrs/README"), # Renamed the folders to better match the sample names
+    ("samples/bluetooth/channel_sounding_ras_initiator/README", "samples/bluetooth/channel_sounding/ras_initiator/README"), # New folder structure for channel sounding samples
+    ("samples/bluetooth/channel_sounding_ras_reflector/README", "samples/bluetooth/channel_sounding/ras_reflector/README"), # New folder structure for channel sounding samples
     ("samples/cellular/ciphersuites/README","samples/cellular/tls_ciphersuites/README"),
     ("samples/cellular/nrf_provisioning/README", "samples/cellular/nrf_device_provisioning/README"),
     ("samples/samples_nrf9160", "samples/cellular"), # Cellular samples (landing)
     ("samples/samples_crypto", "samples/crypto"), # Cryptography samples (landing)
-    ("samples/samples_edge", "samples/edge"), # Edge Impulse samples (landing)
     ("samples/samples_gazell", "samples/gazell"), # Gazell samples (landing)
     ("samples/samples_matter", "samples/matter"), # Matter samples (landing)
     ("samples/samples_nfc", "samples/nfc"), # NFC samples (landing)
@@ -452,6 +469,8 @@ NRF = (
     ("samples/pmic/native/npm1300_fuel_gauge/README", "samples/pmic/native/npm13xx_fuel_gauge/README"),
     ("samples/pmic/native/npm1300_one_button/README", "samples/pmic/native/npm13xx_one_button/README"),
     ("samples/nrf5340/empty_network_core/README", "samples/basic/empty/README"),
+    ("samples/nrf_compress/mcuboot_update/README", "samples/dfu/compressed_update/README"),
+    ("samples/zephyr/smp_svr_mini_boot/README", "samples/dfu/smp_svr_mini_boot/README"), # MCUboot minimal SMP server sample
     ("libraries/bluetooth_services/index", "libraries/bluetooth/index"), # Changed the folder name libraries/bluetooth_services to libraries/bluetooth to better match the include folder structure
     ("libraries/bluetooth_services/adv_prov", "libraries/bluetooth/adv_prov"),
     ("libraries/bluetooth_services/conn_ctx", "libraries/bluetooth/conn_ctx"),
@@ -538,8 +557,11 @@ NRF = (
     ("libraries/bluetooth_services/services/cts_client", "libraries/bluetooth/services/cts_client"),
     ("libraries/bluetooth_services/services/ddfs", "libraries/bluetooth/services/ddfs"),
     ("libraries/bluetooth_services/services/dfu_smp", "libraries/bluetooth/services/dfu_smp"),
-    ("libraries/bluetooth_services/services/fast_pair", "libraries/bluetooth/services/fast_pair/core"),
-    ("libraries/bluetooth/services/fast_pair", "libraries/bluetooth/services/fast_pair/core"),
+    ("libraries/bluetooth_services/services/fast_pair", "libraries/bluetooth/fast_pair/core"),
+    ("libraries/bluetooth/services/fast_pair", "libraries/bluetooth/fast_pair/core"),
+    ("libraries/bluetooth/services/fast_pair/index", "libraries/bluetooth/fast_pair/index"),
+    ("libraries/bluetooth/services/fast_pair/core", "libraries/bluetooth/fast_pair/core"),
+    ("libraries/bluetooth/services/fast_pair/adv_manager", "libraries/bluetooth/fast_pair/adv_manager"),
     ("libraries/bluetooth_services/services/gattp", "libraries/bluetooth/services/gattp"),
     ("libraries/bluetooth_services/services/hids", "libraries/bluetooth/services/hids"),
     ("libraries/bluetooth_services/services/hogp", "libraries/bluetooth/services/hogp"),
@@ -579,7 +601,6 @@ NRF = (
     ("ecosystems_integrations", "integrations"), # Integrations (landing)
     ("ug_bt_fast_pair", "external_comp/bt_fast_pair/index"), # Google Fast Pair integration
     ("external_comp/bt_fast_pair", "external_comp/bt_fast_pair/index"),
-    ("ug_edge_impulse", "external_comp/edge_impulse"), # Edge Impulse integration
     ("ug_memfault", "external_comp/memfault"), # Memfault integration
     ("ug_nrf_cloud", "external_comp/nrf_cloud"), # Using nRF Cloud with the nRF Connect SDK
     ("ug_dev_model", "dev_model_and_contributions"), # Development model and contributions (landing)
@@ -614,6 +635,7 @@ NRF = (
     ("known_issues", "releases_and_maturity/known_issues"), # Known issues
     ("releases_and_maturity/glossary", "glossary"), # Glossary
     # 54H new links
+    ("app_dev/device_guides/nrf54h/ug_nrf54h20_nrf7002ek", "app_dev/device_guides/nrf54h/index"), # Working with the nRF54H20 DK and the nRF7002 EK (removed)
     ("device_guides/nrf54h", "app_dev/device_guides/nrf54h/index"), # Developing with nRF54H Series
     ("app_dev/device_guides/nrf54h", "app_dev/device_guides/nrf54h/index"),  # Developing with nRF54H Series
     ("app_dev/device_guides/working_with_nrf/nrf54h/ug_nrf54h20_app_samples", "samples"), # nRF54H20 applications and samples (orphaned as of 2.7.0)
@@ -633,7 +655,7 @@ NRF = (
     ("app_dev/device_guides/working_with_nrf/nrf54h/ug_nrf54h20_flpr", "app_dev/device_guides/nrf54h/ug_nrf54h20_flpr"), # nRF54H20 SoC FLPR guide
     ("app_dev/device_guides/working_with_nrf/nrf54h/ug_nrf54h20_gs", "app_dev/device_guides/nrf54h/ug_nrf54h20_gs"), # Getting started with the nRF54H20 DK
     ("app_dev/device_guides/working_with_nrf/nrf54h/ug_nrf54h20_logging", "app_dev/device_guides/nrf54h/ug_nrf54h20_logging"), # nRF54H20 logging (orphaned as of 2.7.0)
-    ("app_dev/device_guides/working_with_nrf/nrf54h/ug_nrf54h20_nrf7002ek", "app_dev/device_guides/nrf54h/ug_nrf54h20_nrf7002ek"), # Working with the nRF54H20 DK and the nRF7002 EK (orphaned as of 2.7.0)
+    ("app_dev/device_guides/working_with_nrf/nrf54h/ug_nrf54h20_nrf7002ek", "app_dev/device_guides/nrf54h/index"), # Working with the nRF54H20 DK and the nRF7002 EK (orphaned as of 2.7.0)
     ("app_dev/device_guides/working_with_nrf/nrf54h/ug_nrf54h20_suit_components", "app_dev/device_guides/nrf54h/ug_nrf54h20_ironside"), # SUIT components
     ("app_dev/device_guides/working_with_nrf/nrf54h/ug_nrf54h20_suit_customize_dfu", "app_dev/device_guides/nrf54h/ug_nrf54h20_ironside"), # How to customize the SUIT DFU process
     ("app_dev/device_guides/working_with_nrf/nrf54h/ug_nrf54h20_suit_customize_qsg", "app_dev/device_guides/nrf54h/ug_nrf54h20_ironside"), # Customize SUIT DFU quick start guide
@@ -663,7 +685,7 @@ NRF = (
     ("device_guides/working_with_nrf/nrf54h/ug_nrf54h20_architecture_lifecycle", "app_dev/device_guides/nrf54h/ug_nrf54h20_architecture_lifecycle"), # nRF54H20 lifecycle states
     ("device_guides/working_with_nrf/nrf54h/ug_nrf54h20_configuration", "app_dev/device_guides/nrf54h/ug_nrf54h20_configuration"), # Configuring the nRF54H20 DK
     ("device_guides/working_with_nrf/nrf54h/ug_nrf54h20_logging", "app_dev/device_guides/nrf54h/ug_nrf54h20_logging"), # nRF54H20 logging (orphaned as of 2.7.0)
-    ("device_guides/working_with_nrf/nrf54h/ug_nrf54h20_nrf7002ek", "app_dev/device_guides/nrf54h/ug_nrf54h20_nrf7002ek"), # Working with the nRF54H20 DK and the nRF7002 EK (orphaned as of 2.7.0)
+    ("device_guides/working_with_nrf/nrf54h/ug_nrf54h20_nrf7002ek", "app_dev/device_guides/nrf54h/index"), # Working with the nRF54H20 DK and the nRF7002 EK (orphaned as of 2.7.0)
     ("device_guides/working_with_nrf/nrf54h/ug_nrf54h20_suit_dfu", "app_dev/device_guides/nrf54h/ug_nrf54h20_ironside"), # Device Firmware Update using SUIT (landing)
     ("device_guides/working_with_nrf/nrf54h/ug_nrf54h20_suit_intro", "app_dev/device_guides/nrf54h/ug_nrf54h20_ironside"), # Introduction to SUIT
     ("device_guides/working_with_nrf/nrf54h/ug_nrf54h20_suit_manifest_overview", "app_dev/device_guides/nrf54h/ug_nrf54h20_ironside"), # SUIT manifest overview

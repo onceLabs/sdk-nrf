@@ -13,9 +13,9 @@ config MEMFAULT_NCS_PROJECT_KEY
 
 choice
 	prompt "Choose built-in Memfault Device Info or custom implementation"
-	default MEMFAULT_DEVICE_INFO_BUILTIN
+	default MEMFAULT_NCS_DEVICE_INFO_BUILTIN
 
-config MEMFAULT_DEVICE_INFO_BUILTIN
+config MEMFAULT_NCS_DEVICE_INFO_BUILTIN
 	bool "Built-in Memfault Device Info implementation"
 	help
 	  Use built-in Memfault Device Info implementation
@@ -29,11 +29,23 @@ config MEMFAULT_NCS_DEVICE_INFO_CUSTOM
 
 endchoice
 
-if MEMFAULT_DEVICE_INFO_BUILTIN
+if MEMFAULT_NCS_DEVICE_INFO_BUILTIN
 
 choice
 	prompt "Memfault device ID generation method"
+	default MEMFAULT_NCS_DEVICE_ID_NRF_CLOUD if NRF_CLOUD
 	default MEMFAULT_NCS_DEVICE_ID_HW_ID
+
+config MEMFAULT_NCS_DEVICE_ID_NRF_CLOUD
+	bool "Use the nRF Cloud client ID as Memfault device ID"
+	depends on NRF_CLOUD
+	help
+	  Use the same device ID that the nRF Cloud library announces to nRF Cloud
+	  (resolved from CONFIG_NRF_CLOUD_CLIENT_ID_SRC_*). Memfault stays agnostic
+	  about the underlying source — whichever source nRF Cloud is configured
+	  to use (UUID, IMEI, hardware ID, compile-time, runtime), Memfault
+	  reports the same string. Pick this option when the same device should
+	  appear under a single identity across both nRF Cloud and Memfault.
 
 config MEMFAULT_NCS_DEVICE_ID_IMEI
 	bool "Use IMEI as Memfault device ID [DEPRECATED]"
@@ -118,6 +130,7 @@ endchoice
 config MEMFAULT_NCS_FW_VERSION_PREFIX
 	string "Firmware version prefix"
 	depends on MEMFAULT_NCS_FW_VERSION_AUTO
+	default "$(APP_VERSION_STRING)+" if "$(VERSION_MAJOR)" != ""
 	default "0.0.1+"
 	help
 	  Prefix to use in front of automatically generated build version string.
@@ -132,7 +145,7 @@ config MEMFAULT_NCS_FW_VERSION
 	 When using a statically configured firmware version, this value
 	 will be reported to Memfault
 
-endif  # MEMFAULT_DEVICE_INFO_BUILTIN
+endif  # MEMFAULT_NCS_DEVICE_INFO_BUILTIN
 
 config MEMFAULT_NCS_INIT_PRIORITY
 	int "Memfault initialization priority"
@@ -140,7 +153,6 @@ config MEMFAULT_NCS_INIT_PRIORITY
 
 config MEMFAULT_NCS_PROVISION_CERTIFICATES
 	bool "Provision certificates on initalization"
-	default y if MEMFAULT_ROOT_CERT_STORAGE_NRF9160_MODEM
 	help
 	  Provision required TLS root certificates for connecting to Memfault's
 	  endpoints. If this option is disabled, the user is responsible for
@@ -198,7 +210,7 @@ menuconfig MEMFAULT_NCS_POST_COREDUMP_ON_NETWORK_CONNECTED
 	bool "Post coredump on network connected"
 	depends on LTE_LC_PDN_MODULE
 	depends on LTE_LINK_CONTROL
-	depends on SOC_SERIES_NRF91X
+	depends on SOC_SERIES_NRF91
 	select SMF
 	select SMF_ANCESTOR_SUPPORT
 	select SMF_INITIAL_TRANSITION
@@ -242,6 +254,17 @@ config MEMFAULT_NCS_POST_COREDUMP_THREAD_STACK_SIZE
 	int "Post coredump thread size"
 	default 512
 
+config MEMFAULT_NCS_POST_INITIAL_HEARTBEAT_ON_NETWORK_CONNECTED
+	bool "Post initial heartbeat on network connected without coredump"
+	default y
+	help
+	  When enabled, if no coredump is available on network connection, trigger
+	  an initial heartbeat and post data to Memfault. This is useful for sending
+	  initial metrics to Memfault after boot without having to wait for the first automatic upload
+	  set by CONFIG_MEMFAULT_HTTP_PERIODIC_UPLOAD_INTERVAL_SECONDS.
+	  Note that when a coredump is found, heartbeat data is always sent along with
+	  the coredump regardless of this setting.
+
 endif # MEMFAULT_NCS_POST_COREDUMP_ON_NETWORK_CONNECTED
 
 config MEMFAULT_NCS_ETB_CAPTURE
@@ -256,10 +279,16 @@ config MEMFAULT_NCS_ETB_CAPTURE
 config MEMFAULT_NCS_INTERNAL_FLASH_BACKED_COREDUMP
 	bool "Save coredump to internal flash instead of RAM"
 	select MEMFAULT_COREDUMP_STORAGE_CUSTOM
-	depends on PARTITION_MANAGER_ENABLED
 	depends on FLASH
 	help
-	  Use internal flash to store coredump data
+	  Use internal flash to store coredump data.
+
+	  Storage location is resolved at build time from one of:
+	  - Partition Manager: a MEMFAULT_STORAGE partition (default size 0x10000)
+	    is generated automatically when CONFIG_PARTITION_MANAGER_ENABLED=y.
+	  - Devicetree: a fixed-partition with label "memfault_coredump_partition"
+	    under the internal flash controller. Enable the "memfault-coredump"
+	    snippet (-S memfault-coredump) or supply your own DT overlay.
 
 if MEMFAULT_NCS_INTERNAL_FLASH_BACKED_COREDUMP
 
@@ -267,9 +296,13 @@ config MEMFAULT_NCS_FLASH_REGION_SIZE
 	hex
 	default $(dt_node_int_prop_hex,$(DT_CHOSEN_ZEPHYR_FLASH),erase-block-size)
 
+if PARTITION_MANAGER_ENABLED
+
 partition=MEMFAULT_STORAGE
 partition-size=0x10000
 source "$(ZEPHYR_NRF_MODULE_DIR)/subsys/partition_manager/Kconfig.template.partition_config"
+
+endif # PARTITION_MANAGER_ENABLED
 
 endif # MEMFAULT_NCS_INTERNAL_FLASH_BACKED_COREDUMP
 
@@ -284,7 +317,6 @@ choice MEMFAULT_HTTP_PERIODIC_UPLOAD_CONTEXT
 endchoice
 
 module = MEMFAULT_NCS
-module-dep = LOG
 module-str = Memfault NCS module
 source "$(ZEPHYR_BASE)/subsys/logging/Kconfig.template.log_config"
 

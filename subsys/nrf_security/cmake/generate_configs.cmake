@@ -17,7 +17,6 @@ macro(generate_mbedcrypto_interface_configs)
     kconfig_backup_current_config(CONFIG_MBEDTLS_PSA_CRYPTO_SPM)
     kconfig_backup_current_config(CONFIG_MBEDTLS_PSA_CRYPTO_C)
     kconfig_backup_current_config(CONFIG_MBEDTLS_PSA_CRYPTO_KEY_ID_ENCODES_OWNER)
-    kconfig_backup_current_config(CONFIG_MBEDTLS_PLATFORM_SETUP_TEARDOWN_ALT)
     kconfig_backup_current_config(CONFIG_MBEDTLS_THREADING_C)
     kconfig_backup_current_config(CONFIG_MBEDTLS_THREADING_ALT)
 
@@ -33,8 +32,6 @@ macro(generate_mbedcrypto_interface_configs)
     # CONFIG_MBEDTLS_PSA_CRYPTO_KEY_ID_ENCODES_OWNER must be turned off because the TF-M interface
     # uses psa_key_id_t for the interface and not mbedtls_svc_key_id_t
     set(CONFIG_MBEDTLS_PSA_CRYPTO_KEY_ID_ENCODES_OWNER False)
-    # CONFIG_MBEDTLS_PLATFORM_SETUP_TEARDOWN_ALT must be turned of because the NS world doesn't use it
-    set(CONFIG_MBEDTLS_PLATFORM_SETUP_TEARDOWN_ALT False)
     if(CONFIG_BUILD_WITH_TFM)
       # Disable threading for the PSA interface used in TF-M build (NS and S image)
       set(CONFIG_MBEDTLS_THREADING_C False)
@@ -44,15 +41,12 @@ macro(generate_mbedcrypto_interface_configs)
     # Empty out previous versions of interface config-files
     file(REMOVE_RECURSE ${generated_include_path})
 
-    # Generate MBEDCRYPTO_CONFIG_FILE
-    if(CONFIG_MBEDTLS_LEGACY_CRYPTO_C)
-      include(${NRF_SECURITY_ROOT}/cmake/legacy_crypto_config.cmake)
-    else()
-      include(${NRF_SECURITY_ROOT}/cmake/nrf_config.cmake)
+    if(CONFIG_MBEDTLS)
+      include(${NRF_SECURITY_DIR}/cmake/nrf_config.cmake)
     endif()
 
     # Generate the PSA_CRYPTO_CONFIG_FILE (PSA_WANT_XXXX configurations)
-    include(${NRF_SECURITY_ROOT}/cmake/psa_crypto_want_config.cmake)
+    include(${NRF_SECURITY_DIR}/cmake/psa_crypto_want_config.cmake)
 
     # Note: Interface doesn't need PSA_CRYPTO_USER_CONFIG_FILE
 
@@ -60,7 +54,6 @@ macro(generate_mbedcrypto_interface_configs)
     kconfig_restore_backup_config(CONFIG_MBEDTLS_PSA_CRYPTO_SPM)
     kconfig_restore_backup_config(CONFIG_MBEDTLS_PSA_CRYPTO_C)
     kconfig_restore_backup_config(CONFIG_MBEDTLS_PSA_CRYPTO_KEY_ID_ENCODES_OWNER)
-    kconfig_restore_backup_config(CONFIG_MBEDTLS_PLATFORM_SETUP_TEARDOWN_ALT)
     kconfig_restore_backup_config(CONFIG_MBEDTLS_THREADING_C)
     kconfig_restore_backup_config(CONFIG_MBEDTLS_THREADING_ALT)
 
@@ -85,11 +78,11 @@ macro(generate_mbedcrypto_library_configs)
     kconfig_backup_current_config(CONFIG_MBEDTLS_PSA_CRYPTO_C)
     kconfig_backup_current_config(CONFIG_MBEDTLS_PSA_CRYPTO_KEY_ID_ENCODES_OWNER)
     kconfig_backup_current_config(CONFIG_MBEDTLS_PSA_CRYPTO_SPM)
-    kconfig_backup_current_config(CONFIG_MBEDTLS_USE_PSA_CRYPTO)
     kconfig_backup_current_config(CONFIG_MBEDTLS_PLATFORM_PRINTF_ALT)
     kconfig_backup_current_config(CONFIG_MBEDTLS_THREADING_C)
     kconfig_backup_current_config(CONFIG_MBEDTLS_THREADING_ALT)
-
+    kconfig_backup_current_config(CONFIG_MBEDTLS_MEMORY_BUFFER_ALLOC_C)
+    kconfig_backup_current_config(CONFIG_MBEDTLS_SSL_CONTEXT_SERIALIZATION)
 
     nrf_security_debug("=========== Checkpoint: backup ===============")
 
@@ -104,39 +97,46 @@ macro(generate_mbedcrypto_library_configs)
 
     # Handle configurations required by library build inside TF-M (NS world doesn't use psa_crypto_library_config)
     if(CONFIG_BUILD_WITH_TFM)
-      set(MBEDTLS_PSA_CRYPTO_KEY_ID_ENCODES_OWNER True)
+      # CONFIG_MBEDTLS_PSA_CRYPTO_KEY_ID_ENCODES_OWNER must be set for the library build in TF-M
+      set(CONFIG_MBEDTLS_PSA_CRYPTO_KEY_ID_ENCODES_OWNER True)
       # CONFIG_MBEDTLS_PSA_CRYPTO_SPM must be set for the library build in TF-M
       set(CONFIG_MBEDTLS_PSA_CRYPTO_SPM True)
-      # CONFIG_MBEDTLS_USE_PSA_CRYPTO must be unset for library build in TF-M
-      set(CONFIG_MBEDTLS_USE_PSA_CRYPTO False)
       # CONFIG_MBEDTLS_PLATFORM_PRINTF_ALT must be set for the library build in TF-M
       set(CONFIG_MBEDTLS_PLATFORM_PRINTF_ALT True)
       # Disable threading for the PSA interface used in TF-M build (NS and S image)
       set(CONFIG_MBEDTLS_THREADING_C False)
       set(CONFIG_MBEDTLS_THREADING_ALT False)
+      # Disable heap when using CONFIG_TFM_PROFILE_TYPE_MINIMAL to ensure that the build size
+      # is underneath 32 KB
+      if(CONFIG_TFM_PROFILE_TYPE_MINIMAL)
+        set(CONFIG_MBEDTLS_MEMORY_BUFFER_ALLOC_C False)
+      endif()
+      # CONFIG_MBEDTLS_SSL_CONTEXT_SERIALIZATION must be set to false because it is not used
+      # in the library build in TF-M and there is a check_config.h test that will fail if this
+      # is enabled but not some of the prerequisites. Functionally TF-M does not rely on this
+      # config or any TLS APIs. NS image still must be able to enable and use this feature
+      set(CONFIG_MBEDTLS_SSL_CONTEXT_SERIALIZATION False)
     endif()
 
-    # Generate MBEDCRYPTO_CONFIG_FILE
-    if(CONFIG_MBEDTLS_LEGACY_CRYPTO_C)
-      include(${NRF_SECURITY_ROOT}/cmake/legacy_crypto_config.cmake)
-    else()
-      include(${NRF_SECURITY_ROOT}/cmake/nrf_config.cmake)
+    if(CONFIG_MBEDTLS)
+      include(${NRF_SECURITY_DIR}/cmake/nrf_config.cmake)
     endif()
 
     # Generate the PSA_CRYPTO_CONFIG_FILE (PSA_WANT_XXXX configurations)
-    include(${NRF_SECURITY_ROOT}/cmake/psa_crypto_want_config.cmake)
+    include(${NRF_SECURITY_DIR}/cmake/psa_crypto_want_config.cmake)
 
     # Generate the PSA_CRYPTO_USER_CONFIG_FILE (PSA_NEED configurations)
-    include(${NRF_SECURITY_ROOT}/cmake/psa_crypto_config.cmake)
+    include(${NRF_SECURITY_DIR}/cmake/psa_crypto_config.cmake)
 
     # Restore the backup configurations
     kconfig_restore_backup_config(CONFIG_MBEDTLS_PSA_CRYPTO_C)
     kconfig_restore_backup_config(CONFIG_MBEDTLS_PSA_CRYPTO_KEY_ID_ENCODES_OWNER)
     kconfig_restore_backup_config(CONFIG_MBEDTLS_PSA_CRYPTO_SPM)
-    kconfig_restore_backup_config(CONFIG_MBEDTLS_USE_PSA_CRYPTO)
     kconfig_restore_backup_config(CONFIG_MBEDTLS_PLATFORM_PRINTF_ALT)
     kconfig_restore_backup_config(CONFIG_MBEDTLS_THREADING_C)
     kconfig_restore_backup_config(CONFIG_MBEDTLS_THREADING_ALT)
+    kconfig_restore_backup_config(CONFIG_MBEDTLS_MEMORY_BUFFER_ALLOC_C)
+    kconfig_restore_backup_config(CONFIG_MBEDTLS_SSL_CONTEXT_SERIALIZATION)
 
     nrf_security_debug("=========== End psa_crypto_library_config ===============")
   endif()

@@ -16,9 +16,8 @@
 #include "cmock_nrf_modem_at.h"
 #include "cmock_nrf_modem_gnss.h"
 #include "cmock_modem_key_mgmt.h"
-#include "cmock_rest_client.h"
 #include "cmock_nrf_cloud.h"
-#include "cmock_nrf_cloud_rest.h"
+#include "cmock_nrf_cloud_coap.h"
 #include "cmock_nrf_cloud_agnss.h"
 #include "cmock_device.h"
 #include "cmock_net_if.h"
@@ -73,12 +72,8 @@ int net_mgmt_NET_REQUEST_WIFI_SCAN(
 
 #endif /* defined(CONFIG_LOCATION_METHOD_WIFI) */
 
-#define HTTPS_PORT 443
-
 static struct location_event_data test_location_event_data[5] = {0};
 static struct nrf_modem_gnss_pvt_data_frame test_pvt_data = {0};
-static struct rest_client_req_context rest_req_ctx = { 0 };
-static struct rest_client_resp_context rest_resp_ctx = { 0 };
 static int location_cb_occurred;
 static int location_cb_expected;
 static int location_cb_occurred_2;
@@ -125,30 +120,6 @@ static const char ncellmeas_resp_gci5[] =
 	"\"00011B08\",\"26295\",\"00B7\",65535,0,2300,9,62,30,150345527,0,0\r\n";
 #endif
 
-char http_resp[512];
-
-static const char http_resp_header_ok[] =
-	"HTTP/1.1 200 OK\r\n"
-	"Server: awselb/2.0\r\n"
-	"Date: Wed, 25 Aug 2021 04:50:34 GMT\r\n"
-	"Content-Type: application/json\r\n"
-	"Content-Length: 50\r\n"
-	"Connection: close\r\n"
-	"request-id: b17cd88c-8a7d-424c-a964-15a0e5d721d9\r\n"
-	"Access-Control-Allow-Origin: *\r\n"
-	"\r\n";
-
-static char http_resp_body[128];
-
-static const char http_resp_body_fmt[] =
-	"{\"location\":{\"lat\":%.06f,\"lng\":%.06f,\"accuracy\":%f}}\r\n";
-
-static char *const http_headers[] = {
-	"Content-Type: application/json\r\n",
-	"Connection: close\r\n",
-	/* Note: Content-length set according to payload in HTTP library */
-	NULL
-};
 
 /* at_monitor_dispatch() is implemented in at_monitor library and
  * we'll call it directly to fake received AT commands/notifications
@@ -171,27 +142,6 @@ static void helper_location_data_clear(void)
 {
 	memset(&test_location_event_data, 0, sizeof(test_location_event_data));
 	memset(&test_pvt_data, 0, sizeof(test_pvt_data));
-	memset(&rest_req_ctx, 0, sizeof(rest_req_ctx));
-	memset(&rest_resp_ctx, 0, sizeof(rest_resp_ctx));
-
-	/* Setting REST request and response parameters to default values */
-
-	/* Set some of the defaults that are set in rest_client_request_defaults_set() */
-	rest_req_ctx.connect_socket = 0;
-	rest_req_ctx.keep_alive = false;
-	rest_req_ctx.tls_peer_verify = REST_CLIENT_TLS_DEFAULT_PEER_VERIFY;
-	rest_req_ctx.timeout_ms = 1 * 1000;
-
-	/* Set variables that are handled in multicell location library when calling rest client */
-	rest_req_ctx.http_method = HTTP_POST;
-	rest_req_ctx.header_fields = (const char **)http_headers;
-	rest_req_ctx.resp_buff = http_resp;
-	rest_req_ctx.resp_buff_len = sizeof(http_resp);
-
-	rest_resp_ctx.total_response_len = strlen(http_resp);
-	rest_resp_ctx.response_len = strlen(http_resp + strlen(http_resp_header_ok));
-	rest_resp_ctx.response = http_resp + strlen(http_resp_header_ok);
-	rest_resp_ctx.http_status_code = REST_CLIENT_HTTP_STATUS_OK;
 }
 
 void setUp(void)
@@ -286,71 +236,68 @@ static void location_event_data_verify(
 				event_data->location.datetime.ms);
 		}
 #if defined(CONFIG_LOCATION_DATA_DETAILS)
-		if (expected->location.details.elapsed_time_method > 0) {
-			TEST_ASSERT_GREATER_THAN_UINT32(
-				0, event_data->location.details.elapsed_time_method);
-			TEST_ASSERT_LESS_THAN_UINT32(
-				1000, event_data->location.details.elapsed_time_method);
-		}
+		TEST_ASSERT_GREATER_THAN_UINT32(
+			0, event_data->location.details.elapsed_time_method);
 
-		TEST_ASSERT_EQUAL(
-			expected->location.details.gnss.satellites_tracked,
-			event_data->location.details.gnss.satellites_tracked);
-		TEST_ASSERT_EQUAL(
-			expected->location.details.gnss.satellites_used,
-			event_data->location.details.gnss.satellites_used);
-
-		if (expected->location.details.gnss.elapsed_time_gnss > 0) {
+		if (expected->method == LOCATION_METHOD_GNSS) {
+			TEST_ASSERT_EQUAL(
+				expected->location.details.gnss.satellites_tracked,
+				event_data->location.details.gnss.satellites_tracked);
+			TEST_ASSERT_EQUAL(
+				expected->location.details.gnss.satellites_used,
+				event_data->location.details.gnss.satellites_used);
 			TEST_ASSERT_GREATER_THAN_UINT32(
 				0, event_data->location.details.gnss.elapsed_time_gnss);
-			TEST_ASSERT_LESS_THAN_UINT32(
-				1000, event_data->location.details.gnss.elapsed_time_gnss);
+			TEST_ASSERT_EQUAL(
+				expected->location.details.gnss.pvt_data.flags,
+				event_data->location.details.gnss.pvt_data.flags);
+			TEST_ASSERT_EQUAL_DOUBLE(
+				expected->location.details.gnss.pvt_data.latitude,
+				event_data->location.details.gnss.pvt_data.latitude);
+			TEST_ASSERT_EQUAL_DOUBLE(
+				expected->location.details.gnss.pvt_data.longitude,
+				event_data->location.details.gnss.pvt_data.longitude);
+			TEST_ASSERT_EQUAL_DOUBLE(
+				expected->location.details.gnss.pvt_data.accuracy,
+				event_data->location.details.gnss.pvt_data.accuracy);
+			TEST_ASSERT_EQUAL(
+				expected->location.details.gnss.pvt_data.datetime.year,
+				event_data->location.details.gnss.pvt_data.datetime.year);
+			TEST_ASSERT_EQUAL(
+				expected->location.details.gnss.pvt_data.datetime.month,
+				event_data->location.details.gnss.pvt_data.datetime.month);
+			TEST_ASSERT_EQUAL(
+				expected->location.details.gnss.pvt_data.datetime.day,
+				event_data->location.details.gnss.pvt_data.datetime.day);
+			TEST_ASSERT_EQUAL(
+				expected->location.details.gnss.pvt_data.datetime.hour,
+				event_data->location.details.gnss.pvt_data.datetime.hour);
+			TEST_ASSERT_EQUAL(
+				expected->location.details.gnss.pvt_data.datetime.minute,
+				event_data->location.details.gnss.pvt_data.datetime.minute);
+			TEST_ASSERT_EQUAL(
+				expected->location.details.gnss.pvt_data.datetime.seconds,
+				event_data->location.details.gnss.pvt_data.datetime.seconds);
+			TEST_ASSERT_EQUAL(
+				expected->location.details.gnss.pvt_data.datetime.ms,
+				event_data->location.details.gnss.pvt_data.datetime.ms);
 		}
 
-		TEST_ASSERT_EQUAL(
-			expected->location.details.gnss.pvt_data.flags,
-			event_data->location.details.gnss.pvt_data.flags);
-		TEST_ASSERT_EQUAL_DOUBLE(
-			expected->location.details.gnss.pvt_data.latitude,
-			event_data->location.details.gnss.pvt_data.latitude);
-		TEST_ASSERT_EQUAL_DOUBLE(
-			expected->location.details.gnss.pvt_data.longitude,
-			event_data->location.details.gnss.pvt_data.longitude);
-		TEST_ASSERT_EQUAL_DOUBLE(
-			expected->location.details.gnss.pvt_data.accuracy,
-			event_data->location.details.gnss.pvt_data.accuracy);
-		TEST_ASSERT_EQUAL(
-			expected->location.details.gnss.pvt_data.datetime.year,
-			event_data->location.details.gnss.pvt_data.datetime.year);
-		TEST_ASSERT_EQUAL(
-			expected->location.details.gnss.pvt_data.datetime.month,
-			event_data->location.details.gnss.pvt_data.datetime.month);
-		TEST_ASSERT_EQUAL(
-			expected->location.details.gnss.pvt_data.datetime.day,
-			event_data->location.details.gnss.pvt_data.datetime.day);
-		TEST_ASSERT_EQUAL(
-			expected->location.details.gnss.pvt_data.datetime.hour,
-			event_data->location.details.gnss.pvt_data.datetime.hour);
-		TEST_ASSERT_EQUAL(
-			expected->location.details.gnss.pvt_data.datetime.minute,
-			event_data->location.details.gnss.pvt_data.datetime.minute);
-		TEST_ASSERT_EQUAL(
-			expected->location.details.gnss.pvt_data.datetime.seconds,
-			event_data->location.details.gnss.pvt_data.datetime.seconds);
-		TEST_ASSERT_EQUAL(
-			expected->location.details.gnss.pvt_data.datetime.ms,
-			event_data->location.details.gnss.pvt_data.datetime.ms);
+		if (expected->method == LOCATION_METHOD_CELLULAR) {
+			TEST_ASSERT_EQUAL(
+				expected->location.details.cellular.ncells_count,
+				event_data->location.details.cellular.ncells_count);
+			TEST_ASSERT_EQUAL(
+				expected->location.details.cellular.gci_cells_count,
+				event_data->location.details.cellular.gci_cells_count);
+		}
 
-		TEST_ASSERT_EQUAL(
-			expected->location.details.cellular.ncells_count,
-			event_data->location.details.cellular.ncells_count);
-		TEST_ASSERT_EQUAL(
-			expected->location.details.cellular.gci_cells_count,
-			event_data->location.details.cellular.gci_cells_count);
 #if defined(CONFIG_LOCATION_METHOD_WIFI)
-		TEST_ASSERT_EQUAL(
-			expected->location.details.wifi.ap_count,
-			event_data->location.details.wifi.ap_count);
+		if (expected->method == LOCATION_METHOD_WIFI) {
+			TEST_ASSERT_EQUAL(
+				expected->location.details.wifi.ap_count,
+				event_data->location.details.wifi.ap_count);
+		}
 #endif
 #endif
 		break;
@@ -516,10 +463,9 @@ void test_location_method_str(void)
 
 char test_agnss_data[] = "test agnss data";
 
-int nrf_cloud_rest_agnss_data_get_Stub(
-	struct nrf_cloud_rest_context *const rest_ctx,
-	struct nrf_cloud_rest_agnss_request const *const request,
-	struct nrf_cloud_rest_agnss_result *const result,
+int nrf_cloud_coap_agnss_data_get_Stub(
+	struct nrf_cloud_coap_agnss_request const *const request,
+	struct nrf_cloud_coap_agnss_result *result,
 	int NumCalls)
 {
 	struct nrf_modem_gnss_agnss_data_frame test_agnss_request = {
@@ -539,12 +485,7 @@ int nrf_cloud_rest_agnss_data_get_Stub(
 		}
 	};
 
-	TEST_ASSERT_EQUAL(-1, rest_ctx->connect_socket);
-	TEST_ASSERT_EQUAL(false, rest_ctx->keep_alive);
-	TEST_ASSERT_EQUAL(NRF_CLOUD_REST_TIMEOUT_NONE, rest_ctx->timeout_ms);
-	TEST_ASSERT_EQUAL(0, rest_ctx->fragment_size);
-
-	TEST_ASSERT_EQUAL(NRF_CLOUD_REST_AGNSS_REQ_CUSTOM, request->type);
+	TEST_ASSERT_EQUAL(NRF_CLOUD_COAP_AGNSS_REQ_CUSTOM, request->type);
 	TEST_ASSERT_EQUAL(false, request->filtered);
 	TEST_ASSERT_EQUAL(0, request->mask_angle);
 	/* TODO: request->net_info not checked at the moment but could be done */
@@ -570,7 +511,7 @@ int nrf_cloud_rest_agnss_data_get_Stub(
 		test_agnss_request.system[1].sv_mask_alm,
 		request->agnss_req->system[1].sv_mask_alm);
 
-	result->buf = test_agnss_data;
+	memcpy(result->buf, test_agnss_data, sizeof(test_agnss_data));
 	result->agnss_sz = sizeof(test_agnss_data);
 
 	return 0;
@@ -635,7 +576,6 @@ void test_location_gnss_agnss_no_request(void)
 #if defined(CONFIG_LOCATION_DATA_DETAILS)
 	test_location_event_data[location_cb_expected].location.details.gnss.satellites_tracked = 5;
 	test_location_event_data[location_cb_expected].location.details.gnss.satellites_used = 5;
-	test_location_event_data[location_cb_expected].location.details.gnss.elapsed_time_gnss = 50;
 	test_location_event_data[location_cb_expected].location.details.gnss.pvt_data =
 		test_pvt_data;
 #endif
@@ -780,7 +720,6 @@ void test_location_gnss(void)
 #if defined(CONFIG_LOCATION_DATA_DETAILS)
 	test_location_event_data[location_cb_expected].location.details.gnss.satellites_tracked = 5;
 	test_location_event_data[location_cb_expected].location.details.gnss.satellites_used = 5;
-	test_location_event_data[location_cb_expected].location.details.gnss.elapsed_time_gnss = 50;
 	test_location_event_data[location_cb_expected].location.details.gnss.pvt_data =
 		test_pvt_data;
 #endif
@@ -877,9 +816,9 @@ void test_location_gnss(void)
 
 	location_agnss_data_process(test_agnss_data, sizeof(test_agnss_data));
 #else
-	__cmock_nrf_cloud_rest_agnss_data_get_Stub(nrf_cloud_rest_agnss_data_get_Stub);
-	__cmock_nrf_cloud_agnss_process_ExpectAndReturn(
-		test_agnss_data, sizeof(test_agnss_data), 0);
+	__cmock_nrf_cloud_coap_agnss_data_get_Stub(nrf_cloud_coap_agnss_data_get_Stub);
+	__cmock_nrf_cloud_agnss_process_ExpectAndReturn(NULL, sizeof(test_agnss_data), 0);
+	__cmock_nrf_cloud_agnss_process_IgnoreArg_buf();
 #endif
 #endif
 
@@ -955,17 +894,6 @@ void test_location_gnss_location_request_timeout(void)
 #endif
 	test_location_event_data[location_cb_expected].id = LOCATION_EVT_TIMEOUT;
 	test_location_event_data[location_cb_expected].method = LOCATION_METHOD_GNSS;
-	test_location_event_data[location_cb_expected].location.latitude = 61.005;
-	test_location_event_data[location_cb_expected].location.longitude = -45.997;
-	test_location_event_data[location_cb_expected].location.accuracy = 15.83;
-	test_location_event_data[location_cb_expected].location.datetime.valid = true;
-	test_location_event_data[location_cb_expected].location.datetime.year = 2021;
-	test_location_event_data[location_cb_expected].location.datetime.month = 8;
-	test_location_event_data[location_cb_expected].location.datetime.day = 13;
-	test_location_event_data[location_cb_expected].location.datetime.hour = 12;
-	test_location_event_data[location_cb_expected].location.datetime.minute = 34;
-	test_location_event_data[location_cb_expected].location.datetime.second = 56;
-	test_location_event_data[location_cb_expected].location.datetime.ms = 789;
 	location_cb_expected++;
 
 	__cmock_nrf_modem_gnss_event_handler_set_ExpectAndReturn(&method_gnss_event_handler, 0);
@@ -1015,27 +943,23 @@ void test_location_gnss_location_request_timeout(void)
 
 /********* CELLULAR POSITIONING TESTS ***********************/
 
-void cellular_rest_req_resp_handle(int test_event_data_index)
+static struct nrf_cloud_location_result cellular_coap_result;
+
+void cellular_coap_req_resp_handle(int test_event_data_index)
 {
-	sprintf(http_resp_body, http_resp_body_fmt,
-		test_location_event_data[test_event_data_index].location.latitude,
-		test_location_event_data[test_event_data_index].location.longitude,
-		(double)test_location_event_data[test_event_data_index].location.accuracy);
+	cellular_coap_result.lat =
+		test_location_event_data[test_event_data_index].location.latitude;
+	cellular_coap_result.lon =
+		test_location_event_data[test_event_data_index].location.longitude;
+	cellular_coap_result.unc =
+		(uint32_t)test_location_event_data[test_event_data_index].location.accuracy;
+	cellular_coap_result.err = NRF_CLOUD_ERROR_NONE;
 
-	sprintf(http_resp, "%s%s", http_resp_header_ok, http_resp_body);
-
-	rest_resp_ctx.total_response_len = strlen(http_resp);
-	rest_resp_ctx.response_len = strlen(http_resp + strlen(http_resp_header_ok));
-	rest_resp_ctx.response = http_resp + strlen(http_resp_header_ok);
-
-	__cmock_rest_client_request_defaults_set_ExpectAnyArgs();
-	// TODO: We should verify rest_req_ctx
-	//__cmock_rest_client_request_ExpectWithArrayAndReturn(&rest_req_ctx, 1, NULL, 0, 0);
-	__cmock_rest_client_request_ExpectAndReturn(&rest_req_ctx, NULL, 0);
-	__cmock_rest_client_request_IgnoreArg_req_ctx();
-	__cmock_rest_client_request_IgnoreArg_resp_ctx();
-	__cmock_rest_client_request_ReturnMemThruPtr_resp_ctx(&rest_resp_ctx,
-		sizeof(rest_resp_ctx));
+	__cmock_nrf_cloud_coap_location_get_ExpectAndReturn(NULL, NULL, 0);
+	__cmock_nrf_cloud_coap_location_get_IgnoreArg_request();
+	__cmock_nrf_cloud_coap_location_get_IgnoreArg_result();
+	__cmock_nrf_cloud_coap_location_get_ReturnMemThruPtr_result(
+		&cellular_coap_result, sizeof(cellular_coap_result));
 }
 
 /* Test successful cellular location request utilizing external service.
@@ -1085,7 +1009,7 @@ void test_location_cellular(void)
 	__cmock_nrf_modem_at_cmd_ReturnArrayThruPtr_buf(
 		(char *)cgact_resp_active, sizeof(cgact_resp_active));
 
-	cellular_rest_req_resp_handle(location_cb_expected - 1);
+	cellular_coap_req_resp_handle(location_cb_expected - 1);
 
 	/* TODO: Add support for nRF Cloud */
 #endif
@@ -1150,6 +1074,12 @@ void test_location_cellular_cancel_during_ncellmeas(void)
 	TEST_ASSERT_EQUAL(0, err);
 #endif
 
+#if defined(CONFIG_LOCATION_DATA_DETAILS)
+	test_location_event_data[location_cb_expected].id = LOCATION_EVT_CANCELLED;
+	test_location_event_data[location_cb_expected].method = LOCATION_METHOD_CELLULAR;
+	location_cb_expected++;
+#endif
+
 	__mock_nrf_modem_at_printf_ExpectAndReturn("AT%NCELLMEASSTOP", 0);
 
 	err = location_request_cancel();
@@ -1200,7 +1130,7 @@ void test_location_cellular_timeout_during_1st_ncellmeas(void)
 
 	__mock_nrf_modem_at_printf_ExpectAndReturn("AT%NCELLMEASSTOP", 0);
 
-	cellular_rest_req_resp_handle(location_cb_expected - 1);
+	cellular_coap_req_resp_handle(location_cb_expected - 1);
 
 	/* TODO: Add support for nRF Cloud */
 
@@ -1262,7 +1192,7 @@ void test_location_cellular_timeout_during_2nd_ncellmeas_backup_timeout(void)
 
 	__mock_nrf_modem_at_printf_ExpectAndReturn("AT%NCELLMEASSTOP", 0);
 
-	cellular_rest_req_resp_handle(location_cb_expected - 1);
+	cellular_coap_req_resp_handle(location_cb_expected - 1);
 
 	/* scan_cellular.c has a backup timer of 2s which we need to wait */
 	k_sleep(K_MSEC(2200));
@@ -1309,7 +1239,7 @@ void test_location_wifi(void)
 	__cmock_nrf_modem_at_cmd_ReturnArrayThruPtr_buf(
 		(char *)cgact_resp_active, sizeof(cgact_resp_active));
 
-	cellular_rest_req_resp_handle(location_cb_expected - 1);
+	cellular_coap_req_resp_handle(location_cb_expected - 1);
 
 	/* TODO: Add support for nRF Cloud */
 
@@ -1522,6 +1452,148 @@ void test_location_pgps_data_process_fail_notsup(void)
 	TEST_ASSERT_EQUAL(-ENOTSUP, err);
 }
 
+/* Tests a use case where external cloud location result is delayed and arrives at an unexpected
+ * time during the next location request execution. This can happen when the request can not be
+ * sent immediately to the cloud and the first location request times out before the results are
+ * received. On the next location request, the results are received when GNSS is running and the
+ * location_cloud_location_ext_result_set() is called. If the current method is GNSS, the cloud
+ * location must be ignored. The test case simulates only the latter location request. Only GNSS
+ * method is used in the test case for simplicity, because it makes no difference from
+ * functional point of view.
+ */
+void test_location_gnss_unexpected_cloud_ext_result(void)
+{
+	int err;
+	struct location_config config = { 0 };
+	enum location_method methods[] = { LOCATION_METHOD_GNSS };
+
+	if (!IS_ENABLED(CONFIG_LOCATION_SERVICE_EXTERNAL)) {
+		TEST_IGNORE();
+	}
+
+	location_config_defaults_set(&config, 1, methods);
+
+#if defined(CONFIG_LOCATION_DATA_DETAILS)
+	test_location_event_data[location_cb_expected].id = LOCATION_EVT_STARTED;
+	test_location_event_data[location_cb_expected].method = LOCATION_METHOD_GNSS;
+	location_cb_expected++;
+#endif
+
+	test_pvt_data.flags = NRF_MODEM_GNSS_PVT_FLAG_FIX_VALID;
+	test_pvt_data.latitude = 61.005;
+	test_pvt_data.longitude = -45.997;
+	test_pvt_data.accuracy = 15.83;
+	test_pvt_data.datetime.year = 2021;
+	test_pvt_data.datetime.month = 8;
+	test_pvt_data.datetime.day = 13;
+	test_pvt_data.datetime.hour = 12;
+	test_pvt_data.datetime.minute = 34;
+	test_pvt_data.datetime.seconds = 56;
+	test_pvt_data.datetime.ms = 789;
+	test_pvt_data.sv[0].sv = 2;
+	test_pvt_data.sv[0].flags = NRF_MODEM_GNSS_SV_FLAG_USED_IN_FIX;
+	test_pvt_data.sv[1].sv = 4;
+	test_pvt_data.sv[1].flags = NRF_MODEM_GNSS_SV_FLAG_USED_IN_FIX;
+	test_pvt_data.sv[2].sv = 6;
+	test_pvt_data.sv[2].flags = NRF_MODEM_GNSS_SV_FLAG_USED_IN_FIX;
+	test_pvt_data.sv[3].sv = 8;
+	test_pvt_data.sv[3].flags = NRF_MODEM_GNSS_SV_FLAG_USED_IN_FIX;
+	test_pvt_data.sv[4].sv = 10;
+	test_pvt_data.sv[4].flags = NRF_MODEM_GNSS_SV_FLAG_USED_IN_FIX;
+
+	test_location_event_data[location_cb_expected].id = LOCATION_EVT_LOCATION;
+	test_location_event_data[location_cb_expected].method = LOCATION_METHOD_GNSS;
+	test_location_event_data[location_cb_expected].location.latitude = 61.005;
+	test_location_event_data[location_cb_expected].location.longitude = -45.997;
+	test_location_event_data[location_cb_expected].location.accuracy = 15.83;
+	test_location_event_data[location_cb_expected].location.datetime.valid = true;
+	test_location_event_data[location_cb_expected].location.datetime.year = 2021;
+	test_location_event_data[location_cb_expected].location.datetime.month = 8;
+	test_location_event_data[location_cb_expected].location.datetime.day = 13;
+	test_location_event_data[location_cb_expected].location.datetime.hour = 12;
+	test_location_event_data[location_cb_expected].location.datetime.minute = 34;
+	test_location_event_data[location_cb_expected].location.datetime.second = 56;
+	test_location_event_data[location_cb_expected].location.datetime.ms = 789;
+#if defined(CONFIG_LOCATION_DATA_DETAILS)
+	test_location_event_data[location_cb_expected].location.details.gnss.satellites_tracked = 5;
+	test_location_event_data[location_cb_expected].location.details.gnss.satellites_used = 5;
+	test_location_event_data[location_cb_expected].location.details.gnss.pvt_data =
+		test_pvt_data;
+#endif
+	location_cb_expected++;
+
+	__cmock_nrf_modem_gnss_event_handler_set_ExpectAndReturn(&method_gnss_event_handler, 0);
+
+#if defined(CONFIG_LOCATION_TEST_AGNSS)
+	struct nrf_modem_gnss_agnss_expiry agnss_expiry = {
+		/* Only position is expired, but all generic assistance data should be
+		 * requested at the same time.
+		 */
+		.data_flags = 0,
+		.utc_expiry = 120, /* valid */
+		.klob_expiry = 120, /* valid */
+		.neq_expiry = 120, /* valid */
+		.integrity_expiry = 120, /* valid */
+		.position_expiry = 120, /* valid */
+		.sv_count = 0
+	};
+
+	__cmock_nrf_modem_gnss_agnss_expiry_get_ExpectAndReturn(NULL, 0);
+	__cmock_nrf_modem_gnss_agnss_expiry_get_IgnoreArg_agnss_expiry();
+	__cmock_nrf_modem_gnss_agnss_expiry_get_ReturnMemThruPtr_agnss_expiry(
+		&agnss_expiry, sizeof(agnss_expiry));
+#endif
+
+	__cmock_nrf_modem_gnss_fix_interval_set_ExpectAndReturn(1, 0);
+	__cmock_nrf_modem_gnss_use_case_set_ExpectAndReturn(
+		NRF_MODEM_GNSS_USE_CASE_MULTIPLE_HOT_START, 0);
+	__cmock_nrf_modem_gnss_start_ExpectAndReturn(0);
+
+	__mock_nrf_modem_at_scanf_ExpectAndReturn(
+		"AT%XSYSTEMMODE?", "%%XSYSTEMMODE: %d,%d,%d,%d,%d", 4);
+	__mock_nrf_modem_at_scanf_ReturnVarg_int(1); /* LTE-M support */
+	__mock_nrf_modem_at_scanf_ReturnVarg_int(1); /* NB-IoT support */
+	__mock_nrf_modem_at_scanf_ReturnVarg_int(1); /* GNSS support */
+	__mock_nrf_modem_at_scanf_ReturnVarg_int(0); /* LTE preference */
+
+#if !defined(CONFIG_LOCATION_TEST_AGNSS)
+	/* PSM is configured */
+	__cmock_nrf_modem_at_cmd_ExpectAndReturn(NULL, 0, "AT%%XMONITOR", 0);
+	__cmock_nrf_modem_at_cmd_IgnoreArg_buf();
+	__cmock_nrf_modem_at_cmd_IgnoreArg_len();
+	__cmock_nrf_modem_at_cmd_ReturnArrayThruPtr_buf(
+		(char *)xmonitor_resp_psm_on, sizeof(xmonitor_resp_psm_on));
+#endif
+
+	err = location_request(&config);
+	TEST_ASSERT_EQUAL(0, err);
+
+	k_sleep(K_SECONDS(1));
+
+	/* Make sure cellular location from cloud is ignored when GNSS method is
+	 * being executed.
+	 */
+	struct location_data location_data = {
+		.latitude = 61.50375,
+		.longitude = 23.896979,
+		.accuracy = 750.0,
+		.datetime.valid = false
+	};
+
+	location_cloud_location_ext_result_set(LOCATION_EXT_RESULT_SUCCESS, &location_data);
+
+	k_sleep(K_SECONDS(1));
+
+	__cmock_nrf_modem_gnss_read_ExpectAndReturn(
+		NULL, sizeof(test_pvt_data), NRF_MODEM_GNSS_DATA_PVT, 0);
+	__cmock_nrf_modem_gnss_read_IgnoreArg_buf();
+	__cmock_nrf_modem_gnss_read_ReturnMemThruPtr_buf(&test_pvt_data, sizeof(test_pvt_data));
+	__cmock_nrf_modem_gnss_stop_ExpectAndReturn(0);
+	method_gnss_event_handler(NRF_MODEM_GNSS_EVT_PVT);
+
+	k_sleep(K_MSEC(1));
+}
+
 /********* TESTS WITH SEVERAL POSITIONING METHODS ***********************/
 
 /* Test default location request where fallback from GNSS to cellular occurs. */
@@ -1642,7 +1714,7 @@ void test_location_request_default(void)
 	at_monitor_dispatch(ncellmeas_resp_gci1);
 	k_sleep(K_MSEC(1));
 
-	cellular_rest_req_resp_handle(location_cb_expected - 1);
+	cellular_coap_req_resp_handle(location_cb_expected - 1);
 
 	/* Although 5 cells are returned, we only request 4 including service cell so 3 GCI cells */
 	at_monitor_dispatch(ncellmeas_resp_gci5);
@@ -1729,7 +1801,6 @@ void test_location_request_mode_all_cellular_gnss(void)
 #if defined(CONFIG_LOCATION_DATA_DETAILS)
 	test_location_event_data[location_cb_expected].location.details.gnss.satellites_tracked = 6;
 	test_location_event_data[location_cb_expected].location.details.gnss.satellites_used = 4;
-	test_location_event_data[location_cb_expected].location.details.gnss.elapsed_time_gnss = 50;
 	test_location_event_data[location_cb_expected].location.details.gnss.pvt_data =
 		test_pvt_data;
 #endif
@@ -1759,7 +1830,7 @@ void test_location_request_mode_all_cellular_gnss(void)
 	err = k_sem_take(&event_handler_called_sem_2, K_SECONDS(3));
 	TEST_ASSERT_EQUAL(0, err);
 #endif
-	cellular_rest_req_resp_handle(location_cb_expected - 2);
+	cellular_coap_req_resp_handle(location_cb_expected - 2);
 
 	/* TODO: Add support for nRF Cloud */
 
@@ -2141,7 +2212,7 @@ void test_location_cellular_periodic(void)
 	__cmock_nrf_modem_at_cmd_ReturnArrayThruPtr_buf(
 		(char *)cgact_resp_active, sizeof(cgact_resp_active));
 
-	cellular_rest_req_resp_handle(0);
+	cellular_coap_req_resp_handle(0);
 
 	/* TODO: Add support for nRF Cloud */
 
@@ -2159,7 +2230,7 @@ void test_location_cellular_periodic(void)
 	TEST_ASSERT_EQUAL(0, err);
 	k_sleep(K_MSEC(1));
 
-	cellular_rest_req_resp_handle(1);
+	cellular_coap_req_resp_handle(1);
 
 	/* TODO: Add support for nRF Cloud */
 

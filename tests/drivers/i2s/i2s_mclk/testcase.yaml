@@ -6,7 +6,7 @@ common:
   depends_on:
     - i2s
     - gpio
-  filter: CONFIG_I2S_TEST_USE_GPIO_LOOPBACK
+  filter: CONFIG_TEST_USE_GPIO_LOOPBACK
   harness: ztest
 
 tests:
@@ -15,11 +15,13 @@ tests:
       fixture: gpio_loopback
     platform_allow:
       - nrf52840dk/nrf52840
+      - nrf5340dk/nrf5340/cpuapp
       - nrf54l15dk/nrf54l15/cpuapp
       - nrf54lm20dk/nrf54lm20a/cpuapp
-      - nrf7120pdk/nrf7120/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+      - nrf7120dk/nrf7120/cpuapp
     integration_platforms:
-      - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
 
   drivers.i2s.i2s_mclk.gpio_loopback.2ch.54h:
     harness_config:
@@ -33,18 +35,19 @@ tests:
     harness_config:
       fixture: gpio_loopback
     extra_args:
-      - CONFIG_I2S_TEST_NUMBER_OF_CHANNELS=4
+      - CONFIG_TEST_NUMBER_OF_I2S_CHANNELS=4
     platform_allow:
       - nrf54lm20dk/nrf54lm20a/cpuapp
-      - nrf7120pdk/nrf7120/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+      - nrf7120dk/nrf7120/cpuapp
     integration_platforms:
-      - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
 
   drivers.i2s.i2s_mclk.gpio_loopback.4ch.54h:
     harness_config:
       fixture: i2s_loopback
     extra_args:
-      - CONFIG_I2S_TEST_NUMBER_OF_CHANNELS=4
+      - CONFIG_TEST_NUMBER_OF_I2S_CHANNELS=4
     platform_allow:
       - nrf54h20dk/nrf54h20/cpuapp
     integration_platforms:
@@ -54,18 +57,19 @@ tests:
     harness_config:
       fixture: gpio_loopback
     extra_args:
-      - CONFIG_I2S_TEST_NUMBER_OF_CHANNELS=8
+      - CONFIG_TEST_NUMBER_OF_I2S_CHANNELS=8
     platform_allow:
       - nrf54lm20dk/nrf54lm20a/cpuapp
-      - nrf7120pdk/nrf7120/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+      - nrf7120dk/nrf7120/cpuapp
     integration_platforms:
-      - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
 
   drivers.i2s.i2s_mclk.gpio_loopback.8ch.54h:
     harness_config:
       fixture: i2s_loopback
     extra_args:
-      - CONFIG_I2S_TEST_NUMBER_OF_CHANNELS=8
+      - CONFIG_TEST_NUMBER_OF_I2S_CHANNELS=8
     platform_allow:
       - nrf54h20dk/nrf54h20/cpuapp
     integration_platforms:
@@ -75,9 +79,9 @@ tests:
     harness_config:
       fixture: gpio_loopback
     platform_allow:
-      - nrf7120pdk/nrf7120/cpuapp
+      - nrf7120dk/nrf7120/cpuapp
     integration_platforms:
-      - nrf7120pdk/nrf7120/cpuapp
+      - nrf7120dk/nrf7120/cpuapp
     extra_args:
       - EXTRA_DTC_OVERLAY_FILE="boards/tdm_sck_audio_auxpll.overlay"
 
@@ -95,9 +99,9 @@ tests:
     harness_config:
       fixture: gpio_loopback
     platform_allow:
-      - nrf7120pdk/nrf7120/cpuapp
+      - nrf7120dk/nrf7120/cpuapp
     integration_platforms:
-      - nrf7120pdk/nrf7120/cpuapp
+      - nrf7120dk/nrf7120/cpuapp
     extra_args:
       - EXTRA_DTC_OVERLAY_FILE="boards/tdm_mck_audio_auxpll.overlay"
 
@@ -115,9 +119,9 @@ tests:
     harness_config:
       fixture: gpio_loopback
     platform_allow:
-      - nrf7120pdk/nrf7120/cpuapp
+      - nrf7120dk/nrf7120/cpuapp
     integration_platforms:
-      - nrf7120pdk/nrf7120/cpuapp
+      - nrf7120dk/nrf7120/cpuapp
     extra_args:
       - EXTRA_DTC_OVERLAY_FILE="boards/tdm_mck_audio_auxpll.overlay
         boards/tdm_sck_audio_auxpll.overlay"

@@ -36,9 +36,9 @@ For OS support for additional software tools from Nordic Semiconductor, see :ref
   * - `Linux - Ubuntu 24.04 LTS`_
     - Built and tested with :ref:`Twister <running_unit_tests>`. Comprehensive testing with Nordic Semiconductor hardware.
     - Not supported.
-  * - `macOS 14`_
+  * - `macOS 26`_
+    - Not supported.
     - Built and tested with :ref:`Twister <running_unit_tests>`.
-    - Only toolchain provided.
 
 .. os_table_end
 
@@ -336,11 +336,11 @@ For firmware OS support, see :ref:`the table at the top of the page <supported_O
     - Not supported
   * - `Linux - Ubuntu 24.04 LTS`_
     - Not supported
-    - Tier 2
+    - Tier 1
     - Not supported
   * - `Linux - Ubuntu 22.04 LTS`_
     - Not supported
-    - Tier 1
+    - Tier 2
     - Not supported
   * - `Linux - Ubuntu 20.04 LTS`_
     - Not supported

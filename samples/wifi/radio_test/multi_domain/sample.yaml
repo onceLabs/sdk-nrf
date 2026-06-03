@@ -29,7 +29,7 @@ tests:
     extra_args:
       - CONFIG_NRF70_SR_COEX=y
       - CONFIG_NRF70_SR_COEX_RF_SWITCH=y
-      - SB_CONFIG_SUPPORT_NETCORE_PERIPHERAL_RADIO_TEST=y
+      - SB_CONFIG_NETCORE_PERIPHERAL_RADIO_TEST=y
     integration_platforms:
       - nrf7002dk/nrf5340/cpuapp
     platform_allow: nrf7002dk/nrf5340/cpuapp
@@ -43,7 +43,6 @@ tests:
     extra_args: SHIELD=nrf7002ek
     integration_platforms:
       - nrf5340dk/nrf5340/cpuapp
-      - nrf52840dk/nrf52840
     platform_allow:
       - nrf5340dk/nrf5340/cpuapp
       - nrf52840dk/nrf52840
@@ -56,7 +55,6 @@ tests:
     build_only: true
     extra_args: SHIELD=nrf7002ek_nrf7001
     integration_platforms:
-      - nrf5340dk/nrf5340/cpuapp
       - nrf52840dk/nrf52840
     platform_allow:
       - nrf5340dk/nrf5340/cpuapp
@@ -102,11 +100,23 @@ tests:
       - multi_domain_SHIELD="nrf7002eb_interposer_p1;nrf7002eb"
       - SNIPPET=nrf70-wifi
       - CONFIG_SOC_NRF54H20_CPURAD_ENABLE=y
-      - SB_CONFIG_SUPPORT_NETCORE_PERIPHERAL_RADIO_TEST=y
+      - SB_CONFIG_NETCORE_PERIPHERAL_RADIO_TEST=y
     integration_platforms:
       - nrf54h20dk/nrf54h20/cpuapp
     platform_allow:
       - nrf54h20dk/nrf54h20/cpuapp
+    tags:
+      - ci_build
+      - sysbuild
+      - ci_samples_wifi
+  sample.nrf7120.radio_test:
+    sysbuild: true
+    build_only: true
+    extra_args:
+      - SB_CONFIG_WIFI_NRF70=n
+    integration_platforms:
+      - nrf7120dk/nrf7120/cpuapp
+    platform_allow: nrf7120dk/nrf7120/cpuapp
     tags:
       - ci_build
       - sysbuild

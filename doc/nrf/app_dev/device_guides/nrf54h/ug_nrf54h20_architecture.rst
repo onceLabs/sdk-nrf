@@ -1,7 +1,7 @@
 .. _ug_nrf54h20_architecture:
 
-Architecture of nRF54H20
-########################
+nRF54H20 architecture
+#####################
 
 .. contents::
    :local:
@@ -24,3 +24,4 @@ The following pages briefly describe topics like the responsibilities of the cor
    ug_nrf54h20_architecture_pm
    ug_nrf54h20_architecture_clockman
    ug_nrf54h20_architecture_reset
+   ug_nrf54h20_architecture_pinmap

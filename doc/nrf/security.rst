@@ -11,18 +11,22 @@ The features are made available either as built-ins in modules, drivers, and sub
 
 The |NCS| |release| allows you to develop applications with the following versions of security components:
 
-.. list-table:: |NCS|, TF-M, IronSide Secure Element, and Mbed TLS versions
+.. list-table:: |NCS|, TF-M, IronSide Secure Enclave, and Mbed TLS versions
      :header-rows: 1
      :widths: auto
 
      * - |NCS| release
        - TF-M version
-       - IronSide Secure Element version
+       - IronSide Secure Enclave version
        - Mbed TLS version
      * - |release|
-       - v2.2.0
+       - v2.2.2
        - |ironside_se_ver|
-       - 3.6.5
+       - 3.6.6
+     * - Upcoming release (currently on the ``main`` branch of `sdk-nrf`_)
+       - |tf-m_ver|
+       - |ironside_se_ver|
+       - |mbed_tls_ver|
 
 .. security_components_ver_table_end
 
@@ -38,18 +42,22 @@ Expand the following section to see the table listing versions of different secu
 
       Similarly, not all `official Mbed TLS releases`_ are implemented by the |NCS| through the `sdk-mbedtls`_ repository.
 
-   .. list-table:: |NCS|, TF-M, and Mbed TLS versions
+   .. list-table:: |NCS|, TF-M, IronSide Secure Enclave, and Mbed TLS versions
      :header-rows: 1
      :widths: auto
 
      * - |NCS| release
        - TF-M version
-       - IronSide Secure Element version
+       - IronSide Secure Enclave version
        - Mbed TLS version
      * - Upcoming release (currently on the ``main`` branch of `sdk-nrf`_)
-       - v2.2.0
+       - |tf-m_ver|
        - |ironside_se_ver|
-       - 3.6.5
+       - |mbed_tls_ver|
+     * - v3.3.0
+       - v2.2.2
+       - |ironside_se_ver|
+       - 3.6.6
      * - v3.2.0
        - v2.2.0
        - |ironside_se_ver|
@@ -127,7 +135,7 @@ Some of them are documented in detail in other parts of this documentation, whil
     - | - :ref:`nrf_security` library
       | - :ref:`nrfxlib:crypto`
       | - :ref:`crypto_samples`
-      | - :ref:`ug_nrf54l_cryptography`
+      | - :ref:`ug_kmu_guides`
   * - Trusted Firmware-M (TF-M)
     - TF-M is the reference implementation of `Platform Security Architecture (PSA)`_.
       On :ref:`boards with the /ns variant <app_boards_names>`, TF-M is used to configure and boot an application with :ref:`security by separation <app_boards_spe_nspe_cpuapp_ns>`.

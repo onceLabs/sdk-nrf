@@ -7,7 +7,12 @@
 #ifndef TFM_PLATFORM_USER_MEMORY_RANGES_H__
 #define TFM_PLATFORM_USER_MEMORY_RANGES_H__
 
+#include <zephyr/autoconf.h>
+#if defined(CONFIG_PARTITION_MANAGER_ENABLED)
 #include <pm_config.h>
+#else
+#include "flash_layout.h"
+#endif
 
 #include <tfm_ioctl_core_api.h>
 
@@ -51,15 +56,23 @@
 #define CPUC_CPUID_SIZE (sizeof(uint32_t))
 #endif /* NRF_APPLICATION_CPUC_S_BASE */
 
-#if defined(NRF91_SERIES) || defined(NRF53_SERIES)
+#if defined(NRF91_SERIES) || defined(NRF53_SERIES) || defined(NRF54L_SERIES)
 #define UICR_OTP_ADDR (NRF_UICR_S_BASE + offsetof(NRF_UICR_Type, OTP))
 #define UICR_OTP_SIZE (sizeof(NRF_UICR_S->OTP))
 #endif
 
 static const struct tfm_read_service_range ranges[] = {
-#ifdef PM_MCUBOOT_ADDRESS
-	/* Allow reads of mcuboot metadata */
+/* Allow reads of MCUboot header/pad metadata from the secure slot */
+#if defined(PM_MCUBOOT_ADDRESS) && defined(CONFIG_PARTITION_MANAGER_ENABLED)
 	{.start = PM_MCUBOOT_PAD_ADDRESS, .size = PM_MCUBOOT_PAD_SIZE},
+#elif !defined(CONFIG_PARTITION_MANAGER_ENABLED) && (TFM_MCUBOOT_OFFSET > 0)
+#if TFM_DT_NODE_EXISTS(TFM_DT_NODELABEL(slot0_s_partition))
+	{.start = TFM_DT_REG_ADDR(TFM_DT_NODELABEL(slot0_s_partition)),
+	 .size  = TFM_MCUBOOT_OFFSET},
+#elif TFM_DT_NODE_EXISTS(TFM_DT_NODELABEL(slot0_partition))
+	{.start = TFM_DT_REG_ADDR(TFM_DT_NODELABEL(slot0_partition)),
+	 .size  = TFM_MCUBOOT_OFFSET},
+#endif
 #endif
 #if defined(FICR_INFO_ADDR)
 	{.start = FICR_INFO_ADDR, .size = FICR_INFO_SIZE},

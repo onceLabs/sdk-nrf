@@ -7,6 +7,8 @@ Sysbuild controls some Kconfig options in images that are part of a project.
 This means that these Kconfig options can only be changed from within sysbuild itself and cannot be changed directly in an image.
 Trying to change them directly in an image will result in the new value being overwritten with the sysbuild value.
 
+.. include:: ../../../includes/pm_deprecation.txt
+
 +-------------------------------------------------------------------------+---------------------------------------------------------------------------+-------------------------+
 | Kconfig                                                                 | Sysbuild Kconfig                                                          | Images                  |
 +=========================================================================+===========================================================================+=========================+
@@ -36,8 +38,6 @@ Trying to change them directly in an image will result in the new value being ov
 +-------------------------------------------------------------------------+---------------------------------------------------------------------------+                         |
 | :kconfig:option:`CONFIG_MCUBOOT_BOOTLOADER_MODE_SINGLE_APP`             + :kconfig:option:`SB_CONFIG_MCUBOOT_MODE_SINGLE_APP`                       |                         |
 +-------------------------------------------------------------------------+---------------------------------------------------------------------------+                         |
-| :kconfig:option:`CONFIG_MCUBOOT_BOOTLOADER_MODE_SWAP_WITHOUT_SCRATCH`   + :kconfig:option:`SB_CONFIG_MCUBOOT_MODE_SWAP_WITHOUT_SCRATCH`             |                         |
-+-------------------------------------------------------------------------+---------------------------------------------------------------------------+                         |
 | :kconfig:option:`CONFIG_MCUBOOT_BOOTLOADER_MODE_SWAP_SCRATCH`           + :kconfig:option:`SB_CONFIG_MCUBOOT_MODE_SWAP_SCRATCH`                     |                         |
 +-------------------------------------------------------------------------+---------------------------------------------------------------------------+                         |
 | :kconfig:option:`CONFIG_MCUBOOT_BOOTLOADER_MODE_OVERWRITE_ONLY`         + :kconfig:option:`SB_CONFIG_MCUBOOT_MODE_OVERWRITE_ONLY`                   |                         |
@@ -65,7 +65,7 @@ Trying to change them directly in an image will result in the new value being ov
 +-------------------------------------------------------------------------+---------------------------------------------------------------------------+-------------------------+
 | :kconfig:option:`CONFIG_SINGLE_APPLICATION_SLOT`                        + :kconfig:option:`SB_CONFIG_MCUBOOT_MODE_SINGLE_APP`                       | MCUboot                 |
 +-------------------------------------------------------------------------+---------------------------------------------------------------------------+                         |
-| :kconfig:option:`CONFIG_BOOT_SWAP_USING_MOVE`                           + :kconfig:option:`SB_CONFIG_MCUBOOT_MODE_SWAP_WITHOUT_SCRATCH`             |                         |
+| :kconfig:option:`CONFIG_BOOT_SWAP_USING_MOVE`                           + :kconfig:option:`SB_CONFIG_MCUBOOT_MODE_SWAP_USING_MOVE`                  |                         |
 +-------------------------------------------------------------------------+---------------------------------------------------------------------------+                         |
 | :kconfig:option:`CONFIG_BOOT_SWAP_USING_SCRATCH`                        + :kconfig:option:`SB_CONFIG_MCUBOOT_MODE_SWAP_SCRATCH`                     |                         |
 +-------------------------------------------------------------------------+---------------------------------------------------------------------------+                         |

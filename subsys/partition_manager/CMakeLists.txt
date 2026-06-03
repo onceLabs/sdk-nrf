@@ -76,7 +76,8 @@ if(CONFIG_NRF_MODEM_LIB)
 endif()
 
 if(CONFIG_SOC_NRF54L15_CPUAPP OR CONFIG_SOC_NRF54L05_CPUAPP OR
-   CONFIG_SOC_NRF54L10_CPUAPP OR CONFIG_SOC_NRF54LM20A_ENGA_CPUAPP)
+   CONFIG_SOC_NRF54L10_CPUAPP OR CONFIG_SOC_NRF54LM20A_CPUAPP OR
+   CONFIG_SOC_NRF54LM20B_CPUAPP)
   ncs_add_partition_manager_config(pm.yml.bootconf)
 endif()
 
@@ -105,7 +106,7 @@ if(CONFIG_TRUSTED_EXECUTION_NONSECURE OR CONFIG_TRUSTED_EXECUTION_SECURE)
     ncs_add_partition_manager_config(pm.yml.mcuboot)
   endif()
 
-  if(CONFIG_SOC_SERIES_NRF54LX)
+  if(CONFIG_SOC_SERIES_NRF54L)
     # If building with secure boot enabled (with or without MCUboot),
     # place B0 SRAM inside sram_secure region.
     #  - CONFIG_SECURE_BOOT is set only if B0 updates the main application.
@@ -140,7 +141,7 @@ if(CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_FLASH)
   ncs_add_partition_manager_config(pm.yml.modem_trace)
 endif()
 
-if(CONFIG_SOC_NRF54L15_CPUFLPR OR CONFIG_SOC_NRF54LM20A_ENGA_CPUFLPR OR CONFIG_SOC_NRF54LV10A_ENGA_CPUFLPR OR CONFIG_SOC_NRF7120_ENGA_CPUFLPR)
+if(CONFIG_SOC_NRF54L15_CPUFLPR OR CONFIG_SOC_NRF54LM20A_CPUFLPR OR CONFIG_SOC_NRF54LV10A_CPUFLPR OR CONFIG_SOC_NRF7120_ENGA_CPUFLPR)
   ncs_add_partition_manager_config(pm.yml.vpr_launcher)
 endif()
 

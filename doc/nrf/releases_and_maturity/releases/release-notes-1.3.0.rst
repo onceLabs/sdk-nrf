@@ -66,7 +66,7 @@ nRF9160
 * Added:
 
   * :ref:`lib_date_time` library - maintains the current date-time UTC from multiple time sources (modem, NTP servers).
-  * :ref:`lib_ftp_client` library - can be used to download or upload FTP server files.
+  * FTP client library - can be used to download or upload FTP server files.
   * :ref:`lib_nrf_cloud_agps` library - provides a way to request and process A-GPS data from nRF Connect for Cloud to be used with the nRF9160 SiP.
     The :ref:`agps_sample` sample demonstrates how to use the library.
   * :ref:`connectivity_bridge` application with dual UART and Bluetooth LE support - replaces the USB-UART bridge sample.
@@ -435,7 +435,7 @@ In addition to documentation related to the changes listed above, the following 
 * :ref:`ug_nfc` - added
 * :ref:`ug_bootloader` - added upgradeable bootloader
 * Cloud client - updated
-* :ref:`crypto_test` - added
+* Cryptography tests - added
 * :ref:`libraries` - improved the structure of the library documentation
 * :ref:`bt_mesh` (and subpages) - added
 * :ref:`nrf_bt_scan_readme` - updated

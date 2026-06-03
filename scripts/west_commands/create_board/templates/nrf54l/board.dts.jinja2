@@ -1,5 +1,6 @@
 {% if target['core'] == 'cpuapp' %}
 /dts-v1/;
+
 #include <nordic/{{ soc }}_{{ target['core'] }}.dtsi>
 #include "{{ board }}-pinctrl.dtsi"
 
@@ -12,6 +13,7 @@
 		zephyr,sram = &cpuapp_sram;
 		zephyr,flash = &cpuapp_rram;
 		zephyr,flash-controller = &rram_controller;
+		zephyr,ieee802154 = &ieee802154;
 	};
 };
 
@@ -33,10 +35,107 @@
 {% endif %}
 };
 
-#include <nordic/{{ soc }}_partition.dtsi>
+&radio {
+	status = "okay";
+};
+
+&ieee802154 {
+	status = "okay";
+};
+
+&temp {
+	status = "okay";
+};
+
+&clock {
+	status = "okay";
+};
+
+/* These partition sizes assume no FLPR area in RRAM */
+&cpuapp_rram {
+{% if soc == "nrf54l05" %}
+	reg = <0x0 DT_SIZE_K(500)>;
+
+{% elif soc == "nrf54l10" %}
+	reg = <0x0 DT_SIZE_K(1012)>;
+
+{% endif %}
+	partitions {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+
+		boot_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			label = "mcuboot";
+			/*
+			 * MCUBoot partition is set to 62k to allow FPROTECT to be enabled by
+			 * default.
+                         */
+			reg = <0x0 DT_SIZE_K(62)>;
+		};
+
+{% if soc == "nrf54l05" %}
+		slot0_partition: partition@10000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-0";
+			reg = <0x10000 DT_SIZE_K(200)>;
+		};
+
+		slot1_partition: partition@42000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-1";
+			reg = <0x42000 DT_SIZE_K(200)>;
+		};
+
+		storage_partition: partition@74000 {
+			compatible = "zephyr,mapped-partition";
+			label = "storage";
+			reg = <0x74000 DT_SIZE_K(36)>;
+		};
+{% elif soc == "nrf54l10" %}
+		slot0_partition: partition@10000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-0";
+			reg = <0x10000 DT_SIZE_K(456)>;
+		};
+
+		slot1_partition: partition@82000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-1";
+			reg = <0x82000 DT_SIZE_K(456)>;
+		};
+
+		storage_partition: partition@f4000 {
+			compatible = "zephyr,mapped-partition";
+			label = "storage";
+			reg = <0xf4000 DT_SIZE_K(36)>;
+		};
+{% elif soc == "nrf54l15" %}
+		slot0_partition: partition@10000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-0";
+			reg = <0x10000 DT_SIZE_K(712)>;
+		};
+
+		slot1_partition: partition@c2000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-1";
+			reg = <0xc2000 DT_SIZE_K(712)>;
+		};
+
+		storage_partition: partition@174000 {
+			compatible = "zephyr,mapped-partition";
+			label = "storage";
+			reg = <0x174000 DT_SIZE_K(36)>;
+		};
+{% endif %}
+	};
+};
 {% else %}
 {% if not target['xip'] %}
 /dts-v1/;
+
 #include <nordic/{{ soc }}_{{ target['core'] }}.dtsi>
 #include "{{ board }}-pinctrl.dtsi"
 
@@ -59,11 +158,12 @@
 
 &cpuflpr_rram {
 	partitions {
-		compatible = "fixed-partitions";
 		#address-cells = <1>;
 		#size-cells = <1>;
+		ranges;
 
 		cpuflpr_code_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
 			label = "image-0";
 			reg = <0x0 DT_SIZE_K(96)>;
 		};

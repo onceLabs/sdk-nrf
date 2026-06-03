@@ -5,35 +5,39 @@
 #
 
 config HAS_HW_NRF_CRACEN
-	def_bool (SOC_SERIES_NRF54LX && !SOC_NRF54LS05B) || SOC_SERIES_NRF71X
+	def_bool (SOC_SERIES_NRF54L && !SOC_NRF54LS05A && !SOC_NRF54LS05B) || SOC_SERIES_NRF71
 
 config CRACEN_HW_VERSION_BASE
-	def_bool SOC_SERIES_NRF54HX || SOC_NRF54L15 || SOC_NRF54L10 || SOC_NRF54L05
+	def_bool SOC_SERIES_NRF54H || SOC_NRF54L15 || SOC_NRF54L10 || SOC_NRF54L05
 
 config CRACEN_HW_VERSION_LITE
-	def_bool SOC_NRF54LM20A || SOC_NRF54LV10A || SOC_NRF7120_ENGA
+	def_bool SOC_NRF54LM20A || SOC_NRF54LM20B || SOC_NRF54LC10A || SOC_NRF54LV10A || SOC_NRF7120_ENGA
 
 config CRACEN_KMU_HW_PRESENT
-	def_bool SOC_SERIES_NRF54LX || SOC_SERIES_NRF71X
+	def_bool (SOC_SERIES_NRF54L && !SOC_NRF54LS05A && !SOC_NRF54LS05B) || SOC_SERIES_NRF71
 
 config PSA_NEED_CRACEN_MULTIPART_WORKAROUNDS
-	def_bool SOC_NRF54LM20A
+	def_bool SOC_NRF54LM20A || SOC_NRF54LM20B
 
 config PSA_NEED_CRACEN_CTR_SIZE_WORKAROUNDS
-	def_bool PSA_NEED_CRACEN_MULTIPART_WORKAROUNDS || SOC_NRF54LV10A
+	def_bool PSA_NEED_CRACEN_MULTIPART_WORKAROUNDS || SOC_NRF54LC10A || SOC_NRF54LV10A
 
 config PSA_NEED_CRACEN_IKG_INTERRUPT_WORKAROUND
-	def_bool SOC_NRF54LM20A || SOC_NRF54LV10A || SOC_NRF7120_ENGA
+	def_bool SOC_NRF54LM20A || SOC_NRF54LM20B || SOC_NRF54LC10A || SOC_NRF54LV10A || SOC_NRF7120_ENGA
+
+config PSA_NEED_CRACEN_MEMORY_ACCESS_WORKAROUND
+	def_bool SOC_NRF54LM20A || SOC_NRF54LM20B
 
 config PSA_NEED_CRACEN_RNG_NO_ENTROPY_WORKAROUND
-	def_bool BOARD_NRF7120PDK_NRF7120_CPUAPP_EMU
+	# TODO: Revisit once pre-silicon targets are added
+	def_bool n
+
+if PSA_CRYPTO_DRIVER_CRACEN
 
 # Configure CRACEN_LOG_LEVEL
 module = CRACEN
 module-str = CRACEN
 source "$(ZEPHYR_BASE)/subsys/logging/Kconfig.template.log_config"
-
-if PSA_CRYPTO_DRIVER_CRACEN
 
 config PSA_NEED_CRACEN_ECC_KEY_GEN_PKE
 	bool
@@ -64,11 +68,23 @@ config CRACEN_LOAD_MICROCODE
 config CRACEN_LIB_KMU
 	bool "CRACEN KMU library"
 	depends on CRACEN_KMU_HW_PRESENT
-	select NRFX_RRAMC if !BUILD_WITH_TFM && SOC_SERIES_NRF54LX
-	select NRFX_MRAMC if !BUILD_WITH_TFM && SOC_SERIES_NRF71X
+	select NRFX_RRAMC if !BUILD_WITH_TFM && SOC_SERIES_NRF54L
+	select NRFX_MRAMC if !BUILD_WITH_TFM && SOC_SERIES_NRF71
 	default y
 	help
 	  The CRACEN KMU library.
+
+config CRACEN_KMU_INVALIDATE_PROTECTED_RAM_SLOTS
+	bool "Provision protected RAM invalidation slots with nrfutil (informative only, do not change)"
+	help
+	  This option indicates that the protected RAM invalidation slots are provisioned
+	  using nrfutil. When enabled, the manual provisioning options below are hidden because
+	  provisioning is expected to be handled through sysbuild/nrfutil instead.
+	  This option is controlled by the KMU_INVALIDATE_PROTECTED_RAM_SLOTS sysbuild
+	  configuration option, so enable it in your sysbuild
+	  configuration rather than setting this symbol manually.
+
+if !CRACEN_KMU_INVALIDATE_PROTECTED_RAM_SLOTS
 
 config CRACEN_PROVISION_PROT_RAM_INV_SLOTS_ON_INIT
 	bool "Provision protected RAM invalidation slots on boot"
@@ -91,6 +107,8 @@ config CRACEN_PROVISION_PROT_RAM_INV_SLOTS_WITH_IMPORT
 	  populate the slots.
 	  This is meant to be used by a provisioning image that runs once before the application
 	  image is flashed. This is not meant to be used by user applications.
+
+endif # CRACEN_KMU_INVALIDATE_PROTECTED_RAM_SLOTS
 
 config CRACEN_IKG
 	bool "CRACEN IKG"
@@ -125,12 +143,53 @@ config CRACEN_IKG_PERSONALIZED_KEYS
 	  it will be passed to the IKG as a personalization string.
 
 config CRACEN_USE_INTERRUPTS
-	bool "Use cracen with interrupts"
+	bool "Use CRACEN with interrupts"
 	default y
 	help
 	  Run CRACEN using supported interrupts.
 	  If this is turned off CRACEN uses active polling instead,
 	  which may have an impact on performance.
+
+config CRACEN_ECC_COUNTERMEASURES
+	bool "CRACEN ECC countermeasures"
+	default y
+	help
+	  Enable CRACEN ECC countermeasures using scalar randomization
+	  and projective coordinate randomization.
+
+	  The countermeasures are available for the following operations:
+	  - ECDSA signature generation and public key generation
+	  - ECC point multiplication
+
+config CRACEN_LITE_ECC_COUNTERMEASURES_EXTENDED
+	def_bool y
+	depends on CRACEN_ECC_COUNTERMEASURES && CRACEN_HW_VERSION_LITE
+	help
+	  For some SOCs, extended ECC countermeasures are available.
+	  These include the following operations:
+	  - Montgomery curve multiplication
+	  - EdDSA base point multiplication
+	  - Edwards point multiplication
+
+config CRACEN_RSA_COUNTERMEASURES
+	bool "CRACEN RSA countermeasures"
+	default y
+	help
+	  Enable CRACEN RSA countermeasures using exponent randomization
+	  and modulus randomization.
+
+	  The countermeasures are available for the following operations:
+	  - Modular exponentiation
+	  - Modular exponentiation with CRT (Chinese Remainder Theorem)
+
+config CRACEN_BASE_RSA_COUNTERMEASURES_EXTENDED
+	def_bool y
+	depends on CRACEN_RSA_COUNTERMEASURES && CRACEN_HW_VERSION_BASE
+	help
+	  For some SOCs extended RSA countermeasures are available.
+
+	  The countermeasures are available for the following operation:
+	  - RSA modular exponentiation
 
 rsource 'psa_driver.Kconfig'
 

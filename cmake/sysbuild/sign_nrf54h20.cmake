@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 
 include(${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/bootloader_dts_utils.cmake)
+include(${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/ironside_se_tlv.cmake)
 
 function(check_merged_slot_boundaries merged_partition images)
   # Predefine the MCUboot header size.
@@ -61,6 +62,7 @@ function(merge_images_nrf54h20 output_artifact images)
     list(APPEND binaries_to_merge "${app_binary}")
   endforeach()
 
+  string(REPLACE ";" ", " image_names "${images}")
   get_filename_component(merge_target ${output_artifact} NAME_WE)
   add_custom_target(
     merged_${merge_target}
@@ -70,7 +72,7 @@ function(merge_images_nrf54h20 output_artifact images)
     ${binaries_to_merge}
     BYPRODUCTS
     ${output_artifact}
-    COMMENT "Merge intermediate images"
+    COMMENT "Merge intermediate images: ${image_names}"
   )
 endfunction()
 
@@ -80,13 +82,14 @@ function(disable_programming_nrf54h20 images)
   endforeach()
 endfunction()
 
-function(mcuboot_sign_merged_nrf54h20 merged_hex main_image)
+function(mcuboot_sign_merged_nrf54h20 merged_hex main_image merged_images)
   find_program(IMGTOOL imgtool.py HINTS ${ZEPHYR_MCUBOOT_MODULE_DIR}/scripts/
     NAMES imgtool NAMES_PER_DIR)
   find_program(HEX2BIN hex2bin.py NAMES hex2bin)
   set(keyfile "${SB_CONFIG_BOOT_SIGNATURE_KEY_FILE}")
   set(keyfile_enc "${SB_CONFIG_BOOT_ENCRYPTION_KEY_FILE}")
   set(imgtool_cmd)
+  set(imgtool_depends ${merged_hex})
   string(CONFIGURE "${keyfile}" keyfile)
   string(CONFIGURE "${keyfile_enc}" keyfile_enc)
 
@@ -221,7 +224,7 @@ function(mcuboot_sign_merged_nrf54h20 merged_hex main_image)
   sysbuild_get(CONFIG_MCUBOOT_GENERATE_CONFIRMED_IMAGE IMAGE ${main_image} VAR
     CONFIG_MCUBOOT_GENERATE_CONFIRMED_IMAGE KCONFIG)
   sysbuild_get(CONFIG_NCS_IS_VARIANT_IMAGE IMAGE ${main_image} VAR
-    CONFIG_NCS_IS_VARIANT_IMAGE CACHE)
+    CONFIG_NCS_IS_VARIANT_IMAGE KCONFIG)
   sysbuild_get(CONFIG_MCUBOOT_APPLICATION_FIRMWARE_UPDATER IMAGE ${main_image} VAR
     CONFIG_MCUBOOT_APPLICATION_FIRMWARE_UPDATER KCONFIG)
 
@@ -252,6 +255,7 @@ function(mcuboot_sign_merged_nrf54h20 merged_hex main_image)
   # Append key file path.
   if(NOT "${keyfile}" STREQUAL "")
     set(imgtool_args --key "${keyfile}" ${imgtool_args})
+    list(APPEND imgtool_depends "${keyfile}")
   endif()
 
   # Construct imgtool command, based on the selected MCUboot mode.
@@ -292,6 +296,25 @@ function(mcuboot_sign_merged_nrf54h20 merged_hex main_image)
     return()
   endif()
 
+  if(SB_CONFIG_NCS_MCUBOOT_LOAD_PERIPHCONF)
+    set(tlv_extra_imgtool_args)
+    set(tlv_extra_sign_depends)
+
+    if(slot_addr EQUAL slot0_addr)
+      dt_partition_addr(tlv_slot_addr PATH "${slot0_path}" TARGET mcuboot REQUIRED ABSOLUTE)
+    else()
+      dt_partition_addr(tlv_slot_addr PATH "${slot1_path}" TARGET mcuboot REQUIRED ABSOLUTE)
+    endif()
+    math(EXPR image_fw_base "${tlv_slot_addr} + ${start_offset}" OUTPUT_FORMAT HEXADECIMAL)
+    cmake_path(GET merged_hex STEM tlv_prefix)
+
+    generate_ironside_se_tlvs_merged(${tlv_prefix} tlv_extra_imgtool_args tlv_extra_sign_depends
+      ${image_fw_base} "${merged_images}"
+    )
+    list(APPEND imgtool_args ${tlv_extra_imgtool_args})
+    list(APPEND imgtool_depends ${tlv_extra_sign_depends})
+  endif()
+
   if(SB_CONFIG_MCUBOOT_MODE_FIRMWARE_UPDATER OR SB_CONFIG_MCUBOOT_MODE_OVERWRITE_ONLY)
     set(imgtool_args --overwrite-only ${imgtool_args})
   endif()
@@ -315,6 +338,15 @@ function(mcuboot_sign_merged_nrf54h20 merged_hex main_image)
     cmake_path(APPEND sysbuild_build_dir "${BINARY_BIN_FILE}" OUTPUT_VARIABLE output)
   endif()
 
+  # Check if there is a bootloader configuration in the main image devicetree.
+  dt_comp_path(mcuboot_configs TARGET "${main_image}" COMPATIBLE "nordic,mcuboot")
+  if(mcuboot_configs)
+    cmake_path(APPEND BINARY_DIR "zephyr" "edt.pickle" OUTPUT_VARIABLE edt_pickle)
+    message(STATUS "Passing DTS-based MCUboot configuration: ${mcuboot_configs}")
+    set(imgtool_args ${imgtool_args} --edt-config "${edt_pickle}")
+    list(APPEND imgtool_depends ${edt_pickle})
+  endif()
+
   # List of additional build byproducts.
   set(byproducts ${output}.merged.hex)
 
@@ -334,6 +366,7 @@ function(mcuboot_sign_merged_nrf54h20 merged_hex main_image)
     if(SB_CONFIG_BOOT_ENCRYPTION_ALG_AES_256)
       set(imgtool_args ${imgtool_args} --encrypt-keylen 256)
     endif()
+    list(APPEND imgtool_depends "${keyfile_enc}")
   endif()
 
   # Set up .hex outputs.
@@ -400,10 +433,20 @@ function(mcuboot_sign_merged_nrf54h20 merged_hex main_image)
     ALL
     ${imgtool_cmd}
     DEPENDS
-    ${merged_hex}
+    ${imgtool_depends}
     BYPRODUCTS
     ${byproducts}
     COMMAND_EXPAND_LISTS
     COMMENT "Create MCUboot artifacts"
   )
+
+  if(SB_CONFIG_NCS_MCUBOOT_LOAD_PERIPHCONF AND SB_CONFIG_BUILD_OUTPUT_HEX)
+    add_ironside_se_tlv_conf_validate_targets_merged(
+      ${tlv_prefix}
+      ${main_image}
+      signed_${main_image}
+      "${BYPRODUCT_KERNEL_SIGNED_HEX_NAME}"
+      ${start_offset}
+    )
+  endif()
 endfunction()

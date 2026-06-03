@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
  */
 
+#include <samples/matter/nrf54lm20_cpuapp_internal_partitions.dtsi>
+
 / {
 	aliases {
 		/* Use watchdog wdt31 as the application watchdog */
@@ -19,7 +21,6 @@
 		};
 	};
 };
-
 
 &pwm20 {
 	status = "okay";
@@ -41,10 +42,6 @@
 			low-power-enable;
 		};
 	};
-};
-
-&mx25r64 {
-	status = "disabled";
 };
 
 &wdt31 {

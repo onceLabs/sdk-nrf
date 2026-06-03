@@ -12,6 +12,10 @@
 
 struct Identify;
 
+#ifndef CONFIG_NCS_SAMPLE_MATTER_USE_DEFAULT_BUTTON_HANDLER
+enum class ButtonState { None, SoftwareUpdate, UAT };
+#endif
+
 class AppTask {
 public:
 	static AppTask &Instance()
@@ -24,15 +28,7 @@ public:
 
 	/* Defined by cluster temperature measured value = 100 x temperature in degC with resolution of
 	 * 0.01 degC. */
-	void UpdateTemperatureMeasurement()
-	{
-		/* Linear temperature increase that is wrapped around to min value after reaching the max value. */
-		if (mCurrentTemperature < mTemperatureSensorMaxValue) {
-			mCurrentTemperature += kTemperatureMeasurementStep;
-		} else {
-			mCurrentTemperature = mTemperatureSensorMinValue;
-		}
-	}
+	void UpdateTemperatureMeasurement();
 
 	int16_t GetCurrentTemperature() const { return mCurrentTemperature; }
 

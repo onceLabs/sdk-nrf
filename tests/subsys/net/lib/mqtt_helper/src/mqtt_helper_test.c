@@ -51,6 +51,17 @@ extern void mqtt_helper_poll_loop(void);
 extern void on_publish(const struct mqtt_evt *mqtt_evt);
 extern char payload_buf[];
 
+/* Fake addrinfo entries returned from the mocked zsock_getaddrinfo(). */
+static struct net_sockaddr_in test_sockaddr_in = {
+	.sin_family = NET_AF_INET,
+};
+static struct zsock_addrinfo test_addrinfo = {
+	.ai_family = NET_AF_INET,
+	.ai_addr = (struct net_sockaddr *)&test_sockaddr_in,
+	.ai_addrlen = sizeof(test_sockaddr_in),
+	.ai_next = NULL,
+};
+
 /* Semaphores used by tests to wait for a certain callbacks */
 static K_SEM_DEFINE(connack_success_sem, 0, 1);
 static K_SEM_DEFINE(connack_failed_sem, 0, 1);
@@ -85,9 +96,9 @@ static int mqtt_readall_publish_payload_stub(struct mqtt_client *client, uint8_t
 	return 0;
 }
 
-static int poll_stub_pollin(struct pollfd *fds, int nfds, int timeout, int num_calls)
+static int poll_stub_pollin(struct zsock_pollfd *fds, int nfds, int timeout, int num_calls)
 {
-	fds[0].revents = fds[0].events & POLLIN;
+	fds[0].revents = fds[0].events & ZSOCK_POLLIN;
 
 	/* The stub should only return 1 the first time, and otherwise return
 	 * and error to let the calling function return.
@@ -96,23 +107,23 @@ static int poll_stub_pollin(struct pollfd *fds, int nfds, int timeout, int num_c
 	return num_calls == 0 ? 1 : -1;
 }
 
-static int poll_stub_pollnval(struct pollfd *fds, int nfds, int timeout, int num_calls)
+static int poll_stub_pollnval(struct zsock_pollfd *fds, int nfds, int timeout, int num_calls)
 {
-	fds[0].revents = POLLNVAL;
+	fds[0].revents = ZSOCK_POLLNVAL;
 
 	return num_calls == 0 ? 1 : -1;
 }
 
-static int poll_stub_pollhup(struct pollfd *fds, int nfds, int timeout, int num_calls)
+static int poll_stub_pollhup(struct zsock_pollfd *fds, int nfds, int timeout, int num_calls)
 {
-	fds[0].revents = POLLHUP;
+	fds[0].revents = ZSOCK_POLLHUP;
 
 	return num_calls == 0 ? 1 : -1;
 }
 
-static int poll_stub_pollerr(struct pollfd *fds, int nfds, int timeout, int num_calls)
+static int poll_stub_pollerr(struct zsock_pollfd *fds, int nfds, int timeout, int num_calls)
 {
-	fds[0].revents = POLLERR;
+	fds[0].revents = ZSOCK_POLLERR;
 
 	return num_calls == 0 ? 1 : -1;
 }
@@ -273,12 +284,7 @@ void test_mqtt_helper_connect_when_disconnected(void)
 			.size = TEST_DEVICE_ID_LEN,
 		},
 	};
-
-	/* Make getddrinfo return a pointer that points to NULL. Otherwise the unit under test
-	 * would be dereferencing uninitialized memory location. The behavior of the unit
-	 * under test for when non-NULL values are returned is out of scope of this test.
-	 */
-	struct zsock_addrinfo *test_res = NULL;
+	struct zsock_addrinfo *test_res = &test_addrinfo;
 
 	__cmock_zsock_getaddrinfo_ExpectAndReturn(NULL, NULL, NULL, NULL, 0);
 	__cmock_zsock_getaddrinfo_IgnoreArg_host();
@@ -286,6 +292,7 @@ void test_mqtt_helper_connect_when_disconnected(void)
 	__cmock_zsock_getaddrinfo_IgnoreArg_res();
 	__cmock_zsock_getaddrinfo_ReturnThruPtr_res(&test_res);
 
+	__cmock_zsock_inet_ntop_IgnoreAndReturn(NULL);
 	__cmock_zsock_freeaddrinfo_ExpectAnyArgs();
 	__cmock_mqtt_connect_ExpectAndReturn(&mqtt_client, 0);
 
@@ -298,15 +305,7 @@ void test_mqtt_helper_connect_when_disconnected(void)
 void test_mqtt_helper_connect_when_disconnected_mqtt_api_error(void)
 {
 	struct mqtt_helper_conn_params conn_params_dummy;
-
-	__cmock_zsock_freeaddrinfo_ExpectAnyArgs();
-	__cmock_mqtt_connect_ExpectAndReturn(&mqtt_client, -2);
-
-	/* Make getddrinfo return a pointer that points to NULL. Otherwise the unit under test
-	 * would be dereferencing uninitialized memory location. The behavior of the unit
-	 * under test for when non-NULL values are returned is out of scope of this test.
-	 */
-	struct zsock_addrinfo *test_res = NULL;
+	struct zsock_addrinfo *test_res = &test_addrinfo;
 
 	__cmock_zsock_getaddrinfo_ExpectAndReturn(NULL, NULL, NULL, NULL, 0);
 	__cmock_zsock_getaddrinfo_IgnoreArg_host();
@@ -314,9 +313,13 @@ void test_mqtt_helper_connect_when_disconnected_mqtt_api_error(void)
 	__cmock_zsock_getaddrinfo_IgnoreArg_res();
 	__cmock_zsock_getaddrinfo_ReturnThruPtr_res(&test_res);
 
+	__cmock_zsock_inet_ntop_IgnoreAndReturn(NULL);
+	__cmock_zsock_freeaddrinfo_ExpectAnyArgs();
+	__cmock_mqtt_connect_ExpectAndReturn(&mqtt_client, -ENOENT);
+
 	mqtt_state = MQTT_STATE_DISCONNECTED;
 
-	TEST_ASSERT_EQUAL(-2, mqtt_helper_connect(&conn_params_dummy));
+	TEST_ASSERT_EQUAL(-ENOENT, mqtt_helper_connect(&conn_params_dummy));
 	TEST_ASSERT_EQUAL(MQTT_STATE_DISCONNECTED, mqtt_state_get());
 }
 
@@ -569,8 +572,8 @@ void test_mqtt_helper_poll_loop_timeout(void)
 }
 
 /* The test verifies that mqtt_helper_poll_loop sets the fd's events
- * mask to POLLIN and that mqtt_input is subsequently called when poll() returns
- * POLLIN in the revents.
+ * mask to ZSOCK_POLLIN and that mqtt_input is subsequently called when poll() returns
+ * ZSOCK_POLLIN in the revents.
  */
 void test_mqtt_helper_poll_loop_pollin(void)
 {
@@ -587,7 +590,7 @@ void test_mqtt_helper_poll_loop_pollin(void)
 }
 
 /* The test verifies that mqtt_helper_poll_loop sets the fd's events
- * mask to POLLNVAL and that no other calls are made to socket or MQTT APIs subsequently.
+ * mask to ZSOCK_POLLNVAL and that no other calls are made to socket or MQTT APIs subsequently.
  */
 void test_mqtt_helper_poll_loop_pollnval(void)
 {
@@ -601,7 +604,7 @@ void test_mqtt_helper_poll_loop_pollnval(void)
 }
 
 /* The test verifies that mqtt_helper_poll_loop sets the fd's events
- * mask to POLLHUP and that no other calls are made to socket or MQTT APIs subsequently.
+ * mask to ZSOCK_POLLHUP and that no other calls are made to socket or MQTT APIs subsequently.
  */
 void test_mqtt_helper_poll_loop_pollhup(void)
 {
@@ -615,7 +618,7 @@ void test_mqtt_helper_poll_loop_pollhup(void)
 }
 
 /* The test verifies that mqtt_helper_poll_loop sets the fd's events
- * mask to POLLERR and that no other calls are made to socket or MQTT APIs subsequently.
+ * mask to ZSOCK_POLLERR and that no other calls are made to socket or MQTT APIs subsequently.
  */
 void test_mqtt_helper_poll_loop_pollerr(void)
 {

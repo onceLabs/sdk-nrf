@@ -43,7 +43,7 @@ For more information, see :ref:`ug_tfm_supported_services_profiles`.
 Matter sample partition layout
 ==============================
 
-To configure the partition layout for your application, you can edit the :file:`pm_static_nrf54l15dk_nrf54l15_cpuapp_ns.yml` file that is available in each sample directory.
+To configure the partition layout for your application, you can edit the :file:`boards/nrf54l15dk_nrf54l15_cpuapp.overlay` board file that is available in each sample directory.
 To read more about the TF-M partitioning, see :ref:`ug_tfm_partition_alignment_requirements`.
 While using TF-M, the application partition size and available RAM space for the application is lower than without TF-M.
 You must keep this in mind and calculate the available space for the application partition.
@@ -96,12 +96,6 @@ This is a reference configuration that can be modified in the production firmwar
      - Oberon + CryptoCell [1]_
      - Yes
      - Trusted Storage library + Hardware Unique Key (HUK)
-   * - nRF5340 SoC + nRF7002 companion IC
-     - Wi-Fi
-     - Mbed TLS
-     - Oberon + CryptoCell [1]_
-     - Yes
-     - ---
    * - nRF54L15 SoC
      - Thread
      - PSA Crypto API
@@ -119,8 +113,8 @@ This is a reference configuration that can be modified in the production firmwar
      - PSA Crypto API
      - CRACEN [2]_
      - Yes
-     - Trusted Storage library + Hardware Unique Key (HUK) + Key Management Unit (KMU)
-   * - nRF54LM20 SoC
+     - Hardware Unique Key (HUK) + Key Management Unit (KMU)
+   * - nRF54LM20A and nRF54LM20B SoCs
      - Thread
      - PSA Crypto API
      - CRACEN [2]_
@@ -142,13 +136,13 @@ This is a reference configuration that can be modified in the production firmwar
 nRF54L Key Management Unit (KMU)
 ================================
 
-nRF54L Series devices include :ref:`ug_nrf54l_crypto_kmu_cracen_peripherals` that can be used to store cryptographic keys in Matter.
-In this solution, the keys are stored within the available slots in the :ref:`ug_nrf54l_crypto_kmu_slots` range that are not reserved for current and future |NCS| use cases.
+Most nRF54L Series devices include :ref:`ug_kmu_hardware_peripheral` that can be used to store cryptographic keys in Matter.
+In this solution, the keys are stored within the available slots in the :ref:`ug_kmu_slots` range that are not reserved for current and future |NCS| use cases.
 
 The default slots range used for Matter is from ``100`` to ``180``, excluding the DAC private key.
 For details on the DAC private key configuration, see :ref:`matter_platforms_security_dac_priv_key_kmu`.
 To change the slots range, set the :kconfig:option:`CONFIG_CHIP_KMU_SLOT_RANGE_START` and :kconfig:option:`CONFIG_CHIP_KMU_SLOT_RANGE_END` Kconfig options.
-The Raw usage scheme defined in the :ref:`ug_nrf54l_crypto_kmu_key_usage_schemes` section is used for all Matter keys.
+The Raw usage scheme defined in the :ref:`ug_kmu_guides_key_usage_schemes` section is used for all Matter keys.
 
 To use this feature, set the :kconfig:option:`CONFIG_CHIP_STORE_KEYS_IN_KMU` Kconfig option to ``y``, and switch to the ``KMUKeyAllocator`` by calling the ``chip::Crypto::SetPSAKeyAllocator`` method in your code during the Matter stack initialization.
 
@@ -293,9 +287,6 @@ See the following table to learn about the default secure storage backends for t
      - Trusted Storage library + Hardware Unique Key (Zephyr Settings)
      - | Trusted Storage library + Hardware Unique Key (Zephyr Settings),
        | Trusted Storage library + SHA-256 hash (Zephyr Settings)
-   * - nRF5340 SoC + nRF7002 companion IC
-     - Not available
-     - Not available
    * - nRF54L15 SoC
      - Key Management Unit (KMU)
      - | Key Management Unit (KMU),
@@ -324,7 +315,7 @@ DAC in Trusted Storage library
 
 The Device Attestation Certificates private key can be stored in the Trusted Storage library.
 The key is encrypted with the AEAD key derived from the Hardware Unique Key (HUK) or a SHA-256 hash.
-This storage backend is selected by default for all platforms that support the PSA crypto API, except for the nRF54L Series, which uses Key Management Unit (KMU).
+This storage backend is selected by default for all platforms that support the PSA Crypto API, except for the nRF54L Series devices that use Key Management Unit (KMU).
 
 To enable storing the DAC private key in the Trusted Storage library, set the :kconfig:option:`CONFIG_CHIP_CRYPTO_PSA_DAC_PRIV_KEY_ITS` Kconfig option to ``y``.
 To select which encryption to use, set one of the following Kconfig options:
@@ -340,7 +331,7 @@ DAC in Key Management Unit (KMU)
 ================================
 
 The Key Management Unit (KMU) is a hardware peripheral that provides secure storage for cryptographic keys.
-It is available in the nRF54L Series SoCs and can be used to store the DAC private key.
+It is available in most of the nRF54L Series SoCs and can be used to store the DAC private key.
 This storage backend can be used with Trusted Firmware-M (TF-M).
 
 Storing the DAC private key in the KMU is controlled by the :kconfig:option:`CONFIG_CHIP_CRYPTO_PSA_DAC_PRIV_KEY_KMU` Kconfig option and set to ``y`` by default.
@@ -353,7 +344,7 @@ By default, the DAC private key occupies the last slots dedicated for applicatio
 For the non-encrypted version, it occupies the last two slots (178 and 179), and for the encrypted version, it occupies the last four slots (176-179).
 You can change the default slots by setting the :kconfig:option:`CONFIG_CHIP_CRYPTO_PSA_DAC_PRIV_KEY_KMU_SLOT_ID` Kconfig option to the first slot number of the desired slots, making sure that all slots fit within the possible range.
 This means you can set it to slot numbers 0-176 for encrypted, or 0-178 for non-encrypted.
-To read more about KMU slots, see the :ref:`ug_nrf54l_crypto_kmu_slots` section of the :ref:`ug_nrf54l_cryptography` page, which details the KMU peripheral.
+To read more about KMU slots, see the :ref:`ug_kmu_guides_cracen_overview` page.
 
 Securing production devices
 ***************************

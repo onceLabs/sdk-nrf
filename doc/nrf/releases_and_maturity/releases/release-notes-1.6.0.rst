@@ -23,7 +23,7 @@ Highlights
 * Added features available in Trusted Firmware-M (TF-M), which is supported for development with nRF5340 and nRF9160.
 * Integrated Apple Find My, supported for production.
 * Added development support for the Pelion Device Management library for LTE-M/NB-IoT and Thread.
-* Added the :ref:`nrf_machine_learning_app` application for Thingy:52, which further integrates Edge Impulse Machine Learning with the |NCS|.
+* Added the nRF Machine Learning application for Thingy:52, which further integrates Edge Impulse Machine Learning with the |NCS|.
 * Added support for all Thread 1.2 mandatory features for routers and end devices supported for development for the nRF52 family.
 * Integrated more complete support for Matter (Project CHIP) which is supported for development for nRF52840 and nRF5340.
 * Integrated Apple HomeKit ADK v5.3 and added development support for nRF52832 and nRF52833 for Bluetooth LE HomeKit accessories.
@@ -102,9 +102,9 @@ nRF9160
 
   * :ref:`pdn_sample` sample:
 
-    * Demonstrates how to create and configure a Packet Data Protocol (PDP) context, activate a Packet Data Network connection, and receive events on its state and connectivity using the :ref:`pdn_readme` library.
+    * Demonstrates how to create and configure a Packet Data Protocol (PDP) context, activate a Packet Data Network connection, and receive events on its state and connectivity using the PDN library.
 
-  * :ref:`pdn_readme` library:
+  * PDN library:
 
     * Manages Packet Data Protocol (PDP) contexts and PDN connections.
 
@@ -149,7 +149,7 @@ nRF9160
     * Added an API to cancel current downloading.
     * Added an API to validate FOTA image type before starting installation.
 
-  * :ref:`lib_ftp_client` library:
+  * FTP client library:
 
     * Support subset of RFC959 FTP commands only.
     * Added support of STOU and APPE (besides STOR) for ``put``.
@@ -377,7 +377,7 @@ Crypto
 Edge Impulse
 ------------
 
-* Added the :ref:`nrf_machine_learning_app` application that integrates the Edge Impulse wrapper library with sensor sampling.
+* Added the nRF Machine Learning application that integrates the Edge Impulse wrapper library with sensor sampling.
 * Sample reference to a public pre-trained model.
 
 Pelion
@@ -413,7 +413,7 @@ Modem library
   * GNSS socket API is now deprecated.
 
 * PDN socket API is deprecated.
-  The functionality has been replaced by the :ref:`pdn_readme` library.
+  The functionality has been replaced by the PDN library.
 
 Crypto
 ++++++
@@ -487,7 +487,9 @@ For a complete list of |NCS| specific commits, run:
    git log --oneline manifest-rev ^v2.6.0-rc1
 
 The current |NCS| release is based on Zephyr v2.6.0-rc1.
-See the :ref:`zephyr:zephyr_2.6` Release Notes for an overview of the most important changes inherited from upstream Zephyr.
+See the `Zephyr v2.6.0 release notes`_ for an overview of the most important changes inherited from upstream Zephyr.
+
+.. _Zephyr v2.6.0 release notes: https://docs.zephyrproject.org/2.6.0/releases/release-notes-2.6.html
 
 Zephyr Workqueue API Migration
 ------------------------------
@@ -625,7 +627,7 @@ Applications and samples
 
 * Edge Impulse
 
-   * Edge Impulse samples are now in a separate :ref:`edge_impulse_samples` section.
+   * Edge Impulse samples are now in a separate Edge Impulse samples section.
 
 * TF-M
 

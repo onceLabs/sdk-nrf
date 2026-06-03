@@ -242,9 +242,9 @@ nRF5340 Audio
   * A way to store servers in RAM on the unicast client (gateway) side.
     The storage does a compare on server address to match multiple servers in a unicast group.
     This means that if another device appears with the same address, it will be treated as the same server.
-  * Experimental support for stereo in :ref:`unicast server application<nrf53_audio_unicast_server_app_configuration_stereo>`.
+  * Experimental support for stereo in :ref:`unicast server application<nrf_audio_unicast_server_app_configuration_stereo>`.
   * The :ref:`Audio application API documentation <audio_api>` page.
-  * The :ref:`nrf53_audio_app_config_audio_app_options` page.
+  * The :ref:`nrf_audio_app_config_audio_app_options` page.
   * The API documentation in the header files listed on the :ref:`audio_api` page.
   * Ability to connect by address as a unicast client.
 
@@ -254,13 +254,13 @@ nRF5340 Audio
   * The unicast client (gateway) application now checks if a server has a resolvable address.
     If this has not been resolved, the discovery process will start in the identity resolved callback.
   * The power measurements to be disabled by default in the default debug versions of the applications.
-    To enable power measurements, see :ref:`nrf53_audio_app_configuration_power_measurements`.
+    To enable power measurements, see :ref:`nrf_audio_app_configuration_power_measurements`.
   * The audio application targeting the :zephyr:board:`nrf5340dk` to use pins **P1.5** to **P1.9** for the I2S interface instead of **P0.13** to **P0.17**.
     This change was made to avoid conflicts with the onboard peripherals on the nRF5340 DK.
-  * The documentation pages with information about the :ref:`SD card playback module <nrf53_audio_app_overview_architecture_sd_card_playback>` and :ref:`how to enable it <nrf53_audio_app_configuration_sd_card_playback>`.
+  * The documentation pages with information about the :ref:`SD card playback module <nrf_audio_app_overview_architecture_sd_card_playback>` and :ref:`how to enable it <nrf_audio_app_configuration_sd_card_playback>`.
   * The API documentation in the header files listed on the :ref:`audio_api` page.
 
-* Removed the LC3 QDID from the :ref:`nrf53_audio_feature_support` page.
+* Removed the LC3 QDID from the :ref:`nrf_audio_feature_support` page.
   The QDID is now listed in the `nRF5340 Bluetooth DNs and QDIDs Compatibility Matrix`_.
 
 nRF Desktop
@@ -440,7 +440,7 @@ Cellular samples
   * The :ref:`nrf_cloud_coap_device_message` sample to demonstrate how to use the `nRF Cloud CoAP API`_ for device messages.
   * The :ref:`nrf_cloud_mqtt_device_message` sample to demonstrate how to use the `nRF Cloud MQTT API`_ for device messages.
 
-* :ref:`nrf_cloud_rest_cell_location` sample:
+* Cellular: nRF Cloud REST cellular location sample:
 
   * Added runtime setting of the log level for the nRF Cloud logging feature.
 
@@ -458,7 +458,7 @@ Cellular samples
     * Support for environment evaluation using the ``link enveval`` command.
     * Support for NTN NB-IoT to the ``link sysmode`` and ``link edrx`` commands.
 
-* :ref:`nrf_cloud_multi_service` sample:
+* nRF Cloud multi-service sample:
 
   * Fixed an issue where sporadically the application was stuck waiting for the device to connect to the internet.
     This was due to wrong :ref:`Connection Manager <zephyr:conn_mgr_overview>` initialization.
@@ -468,7 +468,7 @@ Cryptography samples
 
 * Added:
 
-  * Support for ``nrf54lv10dk/nrf54lv10a/cpuapp`` and ``nrf54lv10dk/nrf54lv10a/cpuapp/ns`` board targets to all samples (except :ref:`crypto_test`).
+  * Support for ``nrf54lv10dk/nrf54lv10a/cpuapp`` and ``nrf54lv10dk/nrf54lv10a/cpuapp/ns`` board targets to all samples (except Cryptography tests).
   * The :ref:`crypto_kmu_cracen_usage` sample.
 
 * :ref:`crypto_aes_ctr` sample:
@@ -727,7 +727,7 @@ Modem libraries
   * Added the :c:func:`nrf_modem_lib_trace_peek_at` function to the :c:struct:`nrf_modem_lib_trace_backend` interface to peek trace data at a byte offset without consuming it.
     Support for this API has been added to the flash trace backend.
 
-* :ref:`pdn_readme` library:
+* PDN library:
 
   * Fixed:
 
@@ -751,7 +751,7 @@ Libraries for networking
 
   * :ref:`lib_aws_fota`
   * :ref:`lib_fota_download`
-  * :ref:`lib_ftp_client`
+  * FTP client
 
 * Removed the Download client library.
   Use the :ref:`lib_downloader` library instead.
@@ -772,7 +772,7 @@ Libraries for networking
 
   * Fixed multiple bugs and enhanced error handling.
 
-* :ref:`lib_nrf_cloud_rest` library:
+* nRF Cloud REST library:
 
   * Deprecated the library.
     Use the :ref:`lib_nrf_cloud_coap` library instead.
@@ -781,7 +781,7 @@ Libraries for networking
 
   * Fixed occasional message truncation notifying that the download was complete.
 
-* :ref:`lib_nrf_cloud_log` library:
+* nRF Cloud Logging library library:
 
   * Updated by adding a missing CONFIG prefix.
 

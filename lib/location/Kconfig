@@ -44,8 +44,9 @@ config LOCATION_METHOD_WIFI_NET_MGMT
 
 config LOCATION_METHOD_WIFI_NET_IF_UPDOWN
 	bool "Use netif up/down for Wi-Fi"
-	default y if (BOARD_THINGY91X_NRF9151 || BOARD_THINGY91X_NRF9151_NS || BOARD_THINGY91X_NRF5340_CPUAPP || BOARD_THINGY91X_NRF5340_CPUAPP_NS)
+	default y if (BOARD_THINGY91X_NRF9151 || BOARD_THINGY91X_NRF9151_NS || BOARD_THINGY91X_NRF5340_CPUAPP)
 	depends on LOCATION_METHOD_WIFI_NET_MGMT
+	select WIFI_READY_LIB
 	help
 	  Use the Network Interface Up/Down APIs for Wi-Fi functionality to save power.
 
@@ -94,7 +95,7 @@ config LOCATION_METHOD_GNSS_PRIORITIZE_QZSS_ASSISTANCE
 config LOCATION_SERVICE_NRF_CLOUD_GNSS_POS_SEND
 	bool "Send GNSS coordinates to nRF Cloud"
 	depends on !LOCATION_SERVICE_EXTERNAL
-	depends on NRF_CLOUD_REST || NRF_CLOUD_MQTT || NRF_CLOUD_COAP
+	depends on NRF_CLOUD_MQTT || NRF_CLOUD_COAP
 	help
 	  Send GNSS coordinates to nRF Cloud.
 
@@ -108,6 +109,35 @@ config LOCATION_METHOD_WIFI_SCANNING_RESULTS_MAX_CNT
 	help
 	  Maximum number of Wi-Fi scanning results to use when creating HTTP request.
 	  Increasing the max number will increase the library's RAM usage.
+
+config LOCATION_METHOD_WIFI_SCANNING_PARAMS_OVERRIDE
+	bool "Override Wi-Fi scan parameters"
+	help
+	  Enable this option to override the default Wi-Fi scan parameters.
+
+if LOCATION_METHOD_WIFI_SCANNING_PARAMS_OVERRIDE
+
+config LOCATION_METHOD_WIFI_SCANNING_DWELL_TIME_ACTIVE
+	int "Active scan dwell time (ms)"
+	default 50
+	range 5 1000
+	help
+	  Time in milliseconds to dwell on each channel during active scanning.
+	  Increasing dwell time improves detection of distant APs but increases
+	  scan time and power consumption.
+
+config LOCATION_METHOD_WIFI_SCANNING_DWELL_TIME_PASSIVE
+	int "Passive scan dwell time (ms)"
+	default 260
+	range 10 1000
+	help
+	  Time in milliseconds to dwell on each channel during passive scanning.
+	  Increasing dwell time improves detection of distant APs but increases
+	  scan time and power consumption.
+	  Default value is set to 260 ms to cover at least two beacon intervals,
+	  (102.4 ms beacon interval + ~30 ms channel contention) * 2
+
+endif # LOCATION_METHOD_WIFI_SCANNING_PARAMS_OVERRIDE
 
 endif # LOCATION_METHOD_WIFI
 
@@ -124,9 +154,8 @@ config LOCATION_SERVICE_CLOUD_RECV_BUF_SIZE
 config LOCATION_SERVICE_NRF_CLOUD
 	bool "nRF Cloud location service"
 	default y if !LOCATION_SERVICE_EXTERNAL
-	depends on NRF_CLOUD_REST || NRF_CLOUD_MQTT || NRF_CLOUD_COAP
+	depends on NRF_CLOUD_MQTT || NRF_CLOUD_COAP
 	select NRF_CLOUD_LOCATION if NRF_CLOUD_MQTT
-	select NRF_CLOUD_REST_AUTOGEN_JWT if NRF_CLOUD_REST
 	help
 	  Use nRF Cloud location service.
 

@@ -1,11 +1,7 @@
-/* SPDX-License-Identifier: LicenseRef-Nordic-5-Clause */
+/*
+ * Copyright (c) 2025 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
 
-/ {
-	aliases {
-		tst-timer = &timer20;
-	};
-};
-
-&timer20 {
-	status = "okay";
-};
+#include "nrf54lm20dk_nrf54lm20_common.dtsi"

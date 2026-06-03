@@ -17,7 +17,7 @@ For more information about introducing immutable MCUboot bootloader, refer to :r
 
 .. note::
    The nRF54L SoC's support hardware Key Management Unit (KMU), designed to provide authentication keys for DFU purposes.
-   Ensure you complete the :ref:`KMU provisioning<ug_nrf54l_developing_provision_kmu>` during your device's DFU setup with KMU enabled.
+   Ensure you complete the :ref:`KMU provisioning<ug_kmu_provisioning_overview>` during your device's DFU setup with KMU enabled.
    Failing to do so may prevent your application from booting properly.
 
 .. fota_upgrades_intro_end
@@ -26,6 +26,9 @@ For more information about introducing immutable MCUboot bootloader, refer to :r
 
 FOTA over Bluetooth Low Energy
 ******************************
+
+.. note::
+   |bluetooth_fota_note|
 
 .. fota_upgrades_over_ble_intro_start
 
@@ -78,7 +81,7 @@ Here is an example of how you can build for the :ref:`peripheral_lbs` sample:
     west build -b *board_target* -- -DSB_CONFIG_BOOTLOADER_MCUBOOT=y -DCONFIG_NCS_SAMPLE_MCUMGR_BT_OTA_DFU=y
 
 When you connect to the device after the build has completed and the firmware has been programmed to it, the SMP Service is enabled with the ``UUID 8D53DC1D-1DB7-4CD3-868B-8A527460AA84``.
-If you want to add SMP Service to advertising data, refer to the :zephyr:code-sample:`smp-svr`.
+If you want to add SMP Service to advertising data, refer to the :ref:`nrf_smp_svr_sample` sample.
 
 .. fota_upgrades_over_ble_additional_information_end
 
@@ -137,10 +140,10 @@ FOTA update sample
 
 .. fota_upgrades_update_start
 
-The :zephyr:code-sample:`smp-svr` demonstrates how to set up your project to support FOTA updates.
+The :ref:`nrf_smp_svr_sample` sample demonstrates how to set up your project to support FOTA updates.
 
 When working in the |NCS| environment, ignore the part of the sample documentation that describes the building and programming steps.
-In |NCS|, you can build and program the :zephyr:code-sample:`smp-svr` as any other sample using the following commands:
+In |NCS|, you can build and program the  :ref:`nrf_smp_svr_sample` sample as any other sample using the following commands:
 
 .. tabs::
 
@@ -170,17 +173,8 @@ In |NCS|, you can build and program the :zephyr:code-sample:`smp-svr` as any oth
         .. parsed-literal::
            :class: highlight
 
-            west build -b nrf54l15dk/nrf54l15/cpuapp -T sample.mcumgr.smp_svr.bt.nrf54l15dk.ext_flash
+            west build -b nrf54l15dk/nrf54l15/cpuapp -T sample.dfu.smp_svr.bt.nrf54l15dk.ext_flash
             west flash
-
-    .. group-tab:: nRF54L15 DK with SPI Flash as update image (DTS partitioning)
-
-       To build with the DTS partitioning, run the following command:
-
-        .. parsed-literal::
-           :class: highlight
-
-            west build -b nrf54l15dk/nrf54l15/cpuapp -d build/smp_svr_54l_d zephyr/samples/subsys/mgmt/mcumgr/smp_svr -T sample.mcumgr.smp_svr.bt.nrf54l15dk.ext_flash.pure_dts
 
 Make sure to indicate the :file:`overlay-bt.conf` overlay configuration for the Bluetooth transport like in the command example.
 This configuration was carefully selected to achieve the maximum possible throughput of the FOTA update transport over Bluetooth with the help of the following features:
@@ -203,8 +197,8 @@ Provisioning of keys for Hardware KMU
    The MCUboot bootloader does not yet support KMU for nRF54LM20.
 
 In case of FOTA implementations using the MCUboot bootloader, which includes hardware cryptography and KMU, you must complete key provisioning before booting any application.
-Otherwise, the bootloader :ref:`may not boot the firmware setup and might take unwanted actions<ug_nrf54l_developing_basics_kmu_provisioning_keys>`.
-Refer to :ref:`ug_nrf54l_developing_provision_kmu` for detailed description.
+Otherwise, the bootloader :ref:`might not boot the firmware setup and might take unwanted actions<ug_kmu_provisioning_bootloader_keys>`.
+Refer to :ref:`ug_kmu_provisioning_overview` for detailed description.
 
 .. _ug_nrf54l_developing_ble_fota_mcuboot_direct_xip_mode:
 

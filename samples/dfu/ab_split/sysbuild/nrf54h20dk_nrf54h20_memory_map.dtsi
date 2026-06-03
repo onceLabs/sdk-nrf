@@ -15,19 +15,21 @@
 &mram1x {
 	partitions {
 		boot_request: partition@1ad000 {
+			compatible = "zephyr,mapped-partition";
 			reg = <0x1ad000 16>;
 		};
 
 		boot_request_backup: partition@1ad010 {
+			compatible = "zephyr,mapped-partition";
 			reg = <0x1ad010 16>;
 		};
 	};
 };
 
-/ {
-	sram@22007FC0 {
+&cpuapp_ram0 {
+	cpuapp_retained_region: cpuapp_ram0@7ec0 {
 		compatible = "zephyr,memory-region", "mmio-sram";
-		reg = <0x22007FC0 0x40>;
+		reg = <0x7ec0 0x40>;
 		zephyr,memory-region = "RetainedMem";
 		status = "okay";
 
@@ -46,6 +48,6 @@
 	};
 };
 
-&cpuapp_ram0 {
-	reg = <0x22000000 0x7FC0>;
+&cpuapp_tcm_region {
+	reg = <0x0 0x7ec0>;
 };

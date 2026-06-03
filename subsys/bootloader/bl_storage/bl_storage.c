@@ -10,16 +10,35 @@
 #include <errno.h>
 #include <nrfx.h>
 #include <assert.h>
+
 #if !defined(CONFIG_BUILD_WITH_TFM)
 #include <zephyr/kernel.h>
 #endif
+#if defined(CONFIG_PARTITION_MANAGER_ENABLED) || USE_PARTITION_MANAGER
+#include <pm_config.h>
+/* Address of storage as seen in processor address space */
+#define BL_STORAGE_ADDRESS	PM_PROVISION_ADDRESS
+#else
+/* Address of storage as seen in processor address space */
+#define BL_STORAGE_ADDRESS	DT_REG_ADDR(DT_NODELABEL(bl_storage))
+#endif
+
+const volatile struct bl_storage_data *const BL_STORAGE =
+	(const volatile struct bl_storage_data *)(BL_STORAGE_ADDRESS);
 
 #define COUNTER_DESC_VERSION 1 /* Counter description value for firmware version. */
 
 #define ALIGN_TO_WORD(x) ((uint32_t)x & 0x3)
 
+#if defined(CONFIG_NRFX_NVMC)
 #define STATE_ENTERED 0x0000
 #define STATE_NOT_ENTERED 0xFFFF
+#elif defined(CONFIG_NRFX_RRAMC)
+#define STATE_ENTERED 0x00000000
+#define STATE_NOT_ENTERED 0xFFFFFFFF
+#else
+#error "Unknown LCS size"
+#endif
 
 #ifdef CONFIG_MCUBOOT_HW_DOWNGRADE_PREVENTION_COUNTER_SLOTS
 BUILD_ASSERT(CONFIG_MCUBOOT_HW_DOWNGRADE_PREVENTION_COUNTER_SLOTS % 2 == 0,
@@ -430,7 +449,7 @@ static int bl_storage_lcs_set(uint32_t address, lcs_data_t state)
  * enforce the correct transitioning of LCS until a full erase of the
  * device.
  */
-int read_life_cycle_state(enum lcs *lcs)
+int read_life_cycle_state(enum bl_storage_lcs *lcs)
 {
 	if (lcs == NULL) {
 		return -EINVAL;
@@ -466,10 +485,10 @@ int read_life_cycle_state(enum lcs *lcs)
 	return 0;
 }
 
-int update_life_cycle_state(enum lcs next_lcs)
+int update_life_cycle_state(enum bl_storage_lcs next_lcs)
 {
 	int err;
-	enum lcs current_lcs = 0;
+	enum bl_storage_lcs current_lcs = 0;
 
 	if (next_lcs == BL_STORAGE_LCS_UNKNOWN) {
 		return -EINVALIDLCS;
@@ -617,3 +636,72 @@ int read_variable_data(enum variable_data_type data_type, uint8_t *buf, uint32_t
 }
 
 #endif /* CONFIG_BUILD_WITH_TFM */
+
+#ifdef CONFIG_NRF_LCS_MEM_BL_STORAGE
+int nrf_lcs_mem_provisioning_read(uint32_t *value)
+{
+	if (value == NULL) {
+		return -EINVAL;
+	}
+
+	lcs_data_t provisioning = bl_storage_lcs_get((uint32_t)&BL_STORAGE->lcs.provisioning);
+
+	if (provisioning == STATE_NOT_ENTERED) {
+		*value = NRF_LCS_MEM_VALUE_NOT_ENTERED;
+	} else {
+		*value = (uint32_t)provisioning;
+	}
+
+	return 0;
+}
+
+int nrf_lcs_mem_provisioning_write(uint32_t value)
+{
+	return bl_storage_lcs_set((uint32_t)&BL_STORAGE->lcs.provisioning, STATE_ENTERED);
+}
+
+int nrf_lcs_mem_secured_read(uint32_t *value)
+{
+	if (value == NULL) {
+		return -EINVAL;
+	}
+
+	lcs_data_t secured = bl_storage_lcs_get((uint32_t) &BL_STORAGE->lcs.secure);
+
+	if (secured == STATE_NOT_ENTERED) {
+		*value = NRF_LCS_MEM_VALUE_NOT_ENTERED;
+	} else {
+		*value = (uint32_t)secured;
+	}
+
+	return 0;
+}
+
+int nrf_lcs_mem_secured_write(uint32_t value)
+{
+	return bl_storage_lcs_set((uint32_t)&BL_STORAGE->lcs.secure, STATE_ENTERED);
+}
+
+int nrf_lcs_mem_decommissioned_read(uint32_t *value)
+{
+	if (value == NULL) {
+		return -EINVAL;
+	}
+
+	lcs_data_t decommissioned = bl_storage_lcs_get((uint32_t)&BL_STORAGE->lcs.decommissioned);
+
+	if (decommissioned == STATE_NOT_ENTERED) {
+		*value = NRF_LCS_MEM_VALUE_NOT_ENTERED;
+	} else {
+		*value = (uint32_t)decommissioned;
+	}
+
+	return 0;
+}
+
+int nrf_lcs_mem_decommissioned_write(uint32_t value)
+{
+	return bl_storage_lcs_set((uint32_t)&BL_STORAGE->lcs.decommissioned, STATE_ENTERED);
+}
+
+#endif /* CONFIG_NRF_LCS_MEM_BL_STORAGE */

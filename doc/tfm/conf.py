@@ -1,5 +1,5 @@
 #
-# Copyright (c) 2025 Nordic Semiconductor
+# Copyright (c) 2026 Nordic Semiconductor
 #
 # SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 #
@@ -23,7 +23,7 @@ ZEPHYR_BASE = utils.get_projdir("zephyr")
 # General configuration --------------------------------------------------------
 
 project = "Trusted Firmware-M"
-copyright = "2017-2021, ARM CE-OSS"
+copyright = "2017-2026, ARM CE-OSS"
 author = "ARM CE-OSS"
 version = os.environ.get("DOCSET_VERSION")
 
@@ -68,6 +68,8 @@ html_theme_options = {
     "docset": "tfm",
     "docsets": utils.ALL_DOCSETS,
     "subtitle": "nRF Connect SDK",
+    "collapse_navigation": False,
+    "logo_url": "https://docs.nordicsemi.com/"
 }
 
 # Options for autosectionlabel -------------------------------------------------
@@ -100,4 +102,5 @@ def setup(app):
     app.add_css_file("css/tfm.css")
 
     utils.add_google_analytics(app, html_theme_options)
+    utils.add_kapa_search(app)
     utils.add_announcement_banner(html_theme_options)

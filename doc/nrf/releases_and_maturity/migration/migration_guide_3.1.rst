@@ -1,6 +1,6 @@
 .. _migration_3.1:
 
-Migration guide for |NCS| v3.1.0
+Migration notes for |NCS| v3.1.0
 ################################
 
 .. contents::
@@ -112,10 +112,10 @@ Matter
 
    * For the Matter samples and applications:
 
-      * The :ref:`CONFIG_NCS_SAMPLE_MATTER_ZAP_FILE_PATH <CONFIG_NCS_SAMPLE_MATTER_ZAP_FILE_PATH>` Kconfig option has been introduced.
+      * The :option:`CONFIG_NCS_SAMPLE_MATTER_ZAP_FILE_PATH` Kconfig option has been introduced.
         Previously, the path to the ZAP file was deduced based on hardcoded locations.
-        Now, the location is configured using the :ref:`CONFIG_NCS_SAMPLE_MATTER_ZAP_FILE_PATH <CONFIG_NCS_SAMPLE_MATTER_ZAP_FILE_PATH>` Kconfig option.
-        This change requires you to update your application :file:`prj.conf` file by setting the :ref:`CONFIG_NCS_SAMPLE_MATTER_ZAP_FILE_PATH <CONFIG_NCS_SAMPLE_MATTER_ZAP_FILE_PATH>` option to point to the location of you ZAP file.
+        Now, the location is configured using the :option:`CONFIG_NCS_SAMPLE_MATTER_ZAP_FILE_PATH` Kconfig option.
+        This change requires you to update your application :file:`prj.conf` file by setting the :option:`CONFIG_NCS_SAMPLE_MATTER_ZAP_FILE_PATH` option to point to the location of you ZAP file.
 
    * For the :ref:`Matter light bulb <matter_light_bulb_sample>` sample:
 
@@ -193,7 +193,7 @@ nRF5340 Audio applications
 
 .. toggle::
 
-   * The :ref:`nrf53_audio_app` has been updated to use the :ref:`net_buf_interface` API to handle audio data.
+   * The :ref:`nrf_audio_app` has been updated to use the :ref:`net_buf_interface` API to handle audio data.
      This change requires you to update your application code to use the new APIs for audio data handling.
      See :ref:`ncs_release_notes_changelog` for more information.
    * The audio devices are now identified by a location bitfield instead of a channel.
@@ -215,7 +215,7 @@ nRF Desktop
 .. toggle::
 
    * The :ref:`nrf_desktop_hid_state` has been updated to use the :ref:`nrf_desktop_hid_keymap` to map an application-specific key ID to a HID report ID and HID usage ID pair.
-     The ``CONFIG_DESKTOP_HID_STATE_HID_KEYMAP_DEF_PATH`` Kconfig option has been removed and needs to be replaced with the :ref:`CONFIG_DESKTOP_HID_KEYMAP_DEF_PATH <config_desktop_app_options>` Kconfig option.
+     The ``CONFIG_DESKTOP_HID_STATE_HID_KEYMAP_DEF_PATH`` Kconfig option has been removed and needs to be replaced with the :option:`CONFIG_DESKTOP_HID_KEYMAP_DEF_PATH` Kconfig option.
      The format of the configuration file remains the same.
 
 Libraries

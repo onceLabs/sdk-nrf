@@ -129,7 +129,7 @@ These options allow the :ref:`nrf_desktop_dfu`, :ref:`nrf_desktop_ble_smp`, and 
 
 .. note::
    When the MCUboot bootloader is in the swap mode, it can use a secondary image slot located on the external non-volatile memory.
-   For details on using external non-volatile memory for the secondary image slot, see the :ref:`nrf_desktop_pm_external_flash` section.
+   For details on using external non-volatile memory for the secondary image slot, see the :ref:`nrf_desktop_external_flash` section.
 
 Direct-xip mode
 ~~~~~~~~~~~~~~~
@@ -201,13 +201,11 @@ However, instead of booting the image from the NVM slot, the bootloader in the R
 The application image is always built for the RAM address space in only one variant.
 
 .. caution::
-   The RAM load mode of the MCUboot bootloader is not officially supported in |NCS|.
-   However, the mode is available in the |NCS| as the support for this feature has been developed as part of the Zephyr RTOS project.
-   This feature is only used in a limited context for the ``nrf54lm20dk/nrf54lm20a/cpuapp`` board target configuration to improve performance.
+   Currently, this feature is only used in a limited context for the nRF54LM20 DK to improve performance.
 
 You can use the RAM load mode of the MCUboot bootloader to speed up the code execution for the application image, as code execution from the RAM is generally faster than from the NVM.
 This can improve the device performance during the activities that require high CPU usage.
-As an example, the nRF Desktop application uses the RAM load mode for the ``nrf54lm20dk/nrf54lm20a/cpuapp`` board target to improve the HID report rate over USB.
+As an example, the nRF Desktop application uses the RAM load mode for the nRF54LM20 DK to improve the HID report rate over USB.
 
 To set the MCUboot mode of operations to the RAM load mode, enable the :kconfig:option:`SB_CONFIG_MCUBOOT_MODE_RAM_LOAD` Kconfig option in the sysbuild configuration.
 
@@ -277,18 +275,31 @@ Bootloader features that are specific to the nRF54L and the nRF54H series are li
 MCUboot bootloader features specific to nRF54L series
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-The nRF54L devices support the use of the Key Management Unit (KMU) to store keys for signature verification instead of compiling key data into the MCUboot bootloader image.
+Most nRF54L Series devices support the use of the Key Management Unit (KMU) to store keys for signature verification instead of compiling key data into the MCUboot bootloader image.
 To use KMU in the MCUboot bootloader, enable the :kconfig:option:`SB_CONFIG_MCUBOOT_SIGNATURE_USING_KMU` sysbuild Kconfig option.
 You must also make sure to provision the public key to your target device before running the firmware.
-See the :ref:`ug_nrf54l_developing_provision_kmu` documentation for details.
+See the :ref:`ug_kmu_provisioning_overview` documentation for details.
 
 .. note::
-    To use automatic provisioning, enable the :kconfig:option:`SB_CONFIG_MCUBOOT_GENERATE_DEFAULT_KMU_KEYFILE` sysbuild Kconfig option.
+    To use automatic provisioning, enable the :kconfig:option:`SB_CONFIG_MCUBOOT_GENERATE_DEFAULT_KEY_FILE` sysbuild Kconfig option.
     This option enables generating a default :file:`keyfile.json` file during the build process based on the input file provided by the :kconfig:option:`SB_CONFIG_BOOT_SIGNATURE_KEY_FILE` sysbuild Kconfig option.
     The automatic provisioning is only performed if the west flash command is executed with the ``--erase`` or ``--recover`` flag.
 
+.. _nrf_desktop_mcuboot_bootloader_features_nrf54h:
+
 MCUboot bootloader features specific to nRF54H series
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+The nRF54H Series devices support the use of the Internal Trusted Storage (ITS) to store keys for signature verification instead of compiling key data into the MCUboot bootloader image.
+To use ITS in the MCUboot bootloader, enable the :kconfig:option:`SB_CONFIG_MCUBOOT_SIGNATURE_USING_ITS` sysbuild Kconfig option.
+For more details about secure storage on the nRF54H20, see :ref:`ug_nrf54h20_ironside_secure_storage`.
+You must also make sure to provision the public key to your target device before running the firmware.
+See the :ref:`ug_nrf54h20_keys` documentation for details.
+
+.. note::
+   To use automatic provisioning, enable the :kconfig:option:`SB_CONFIG_MCUBOOT_GENERATE_DEFAULT_KEY_FILE` sysbuild Kconfig option.
+   This option enables generating a default :file:`keyfile.json` file during the build process based on the input file provided by the :kconfig:option:`SB_CONFIG_BOOT_SIGNATURE_KEY_FILE` sysbuild Kconfig option.
+   The automatic provisioning is only performed if the west flash command is executed with the ``--erase`` or ``--recover`` flag.
 
 On the nRF54H devices, the MCUboot direct-xip mode uses by default a merged image slot that combines both application and radio core images.
 The merged binary size is the sum of the application image, the radio core image, and the padding between them.

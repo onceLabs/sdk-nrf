@@ -146,11 +146,11 @@ KMU is available on the following devices:
 
 * `nRF5340 <nRF5340 Key management unit_>`_
 * nRF91 Series devices, such as `nRF9160 <nRF9160 Key management unit_>`_ or `nRF9151 <nRF9151 Key management unit_>`_
-* nRF54L Series devices, such as `nRF54L15 <nRF54L15 Key management unit_>`_
+* Most nRF54L Series devices, such as `nRF54L15 <nRF54L15 Key management unit_>`_
 
   .. note::
-     nRF54L devices are equipped with a KMU that works with the CRACEN peripheral.
-     For more information, see :ref:`ug_nrf54l_developing_basics_kmu`.
+     Most nRF54L devices are equipped with a KMU that works with the CRACEN peripheral.
+     For more information, see :ref:`ug_kmu_guides_cracen_overview`.
 
 Key storage
 -----------
@@ -281,7 +281,7 @@ The configuration is device-specific.
 
    .. group-tab:: nRF54L15
 
-      For nRF54L15, the IAK is derived from the :ref:`CRACEN Isolated Key Generator (IKG) <ug_nrf54l_crypto_cracen_ikg>` seed.
+      For nRF54L15, the IAK is derived from the :ref:`CRACEN Isolated Key Generator (IKG) <ug_kmu_guides_cracen_ikg>` seed.
 
       See the :ref:`crypto_persistent_key` sample for an example of the IKG seed generation and write.
 
@@ -305,12 +305,6 @@ The application can write (provision) certificates to slots in the modem and cho
 
 Certificates are provisioned to the modem before the main application runs.
 Once written, they cannot be read back by the application, which provides a level of protection similar to hardware-backed key storage such as the KMU.
-
-Configuration
--------------
-
-For more information on provisioning certificates to the nRF91 Series modem, see the :ref:`nrf9160_ug_updating_cloud_certificate` page.
-You can also see the `Cellular IoT Fundamentals course`_ on DevAcademy.
 
 .. _key_storage_flash_protection:
 

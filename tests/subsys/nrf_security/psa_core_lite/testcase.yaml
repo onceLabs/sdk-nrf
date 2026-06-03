@@ -12,7 +12,7 @@ tests:
       - ci_crypto
       - ci_tests_crypto
     extra_args: >
-      OVERLAY_CONFIG="overlays/lite.conf;overlays/eddsa.conf"
+      EXTRA_CONF_FILE="eddsa.conf"
   # PSA core lite: ECDSA
   psa_core_lite.ecdsa:
     sysbuild: true
@@ -26,37 +26,25 @@ tests:
       - ci_tests_crypto
       - sysbuild
     extra_args: >
-      OVERLAY_CONFIG="overlays/lite.conf;overlays/ecdsa.conf"
-  # Oberon PSA crypto: Ed25519
-  psa_core_oberon.ed25519:
+      EXTRA_CONF_FILE="ecdsa.conf"
+  # PSA core lite: RSA
+  psa_core_lite.rsa:
     sysbuild: true
     platform_allow:
       - nrf54l15dk/nrf54l15/cpuapp
+      - nrf5340dk/nrf5340/cpuapp
     integration_platforms:
       - nrf54l15dk/nrf54l15/cpuapp
+      - nrf5340dk/nrf5340/cpuapp
     tags:
       - crypto
       - ci_crypto
       - ci_tests_crypto
       - sysbuild
     extra_args: >
-      OVERLAY_CONFIG="overlays/eddsa.conf"
-  # Oberon PSA crypto: ECDSA
-  psa_core_oberon.ecdsa:
-    sysbuild: true
-    platform_allow:
-      - nrf54l15dk/nrf54l15/cpuapp
-    integration_platforms:
-      - nrf54l15dk/nrf54l15/cpuapp
-    tags:
-      - crypto
-      - ci_crypto
-      - ci_tests_crypto
-      - sysbuild
-    extra_args: >
-      OVERLAY_CONFIG="overlays/ecdsa.conf"
-  # PSA core lite: Ed25519 + encrypt + RNG
-  psa_core_lite.ed25519.encrypt.rng:
+      EXTRA_CONF_FILE="rsa.conf"
+  # PSA core lite: Ed25519 + AES-KW + encrypt + RNG
+  psa_core_lite.ed25519.aes_kw.encrypt.rng:
     sysbuild: true
     platform_allow:
       - nrf54l15dk/nrf54l15/cpuapp
@@ -68,9 +56,9 @@ tests:
       - ci_crypto
       - ci_tests_crypto
     extra_args: >
-      OVERLAY_CONFIG="overlays/lite.conf;overlays/eddsa.conf;overlays/encrypt.conf;overlays/rng.conf"
-  # PSA core lite: ECDSA + encrypt + RNG
-  psa_core_lite.ecdsa.encrypt.rng:
+      EXTRA_CONF_FILE="eddsa.conf;key_wrap.conf;encrypt.conf;rng.conf"
+  # PSA core lite: ECDSA + AES-KW + encrypt + RNG
+  psa_core_lite.ecdsa.aes_kw.encrypt.rng:
     sysbuild: true
     platform_allow:
       - nrf54l15dk/nrf54l15/cpuapp
@@ -82,9 +70,9 @@ tests:
       - ci_tests_crypto
       - sysbuild
     extra_args: >
-      OVERLAY_CONFIG="overlays/lite.conf;overlays/ecdsa.conf;overlays/encrypt.conf;overlays/rng.conf"
-  # Oberon PSA crypto: Ed25519 + encrypt + RNG
-  psa_core_oberon.ed25519.encrypt.rng:
+      EXTRA_CONF_FILE="ecdsa.conf;key_wrap.conf;encrypt.conf;rng.conf"
+  # PSA core lite: ECDSA + AES-KW + encrypt
+  psa_core_lite.ecdsa.aes_kw.encrypt:
     sysbuild: true
     platform_allow:
       - nrf54l15dk/nrf54l15/cpuapp
@@ -96,9 +84,9 @@ tests:
       - ci_tests_crypto
       - sysbuild
     extra_args: >
-      OVERLAY_CONFIG="overlays/eddsa.conf;overlays/encrypt.conf;overlays/rng.conf"
-  # ECDSA + Oberon PSA crypto: ECDSA + encrypt + RNG
-  psa_core_oberon.ecdsa.encrypt.rng:
+      EXTRA_CONF_FILE="ecdsa.conf;key_wrap.conf;encrypt.conf"
+  # PSA core lite: ECDSA + ECDH + HKDF + MAC + encrypt
+  psa_core_lite.ecdsa.ecdh_hkdf.mac.encrypt:
     sysbuild: true
     platform_allow:
       - nrf54l15dk/nrf54l15/cpuapp
@@ -110,4 +98,4 @@ tests:
       - ci_tests_crypto
       - sysbuild
     extra_args: >
-      OVERLAY_CONFIG="overlays/ecdsa.conf;overlays/encrypt.conf;overlays/rng.conf"
+      EXTRA_CONF_FILE="ecdsa.conf;ecdh_hkdf.conf;mac.conf;encrypt.conf"

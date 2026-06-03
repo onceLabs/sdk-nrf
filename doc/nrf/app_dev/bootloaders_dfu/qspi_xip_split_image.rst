@@ -14,9 +14,9 @@ The QSPI XIP split image feature lets you gain more flash storage space for appl
 
 This feature is supported on nRF52840 and nRF5340.
 
-.. warning::
-    On the nRF52840, do not relocate interrupts to the QSPI XIP flash.
-    Doing so can lock up or brick the device by making the debug access port inaccessible.
+.. caution::
+   On the nRF52840, do not relocate interrupts to the QSPI XIP flash.
+   Doing so can lock up or brick the device by making the debug access port inaccessible.
 
 The QSPI XIP split images are supported in :doc:`MCUboot <mcuboot:index-ncs>`, which allows for updating them over-the-air.
 
@@ -27,7 +27,7 @@ Requirements
 
 To use this feature, meet the following requirements:
 
-* Board based on nRF52840 or nRF5340, with file structure compatible with :ref:`Hardware model v2 (HWMv2) <hwmv1_to_v2_migration>`
+* Board based on nRF52840 or nRF5340, with file structure compatible with Hardware model v2 (HWMv2)
 * External QSPI flash chip with supported commands connected to QSPI pins
 * QSPI flash chip in always-on mode (meaning, no DPM or low-power modes)
 * :doc:`MCUboot configuration <mcuboot:design>` in the Swap using move mode (``MCUBOOT_SWAP_USING_MOVE``), the Upgrade only mode (``MCUBOOT_OVERWRITE_ONLY``), or in the direct-XIP mode
@@ -36,9 +36,9 @@ To use this feature, meet the following requirements:
 * :ref:`configuration_system_overview_sysbuild`
 
 .. caution::
-    Currently, MCUboot images cannot be linked together.
-    This means that both parts of the firmware update must be loaded properly before an update is initiated.
-    If one part fails to update, the image on the device will be unbootable and that will likely brick the device.
+   Currently, MCUboot images cannot be linked together.
+   This means that both parts of the firmware update must be loaded properly before an update is initiated.
+   If one part fails to update, the image on the device will be unbootable and that will likely brick the device.
 
 Network core image updates
 **************************
@@ -51,6 +51,8 @@ The QSPI XIP split image feature supports network core image updates on nRF5340 
 
 Create the Partition Manager static files
 *****************************************
+
+.. include:: ../../includes/pm_deprecation.txt
 
 Create the following files:
 
@@ -189,8 +191,8 @@ This can be used to relocate files and libraries.
 
       .. code-block:: cmake
 
-         zephyr_code_relocate(LIBRARY subsys__mgmt__mcumgr__mgmt LOCATION EXTFLASH_TEXT NOCOPY)
-         zephyr_code_relocate(LIBRARY subsys__mgmt__mcumgr__mgmt LOCATION RAM_DATA)
+         zephyr_code_relocate(LIBRARY mcumgr_mgmt LOCATION EXTFLASH_TEXT NOCOPY)
+         zephyr_code_relocate(LIBRARY mcumgr_mgmt LOCATION RAM_DATA)
 
       .. note::
           The library name comes from the Zephyr code.

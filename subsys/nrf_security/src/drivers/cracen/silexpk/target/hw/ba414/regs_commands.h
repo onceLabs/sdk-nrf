@@ -26,11 +26,20 @@
  */
 #define SX_PK_OP_FLAGS_BIGENDIAN (1 << 28)
 
+/** Extra flag to enable modulus randomization.
+ *
+ * In BA414ep datasheet, those flags are called RandMod.
+ */
+#define SX_PK_OP_FLAGS_MOD_RAND_CM (1 << 19)
+
 /** Extra flags to enable modulus and exponent randomization
  *
  * In BA414ep datasheet, those flags are called RandKE and RandMod.
  */
-#define SX_PK_OP_FLAGS_MOD_CM ((1 << 24) | (1 << 19))
+#define SX_PK_OP_FLAGS_MOD_CM ((1 << 24) | SX_PK_OP_FLAGS_MOD_RAND_CM)
+
+/* Extra flags to enable projective coordinates randomization */
+ #define SX_PK_OP_FLAGS_RANDPROJ (1 << 25)
 
 /** Extra flags to enable scalar and projective coordinates randomization
  *
@@ -68,6 +77,9 @@
 /** Even modular reduction operation */
 #define PK_OP_EVEN_MOD_RED (0x0a | SX_PK_OP_FLAGS_RESQUARE_R | SX_PK_OP_FLAGS_BIGENDIAN)
 
+/** Clear all PKE data memory */
+#define PK_OP_CLEAR_MEMORY (0x0f)
+
 /** Modular exponentiation operation */
 #define PK_OP_MDEXP (0x10 | SX_PK_OP_FLAGS_RESQUARE_R | SX_PK_OP_FLAGS_BIGENDIAN)
 
@@ -83,9 +95,8 @@
 /** RSA short exponentiation operation */
 #define PK_OP_RSA_PUB_MODEXP (0x14 | SX_PK_OP_FLAGS_RESQUARE_R | SX_PK_OP_FLAGS_BIGENDIAN)
 
-/** RSA modular exponentiation operation with countermeasures */
-#define PK_OP_RSA_MDEXP_CM                                                                         \
-	(0x15 | SX_PK_OP_FLAGS_RESQUARE_R | SX_PK_OP_FLAGS_BIGENDIAN | SX_PK_OP_FLAGS_MOD_CM)
+/** RSA modular exponentiation operation */
+#define PK_OP_RSA_MODEXP (0x15 | SX_PK_OP_FLAGS_RESQUARE_R | SX_PK_OP_FLAGS_BIGENDIAN)
 
 /** DSA signature generation */
 #define PK_OP_DSA_SIGN (0x19 | SX_PK_OP_FLAGS_BIGENDIAN)

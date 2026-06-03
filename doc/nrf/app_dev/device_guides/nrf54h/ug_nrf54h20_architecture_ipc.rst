@@ -1,7 +1,7 @@
 .. _ug_nrf54h20_architecture_ipc:
 
-Interprocessor communication in nRF54H20
-########################################
+nRF54H20 interprocessor communication
+#####################################
 
 .. contents::
    :local:
@@ -20,7 +20,7 @@ Technical solution
 ******************
 
 A single Interprocessor Communication instance used in the nRF54H20 SoC allows full-duplex communication between two cores.
-It support only unicast messages.
+It supports only unicast messages.
 
 To communicate with multiple peers, a core requires multiple IPC instances, at least as many as the number of peers.
 It is possible to create multiple IPC instances towards a single peer to separate messages with different priority levels.
@@ -56,7 +56,6 @@ The channel numbers association is presented in the following table:
 Signal originator             Channel id
 ============================  ==========
 SecDom                        0
-SecDom: signal to a debugger  1
 System Controller             6
 Application                   12
 Radio                         18
@@ -65,16 +64,6 @@ Radio                         18
 Some of the channels in BELLBOARDs and VEVIFs are interpreted differently by other receivers.
 
 The following tables show signals received only by specified cores.
-
-   Secure Domain core:
-
-      ============================  ==========
-      Signal originator             Channel id
-      ============================  ==========
-      System Controller's debugger  7
-      Application's debugger        13
-      Radio's debugger              19
-      ============================  ==========
 
    Application core:
 
@@ -116,8 +105,8 @@ Each ICMsg library instance requires the following:
 
 The ICMsg library is designed to efficiently send short messages to a peer.
 Its buffer allocation is not optimized for bulk transfer of long messages and it does not provide a zero-copy model.
-To transfer bigger amount of data (like network packets) between two cores, ICMsg can be used as control plane.
-However, you must use as data plane memory allocation mechanisms optimized for bigger data and supporting flexible memory allocation and a zero-copy model (like Zephyr's :ref:`zephyr:net_buf_interface`).
+To transfer larger amounts of data (like network packets) between two cores, use ICMsg as the control plane.
+For the data plane, use a memory allocation mechanism that supports flexible allocation and a zero-copy model, such as Zephyr's :ref:`zephyr:net_buf_interface`.
 
 .. note::
    The memory allocation mechanism for the data plane is a single-core memory allocation working on shared memory buffers.
@@ -136,7 +125,7 @@ This library provides a unified API for IPC transports and it integrates specifi
 ICMsg is integrated as one of the available IPC service backends.
 The library is responsible for creating IPC instances based on the system configuration described in the devicetree.
 
-It is recommended to use the ipc_service API to perform inter-processor communication in the nRF54H20 SoC.
+Use the ipc_service API to perform interprocessor communication in the nRF54H20 SoC.
 
 For more information, consult the :ref:`IPC service <zephyr:ipc_service>` library documentation.
 
@@ -152,7 +141,7 @@ The solutions selected for each connection are listed in the following table:
 Connection              Communication library
 ======================  =====================
 System Controller       nrfs
-Secure Domain           RPC (:ref:`nrfxlib:nrf_rpc`)
+Secure Domain           IronSide Call
 Radio Bluetooth         HCI or :ref:`nrfxlib:nrf_rpc`
 Radio 802.15.4          Spinel
 PPR with event_manager  :ref:`event_manager_proxy`
@@ -185,30 +174,18 @@ You can implement other services running in the radio core and expose them to th
 Secure Domain
 =============
 
-The Secure Domain exposes security-related services to the other local cores in the system (application, radio).
-The list of services also includes:
-
-   * Key management
-   * Secure storage
-   * Cryptography
-
-     * Cryptographically Secure Pseudo Random Number Generator
-
-   * Device Firmware Upgrade
-   * Debugger access management
-   * Reset notifications
-   * Encrypted core dumps
+The Secure Domain exposes security-related services to the other local cores in the system (Application, Radio).
+See :ref:`ug_nrf54h20_ironside_services` for a description of the available services.
 
 System Controller
 =================
 
-The System Controller exposes the following services to local cores (Application, Radio, Secure Domain) through IPC:
+The System Controller exposes the following services to local cores (Application, Radio) through IPC:
 
    * Clocks accuracy notification and calibration requests
    * MRAM latency management (related to power management)
    * CPU frequency management (using Dynamic Voltage and Frequency Scaling)
    * Die temperature service
-   * L2CACHE performance
    * Power output service
 
 Fast Lightweight Processor (FLPR)
@@ -222,5 +199,3 @@ Peripheral Processor (PPR)
 
 The Peripheral Processor (PPR) exposes IPC communication for its owner to manage its operations.
 The communication details depends on the PPR role in the system.
-
-In the :ref:`nrf_machine_learning_app` application, PPR uses an :ref:`event_manager_proxy` through IPC to extend the Event Manager framework running in the application core.

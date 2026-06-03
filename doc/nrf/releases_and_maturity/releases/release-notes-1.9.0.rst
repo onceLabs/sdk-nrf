@@ -56,7 +56,7 @@ Supported modem firmware
 See `Modem firmware compatibility matrix`_ for an overview of which modem firmware versions have been tested with this version of the |NCS|.
 
 Use the latest version of the nRF Programmer app of `nRF Connect for Desktop`_ to update the modem firmware.
-See the `Programming nRF91 Series DK firmware` page for instructions.
+See the `Programming nRF91 Series DK firmware`_ page for instructions.
 
 Modem-related libraries and versions
 ====================================
@@ -89,7 +89,7 @@ Application development
 * Updated:
 
   * :ref:`app_build_system` by adding information about default enabling of experimental Kconfig option and the generation of warnings when experimental features are selected.
-  * :ref:`ug_edge_impulse` by adding instructions on how to download a model from a public Edge Impulse project.
+  * Edge Impulse integration by adding instructions on how to download a model from a public Edge Impulse project.
   * :ref:`ug_nrf_cloud` by adding a section that describes and compares MQTT and REST.
 
 * Removed:
@@ -557,7 +557,7 @@ Libraries for networking
       * The library to correctly trigger MQTT disconnection on nRF Cloud device removal.
 
 
-  * :ref:`lib_nrf_cloud_rest` library:
+  * nRF Cloud REST library:
 
     * Updated:
 

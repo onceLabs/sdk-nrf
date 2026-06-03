@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
  */
 
+#include "nrf54l15dk_nrf54l15_cpuapp.overlay"
+
 / {
 	/*
 	 * Redefine button0 to use RXD0 - P0.01
@@ -12,6 +14,7 @@
 	 */
 	buttons {
 		compatible = "gpio-keys";
+
 		button0: button_0 {
 			gpios = <&gpio0 1 (GPIO_PULL_UP | GPIO_ACTIVE_LOW)>;
 			label = "Input 0";

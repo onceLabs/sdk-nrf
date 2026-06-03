@@ -43,7 +43,8 @@ html_show_sphinx = False
 
 html_theme_options = {
     "docset": "kconfig", "docsets": utils.ALL_DOCSETS,
-    "prev_next_buttons_location": None
+    "prev_next_buttons_location": None,
+    "logo_url": "https://docs.nordicsemi.com"
 }
 
 # Options for external_content -------------------------------------------------
@@ -79,4 +80,5 @@ def setup(app):
     app.add_css_file("css/kconfig.css")
 
     utils.add_google_analytics(app, html_theme_options)
+    utils.add_kapa_search(app)
     utils.add_announcement_banner(html_theme_options)

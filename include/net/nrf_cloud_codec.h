@@ -99,32 +99,36 @@ struct nrf_cloud_obj {
 enum nrf_cloud_obj_shadow_type {
 	/* A shadow delta, when there is a mismatch between "desired" and "reported" sections. */
 	NRF_CLOUD_OBJ_SHADOW_TYPE_DELTA,
-	/* The accepted shadow data. nRF Cloud provides a trimmed report to reduce overhead. */
-	NRF_CLOUD_OBJ_SHADOW_TYPE_ACCEPTED,
 	/* The shadow data received in response to a JSONata transform request. */
 	NRF_CLOUD_OBJ_SHADOW_TYPE_TF
 };
 
-/** @brief Object containing shadow delta data */
-struct nrf_cloud_obj_shadow_delta {
-	/** The shadow version number */
-	int ver;
-	/** Timestamp of the delta event */
-	int64_t ts;
-	/** The delta data in the "state" object */
-	struct nrf_cloud_obj state;
+/** @brief Object containing shadow delta error data */
+struct nrf_cloud_obj_shadow_delta_err {
+	/** The error code */
+	int code;
+	/** The error message */
+	char *msg;
+
+	/** The original delta error response object */
+	struct nrf_cloud_obj err_obj;
 };
 
-/** @brief Object containing the accepted shadow data */
-struct nrf_cloud_obj_shadow_accepted {
-	/** The "desired" shadow data */
-	struct nrf_cloud_obj desired;
-	/** The "reported" shadow data */
-	struct nrf_cloud_obj reported;
-	/** The reported "config" shadow data.
-	 * nRF Cloud separates this to allow for easier processing.
-	 */
-	struct nrf_cloud_obj config;
+/** @brief Object containing shadow delta data */
+struct nrf_cloud_obj_shadow_delta {
+	/** Timestamp of the delta event */
+	int64_t ts;
+	/** The shadow version number */
+	int ver;
+	/** Flag to indicate if the delta contains an error */
+	bool is_err;
+
+	union {
+		/** The delta data in the "state" object, valid if is_err = false */
+		struct nrf_cloud_obj state;
+		/** The error information, valid if is_err = true */
+		struct nrf_cloud_obj_shadow_delta_err error;
+	};
 };
 
 struct nrf_cloud_obj_shadow_transform_result {
@@ -148,7 +152,6 @@ struct nrf_cloud_obj_shadow_transform_error {
 	struct nrf_cloud_obj err_obj;
 };
 
-
 struct nrf_cloud_obj_shadow_transform {
 	/** Flag to indicate if the request resulted in an error */
 	bool is_err;
@@ -166,8 +169,6 @@ struct nrf_cloud_obj_shadow_data {
 	/** The type of shadow data provided in the union */
 	enum nrf_cloud_obj_shadow_type type;
 	union {
-		/** Accepted data; for type = NRF_CLOUD_OBJ_SHADOW_TYPE_ACCEPTED */
-		struct nrf_cloud_obj_shadow_accepted *accepted;
 		/** Delta data; for type = NRF_CLOUD_OBJ_SHADOW_TYPE_DELTA */
 		struct nrf_cloud_obj_shadow_delta *delta;
 		/** Transform result; for type = NRF_CLOUD_OBJ_SHADOW_TYPE_TF */
@@ -184,13 +185,13 @@ struct nrf_cloud_obj_shadow_data {
 #define NRF_CLOUD_OBJ_JSON_DEFINE(_name) \
 	struct nrf_cloud_obj _name = { .type = NRF_CLOUD_OBJ_TYPE_JSON, .json = NULL, \
 				       .enc_src = NRF_CLOUD_ENC_SRC_NONE, \
-				       .encoded_data = { .ptr = NULL, .len = 0 } }
+				       .encoded_data = {  .len = 0, .ptr = NULL } }
 
 #define NRF_CLOUD_OBJ_COAP_CBOR_DEFINE(_name) \
 	struct nrf_cloud_obj _name = { .type = NRF_CLOUD_OBJ_TYPE_COAP_CBOR, \
 				       .coap_cbor = NULL, \
 				       .enc_src = NRF_CLOUD_ENC_SRC_NONE, \
-				       .encoded_data = { .ptr = NULL, .len = 0 } }
+				       .encoded_data = { .len = 0, .ptr = NULL } }
 
 /** @brief Define an nRF Cloud codec object of the specified type.
  *
@@ -198,7 +199,7 @@ struct nrf_cloud_obj_shadow_data {
  * @param _type	Type of the object.
  */
 #define NRF_CLOUD_OBJ_DEFINE(_name, _type) \
-	struct nrf_cloud_obj _name = { 0 }; \
+	struct nrf_cloud_obj _name = { NRF_CLOUD_OBJ_TYPE__UNDEFINED }; \
 	_name.type = _type; \
 	_name.enc_src = NRF_CLOUD_ENC_SRC_NONE;
 
@@ -214,7 +215,7 @@ struct nrf_cloud_obj_shadow_data {
 #define NRF_CLOUD_OBJ_PRE_ENC_DEFINE(_name, _data, _len) \
 	struct nrf_cloud_obj _name = { .type = NRF_CLOUD_OBJ_TYPE__UNDEFINED, \
 				       .enc_src = NRF_CLOUD_ENC_SRC_PRE_ENCODED, \
-				       .encoded_data = { .ptr = _data, .len = _len } }
+				       .encoded_data = { .len = _len, .ptr = _data } }
 
 /** @brief Check if the provided object is a valid nRF Cloud codec object type.
  *
@@ -452,6 +453,26 @@ int nrf_cloud_obj_bulk_add(struct nrf_cloud_obj *const bulk, struct nrf_cloud_ob
  * @retval 0 Success; item added.
  */
 int nrf_cloud_obj_ts_add(struct nrf_cloud_obj *const obj, const int64_t time_ms);
+
+/**
+ * @brief Initialize an nRF Cloud device message object with the current timestamp.
+ *
+ * @details Combines @ref nrf_cloud_obj_msg_init and @ref nrf_cloud_obj_ts_add using the
+ *          current system time. On success, memory is allocated for the object;
+ *          call @ref nrf_cloud_obj_free when done.
+ *          For CoAP builds, @p msg_type is ignored (set to NULL internally).
+ *
+ * @param[out] obj      Object to initialize.
+ * @param[in]  app_id   Application ID string for the message.
+ * @param[in]  msg_type Message type string (ignored for CoAP).
+ *
+ * @retval -EINVAL  Invalid parameter.
+ * @retval -ETIME   Failed to obtain current timestamp.
+ * @retval -ENOMEM  Out of memory.
+ * @retval 0        Success.
+ */
+int nrf_cloud_obj_msg_ts_init(struct nrf_cloud_obj *const obj, const char *const app_id,
+			      const char *const msg_type);
 
 /**
  * @brief Add a key string and number value to the provided object.
@@ -835,6 +856,26 @@ int nrf_cloud_error_msg_decode(const char * const buf,
  */
 int nrf_cloud_obj_shadow_delta_response_encode(struct nrf_cloud_obj *const delta_state_obj,
 					       bool accept);
+
+/**
+ * @brief Process a shadow config delta using application-provided callbacks.
+ *
+ * Extracts the "config" object from @p delta_obj, calls @p process_cfg to apply it,
+ * and on rejection (-EBADF) repopulates it via @p add_cfg_data before reinserting it
+ * into @p delta_obj so the caller can send a shadow response.
+ *
+ * @param[in,out] delta_obj    The "state" object from a shadow delta.
+ * @param[in]     process_cfg  Callback to apply the received config; returns -EBADF to reject.
+ * @param[in]     add_cfg_data Callback to populate a replacement config object on rejection.
+ *
+ * @retval 0        Config applied successfully.
+ * @retval -EINVAL  Invalid parameter.
+ * @retval -ENOMSG  No config found in delta.
+ * @retval -ENOMEM  Failed to reconstruct delta object.
+ */
+int nrf_cloud_shadow_config_delta_process(struct nrf_cloud_obj *const delta_obj,
+					  int (*process_cfg)(struct nrf_cloud_obj *cfg_obj),
+					  int (*add_cfg_data)(struct nrf_cloud_obj *cfg_obj));
 
 /** @} */
 

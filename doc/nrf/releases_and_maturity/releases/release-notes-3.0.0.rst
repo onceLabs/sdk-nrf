@@ -143,7 +143,7 @@ See the following documentation for an overview of which modem firmware versions
 * `Modem firmware compatibility matrix for the nRF9160 SoC`_
 
 Use the latest version of the `Programmer app`_ of `nRF Connect for Desktop`_ to update the modem firmware.
-See the `Programming nRF91 Series DK firmware` page for instructions.
+See the `Programming nRF91 Series DK firmware`_ page for instructions.
 
 Modem-related libraries and versions
 ====================================
@@ -255,7 +255,7 @@ Developing with nRF54L Series
 
 * Added:
 
-  * HMAC SHA-256 with a 128-bit key type to KMU, as detailed in the :ref:`ug_nrf54l_crypto_kmu_supported_key_types` documentation section.
+  * HMAC SHA-256 with a 128-bit key type to KMU, as detailed in the :ref:`ug_kmu_guides_supported_key_types` documentation section.
   * A workaround for nRF54L15 Errata 30.
     Use ``CONFIG_CLOCK_CONTROL_NRF_HF_CALIBRATION=y`` to explicitly activate the workaround.
     A consequence of activating the workaround might be increased power consumption due to periodic CPU wake-up, so use it only if errata conditions are met.
@@ -459,15 +459,15 @@ Matter bridge
 nRF5340 Audio
 -------------
 
-* Added more information on new :ref:`DNs and QDIDs <nrf5340_audio_dns_and_qdids>`.
+* Added more information on new :ref:`DNs and QDIDs <nrf_audio_dns_and_qdids>`.
 
 * Updated:
 
-  * The documentation for :ref:`nrf53_audio_app_building` with cross-links and additional information.
+  * The documentation for :ref:`nrf_audio_app_building` with cross-links and additional information.
   * The :file:`buildprog.py` script is an app-specific script for building and programming multiple kits and cores with various audio application configurations.
     The script will be deprecated in a future release.
     The audio applications will gradually shift to using only standard tools for building and programming development kits.
-  * The :ref:`nRF5340 Audio application\'s <nrf53_audio_app>` :ref:`script for building and programming <nrf53_audio_app_building_script>` now builds into a directory for each transport, device type, core, and version combination.
+  * The :ref:`nRF Audio application\'s <nrf_audio_app>` :ref:`script for building and programming <nrf_audio_app_building_script>` now builds into a directory for each transport, device type, core, and version combination.
   * The build system to use overlay files for each of the four applications instead of using :file:`Kconfig.default`.
   * The :file:`buildprog.py` script to demand argument ``--transport`` to set either ``unicast`` or ``broadcast``.
 
@@ -501,7 +501,7 @@ nRF Desktop
 
 * Updated:
 
-  * RTT (:kconfig:option:`CONFIG_USE_SEGGER_RTT`) is disabled in the MCUboot configuration of the nRF52840 DK (`mcuboot_smp` file suffix).
+  * RTT (:kconfig:option:`CONFIG_USE_SEGGER_RTT`) is disabled in the MCUboot configuration of the nRF52840 DK (``mcuboot_smp`` file suffix).
     Using RTT for logs in both the application and the bootloader leads to crashes.
     The MCUboot bootloader provides logs over UART.
   * The :ref:`nrf_desktop_failsafe` to use the Zephyr :ref:`zephyr:hwinfo_api` driver for getting and clearing the reset reason information (see the :c:func:`hwinfo_get_reset_cause` and :c:func:`hwinfo_clear_reset_cause` functions).
@@ -655,7 +655,7 @@ Bluetooth samples
 
 * :ref:`peripheral_hids_keyboard` sample:
 
-  * Fixed the issue with the :kconfig:option:`CONFIG_NFC_OOB_PAIRING` Kconfig option that is defined at the sample level and could not be enabled due to the unmet dependency on the :kconfig:option:`CONFIG_HAS_HW_NRF_NFCT` Kconfig option.
+  * Fixed the issue with the ``CONFIG_NFC_OOB_PAIRING`` Kconfig option that is defined at the sample level and could not be enabled due to the unmet dependency on the :kconfig:option:`CONFIG_HAS_HW_NRF_NFCT` Kconfig option.
     The issue is resolved by enabling the ``nfct`` node in the sample devicetree configuration, which sets the :kconfig:option:`CONFIG_HAS_HW_NRF_NFCT` Kconfig option to the expected value.
 
 * :ref:`power_profiling` sample:
@@ -773,8 +773,8 @@ Cellular samples
   * :ref:`lwm2m_carrier`
   * :ref:`lwm2m_client`
   * :ref:`modem_shell_application`
-  * :ref:`nrf_cloud_multi_service`
-  * :ref:`nrf_cloud_rest_fota`
+  * nRF Cloud multi-service
+  * nRF Cloud REST FOTA sample
 
 * :ref:`modem_shell_application` sample:
 
@@ -782,7 +782,7 @@ Cellular samples
   * Removed the ``CONFIG_MOSH_LINK`` Kconfig option.
     The link control functionality is now always enabled and cannot be disabled.
 
-* :ref:`nrf_cloud_multi_service` sample:
+* nRF Cloud multi-service sample:
 
   * Fixed:
 
@@ -1069,7 +1069,7 @@ Bluetooth libraries and services
       For details, see the NCSDK-32268 known issue in the :ref:`known_issues` page.
     * A new function :c:func:`bt_fast_pair_fmdn_is_provisioned` for the FMDN extension API.
       This function can be used to synchronously check the current FMDN provisioning state.
-      For more details, see the :ref:`ug_bt_fast_pair_gatt_service_fmdn_info_callbacks_provisioning_state` section in the Fast Pair integration guide.
+      For more details, see the :ref:`ug_bt_fast_pair_gatt_service_fhn_info_callbacks_provisioning_state` section in the Fast Pair integration guide.
 
   * Updated:
 
@@ -1081,7 +1081,7 @@ Bluetooth libraries and services
     * The automatically generated ``bt_fast_pair`` partition definition (in the :file:`subsys/partition_manager/pm.yml.bt_fast_pair` file) to work correctly when building with TF-M.
     * The behavior of the :c:member:`bt_fast_pair_fmdn_info_cb.provisioning_state_changed` callback.
       The callback no longer reports the initial provisioning state after the Fast Pair subsystem is enabled with the :c:func:`bt_fast_pair_enable` function call.
-      See the :ref:`migration guide <migration_3.0_recommended>` for mandatory changes and the :ref:`ug_bt_fast_pair_gatt_service_fmdn_info_callbacks_provisioning_state` section in the Fast Pair integration guide for the description on how to track the FMDN provisioning state with the new approach.
+      See the :ref:`migration guide <migration_3.0_recommended>` for mandatory changes and the :ref:`ug_bt_fast_pair_gatt_service_fhn_info_callbacks_provisioning_state` section in the Fast Pair integration guide for the description on how to track the FMDN provisioning state with the new approach.
 
   * Removed the sysbuild control over the :kconfig:option:`CONFIG_BT_FAST_PAIR` Kconfig option that is defined in the main (default) image.
     Sysbuild no longer sets the value of this Kconfig option.
@@ -1164,7 +1164,7 @@ Modem libraries
 
 * Deprecated the AT parameters library.
 
-* :ref:`pdn_readme` library:
+* PDN library:
 
   * Deprecated the :c:func:`pdn_dynamic_params_get` function.
     Use the new function :c:func:`pdn_dynamic_info_get` instead.
@@ -1308,7 +1308,7 @@ Google Fast Pair integration
 
   * The :ref:`ug_bt_fast_pair_provisioning_register_hex_generation` section that describes how to generate the hex file with the Fast Pair provisioning data.
   * The :ref:`ug_bt_fast_pair_prerequisite_ops_kconfig` section to align it with recent changes in the sysbuild configuration for Fast Pair.
-  * The :ref:`ug_bt_fast_pair_gatt_service_fmdn_info_callbacks_provisioning_state` section with changes to the FMDN API elements that are used for tracking of the FMDN provisioning state.
+  * The :ref:`ug_bt_fast_pair_gatt_service_fhn_info_callbacks_provisioning_state` section with changes to the FMDN API elements that are used for tracking of the FMDN provisioning state.
 
 Memfault integration
 --------------------
@@ -1426,6 +1426,6 @@ Documentation
     The part about connecting the prototyping platform to nRF Cloud is now a standalone :ref:`thingy91_connect_to_cloud` page in the :ref:`thingy91_ug_intro` section.
   * The standalone page for getting started with the nRF9160 DK.
     This page has been replaced by the `Quick Start app`_ that supports the nRF9160 DK.
-    The content about connecting the DK to nRF Cloud is now a standalone :ref:`nrf9160_gs_connecting_dk_to_cloud` page in the :ref:`ug_nrf9160` section.
+    The content about connecting the DK to nRF Cloud is now a standalone :ref:`nrf91_gs_connecting_dk_to_cloud` page in the :ref:`ug_nrf9160` section.
   * The guide about migrating from Secure Partition Manager to Trusted Firmware-M (Secure Partition manager was removed in the |NCS| v2.1.0 release).
     If you still need to migrate, see the `information in the nRF Connect SDK v2.0.0 documentation <Migrating from Secure Partition Manager to Trusted Firmware-M_>`_.

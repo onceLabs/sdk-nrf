@@ -13,12 +13,14 @@ tests:
       - nrf54l15dk/nrf54l15/cpuapp
       - nrf54l15dk/nrf54l15/cpuapp/ns
       - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
     integration_platforms:
-      - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
     extra_args: CONFIG_NRFX_TIMER=y
   drivers.audio.pdm_loopback.nrf54lm20.1000khz:
     platform_allow:
       - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
     extra_args:
       - CONFIG_NRFX_TIMER=y
       - CONFIG_TEST_PDM_SAMPLING_RATE=20000
@@ -27,8 +29,9 @@ tests:
       - nrf54l15dk/nrf54l15/cpuapp
       - nrf54l15dk/nrf54l15/cpuapp/ns
       - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
     integration_platforms:
-      - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
     extra_args:
       - CONFIG_NRFX_TIMER=y
       - CONFIG_TEST_PDM_SAMPLING_RATE=16000
@@ -38,8 +41,9 @@ tests:
       - nrf54l15dk/nrf54l15/cpuapp
       - nrf54l15dk/nrf54l15/cpuapp/ns
       - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
     integration_platforms:
-      - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
     extra_args:
       - CONFIG_NRFX_TIMER=y
       - CONFIG_TEST_PDM_SAMPLING_RATE=32000
@@ -47,6 +51,7 @@ tests:
   drivers.audio.pdm_loopback.nrf54lm20.aclk.1000khz:
     platform_allow:
       - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
     extra_args:
       - CONFIG_NRFX_TIMER=y
       - CONFIG_TEST_PDM_SAMPLING_RATE=20000
@@ -54,6 +59,7 @@ tests:
   drivers.audio.pdm_loopback.nrf54lm20.aclk.1280khz:
     platform_allow:
       - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
     extra_args:
       - CONFIG_NRFX_TIMER=y
       - CONFIG_TEST_PDM_SAMPLING_RATE=16000
@@ -62,6 +68,7 @@ tests:
   drivers.audio.pdm_loopback.nrf54lm20.aclk.1600khz:
     platform_allow:
       - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
     extra_args:
       - CONFIG_NRFX_TIMER=y
       - CONFIG_TEST_PDM_SAMPLING_RATE=32000
@@ -70,6 +77,7 @@ tests:
   drivers.audio.pdm_loopback.nrf54h20.1000khz:
     platform_allow:
       - nrf54h20dk/nrf54h20/cpuapp
+      - nrf9251dk/nrf9251/cpuapp
     extra_args:
       - CONFIG_NRFX_TIMER=y
       - CONFIG_TEST_PDM_SAMPLING_TIME=10
@@ -77,6 +85,7 @@ tests:
   drivers.audio.pdm_loopback.nrf54h20.1600khz:
     platform_allow:
       - nrf54h20dk/nrf54h20/cpuapp
+      - nrf9251dk/nrf9251/cpuapp
     extra_args:
       - CONFIG_NRFX_TIMER=y
       - CONFIG_TEST_PDM_SAMPLING_RATE=16000
@@ -105,34 +114,57 @@ tests:
       - CONFIG_CLOCK_CONTROL=y
       - CONFIG_TEST_USE_DMM=y
       - DTC_OVERLAY_FILE="boards/nrf54h20dk_nrf54h20_cpuapp_audiopll_48k.overlay"
+  drivers.audio.pdm_loopback.nrf9251.audiopll.44k1hz:
+    platform_allow:
+      - nrf9251dk/nrf9251/cpuapp
+    extra_args:
+      - CONFIG_NRFX_TIMER=y
+      - CONFIG_TEST_PDM_SAMPLING_RATE=44100
+      - CONFIG_TEST_PDM_EXPECTED_FREQUENCY=1411200
+      - CONFIG_TEST_PDM_SAMPLING_TIME=10
+      - CONFIG_CLOCK_CONTROL=y
+      - CONFIG_TEST_USE_DMM=y
+      - DTC_OVERLAY_FILE="boards/nrf9251dk_nrf9251_cpuapp_audiopll_44k1.overlay"
+  drivers.audio.pdm_loopback.nrf9251.audiopll.48khz:
+    platform_allow:
+      - nrf9251dk/nrf9251/cpuapp
+    extra_args:
+      - CONFIG_NRFX_TIMER=y
+      - CONFIG_TEST_PDM_SAMPLING_RATE=48000
+      - CONFIG_TEST_PDM_EXPECTED_FREQUENCY=1536000
+      - CONFIG_TEST_PDM_SAMPLING_TIME=10
+      - CONFIG_CLOCK_CONTROL=y
+      - CONFIG_TEST_USE_DMM=y
+      - DTC_OVERLAY_FILE="boards/nrf9251dk_nrf9251_cpuapp_audiopll_48k.overlay"
   drivers.audio.pdm_loopback.nrf54h20.no_dmm:
     platform_allow:
       - nrf54h20dk/nrf54h20/cpuapp
+      - nrf9251dk/nrf9251/cpuapp
     extra_args:
       - CONFIG_NRFX_TIMER=y
       - CONFIG_TEST_PDM_SAMPLING_TIME=10
   drivers.audio.pdm_loopback.nrf7120.1280khz:
     platform_allow:
-      - nrf7120pdk/nrf7120/cpuapp
+      - nrf7120dk/nrf7120/cpuapp
     extra_args:
       - CONFIG_NRFX_TIMER=y
       - CONFIG_TEST_PDM_SAMPLING_RATE=16000
       - CONFIG_TEST_PDM_EXPECTED_FREQUENCY=1280000
   drivers.audio.pdm_loopback.nrf7120.auxpll.44k1hz:
     platform_allow:
-      - nrf7120pdk/nrf7120/cpuapp
+      - nrf7120dk/nrf7120/cpuapp
     extra_args:
       - CONFIG_NRFX_TIMER=y
       - CONFIG_TEST_PDM_SAMPLING_RATE=44100
       - CONFIG_TEST_PDM_EXPECTED_FREQUENCY=1411200
       - CONFIG_CLOCK_CONTROL=y
-      - DTC_OVERLAY_FILE="boards/nrf7120pdk_nrf7120_cpuapp_audio_auxpll_44k1hz.overlay"
+      - DTC_OVERLAY_FILE="boards/nrf7120dk_nrf7120_cpuapp_audio_auxpll_44k1hz.overlay"
   drivers.audio.pdm_loopback.nrf7120.auxpll.48khz:
     platform_allow:
-      - nrf7120pdk/nrf7120/cpuapp
+      - nrf7120dk/nrf7120/cpuapp
     extra_args:
       - CONFIG_NRFX_TIMER=y
       - CONFIG_TEST_PDM_SAMPLING_RATE=48000
       - CONFIG_TEST_PDM_EXPECTED_FREQUENCY=1536000
       - CONFIG_CLOCK_CONTROL=y
-      - DTC_OVERLAY_FILE="boards/nrf7120pdk_nrf7120_cpuapp_audio_auxpll_48khz.overlay"
+      - DTC_OVERLAY_FILE="boards/nrf7120dk_nrf7120_cpuapp_audio_auxpll_48khz.overlay"

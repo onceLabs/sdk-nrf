@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
  */
 
+#include <samples/matter/nrf54lm20_cpuapp_partitions.dtsi>
+
 / {
 	chosen {
 		nordic,pm-ext-flash = &mx25r64;
@@ -23,7 +25,6 @@
 		};
 	};
 };
-
 
 &pwm20 {
 	status = "okay";

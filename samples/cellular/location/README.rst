@@ -19,10 +19,11 @@ The sample supports the following development kits:
 
 .. include:: /includes/tfm.txt
 
-See also the requirements in :ref:`lib_location` library document.
+The sample requires an `nRF Cloud`_ account.
+Your device must be onboarded to nRF Cloud.
+If it is not, follow the instructions in :ref:`Device on-boarding <location_onboarding>`.
 
-.. note::
-   .. include:: /includes/nrf_cloud_rest_sample_requirements.txt
+See also the requirements in :ref:`lib_location` library document.
 
 Overview
 ********
@@ -35,6 +36,15 @@ Configuration
 *************
 
 |config|
+
+.. _location_onboarding:
+
+Setup
+=====
+
+You must onboard your device to nRF Cloud for this sample to function.
+You only need to do this once for each device.
+To onboard your device, install `nRF Cloud Utils`_ and follow the instructions in the README.
 
 Additional configuration
 ========================

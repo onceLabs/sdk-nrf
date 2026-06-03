@@ -1,13 +1,13 @@
 [lint.per-file-ignores]
-"./applications/nrf5340_audio/tools/buildprog/buildprog.py" = [
+"./applications/nrf_audio/tools/buildprog/buildprog.py" = [
     "E501",     # https://docs.astral.sh/ruff/rules/line-too-long
     "I001",     # https://docs.astral.sh/ruff/rules/unsorted-imports
 ]
-"./applications/nrf5340_audio/tools/buildprog/nrf5340_audio_dk_devices.py" = [
+"./applications/nrf_audio/tools/buildprog/nrf5340_audio_dk_devices.py" = [
     "UP006",    # https://docs.astral.sh/ruff/rules/non-pep585-annotation
     "UP035",    # https://docs.astral.sh/ruff/rules/deprecated-import
 ]
-"./applications/nrf5340_audio/tools/buildprog/program.py" = [
+"./applications/nrf_audio/tools/buildprog/program.py" = [
     "E501",     # https://docs.astral.sh/ruff/rules/line-too-long
     "I001",     # https://docs.astral.sh/ruff/rules/unsorted-imports
     "SIM103",   # https://docs.astral.sh/ruff/rules/needless-bool
@@ -89,11 +89,6 @@
     "UP006",    # https://docs.astral.sh/ruff/rules/non-pep585-annotation
     "UP007",    # https://docs.astral.sh/ruff/rules/non-pep604-annotation
     "UP035",    # https://docs.astral.sh/ruff/rules/deprecated-import
-]
-"./doc/_zoomin/footer_patch.py" = [
-    "F541",     # https://docs.astral.sh/ruff/rules/f-string-missing-placeholders
-    "I001",     # https://docs.astral.sh/ruff/rules/unsorted-imports
-    "UP015",    # https://docs.astral.sh/ruff/rules/redundant-open-modes
 ]
 "./doc/internal/conf.py" = [
     "E402",     # https://docs.astral.sh/ruff/rules/module-import-not-at-top-of-file
@@ -694,9 +689,6 @@
     "B905",     # https://docs.astral.sh/ruff/rules/zip-without-explicit-strict
     "I001",     # https://docs.astral.sh/ruff/rules/unsorted-imports
 ]
-"./tests/subsys/kmu/pytest/common.py" = [
-    "I001",     # https://docs.astral.sh/ruff/rules/unsorted-imports
-]
 "./tests/subsys/kmu/pytest/conftest.py" = [
     "I001",     # https://docs.astral.sh/ruff/rules/unsorted-imports
     "UP032",    # https://docs.astral.sh/ruff/rules/f-string
@@ -721,9 +713,9 @@
 ]
 [format]
 exclude = [
-    "./applications/nrf5340_audio/tools/buildprog/buildprog.py",
-    "./applications/nrf5340_audio/tools/buildprog/nrf5340_audio_dk_devices.py",
-    "./applications/nrf5340_audio/tools/buildprog/program.py",
+    "./applications/nrf_audio/tools/buildprog/buildprog.py",
+    "./applications/nrf_audio/tools/buildprog/nrf5340_audio_dk_devices.py",
+    "./applications/nrf_audio/tools/buildprog/program.py",
     "./doc/_extensions/inventory_builder.py",
     "./doc/_extensions/manifest_revisions_table.py",
     "./doc/_extensions/ncs_include/ncs_include.py",
@@ -735,7 +727,6 @@ exclude = [
     "./doc/_scripts/merge_search_indexes.py",
     "./doc/_utils/redirects.py",
     "./doc/_utils/utils.py",
-    "./doc/_zoomin/footer_patch.py",
     "./doc/kconfig/conf.py",
     "./doc/matter/conf.py",
     "./doc/mcuboot/conf.py",
@@ -851,7 +842,6 @@ exclude = [
     "./tests/subsys/bluetooth/mesh/metadata_extraction/verify_metadata.py",
     "./tests/subsys/bootloader/bl_crypto/test_generator.py",
     "./tests/subsys/bootloader/bl_validation_ff_key/generate_ff_key.py",
-    "./tests/subsys/kmu/pytest/common.py",
     "./tests/subsys/kmu/pytest/test_kmu_provision.py",
     "./tests/subsys/kmu/pytest/test_kmu_verify_keys_in_app.py",
     "./tests/subsys/rtt/pytest/test_rtt.py",

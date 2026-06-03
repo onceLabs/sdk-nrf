@@ -158,10 +158,14 @@ class NcsCreateBoard(WestCommand):
 
         # board-level files
         tmpl = TEMPLATE_DIR / series / "pre_dt_board.cmake"
-        shutil.copy(tmpl, out_dir)
+        if tmpl.exists():
+            shutil.copy(tmpl, out_dir)
 
         tmpl = TEMPLATE_DIR / series / "board-pinctrl.dtsi"
         shutil.copy(tmpl, out_dir / f"{ input['board'] }-pinctrl.dtsi")
+
+        tmpl = TEMPLATE_DIR / series / "Kconfig.sysbuild"
+        shutil.copy(tmpl, out_dir)
 
         tmpl = env.get_template("board.cmake.jinja2")
         with open(out_dir / "board.cmake", "w") as f:
@@ -184,8 +188,8 @@ class NcsCreateBoard(WestCommand):
 
         # nrf53 specific files
         if series == "nrf53":
-            tmpl = env.get_template("board-cpuapp_partitioning.dtsi.jinja2")
-            with open(out_dir / f"{ input['board'] }-cpuapp_partitioning.dtsi", "w") as f:
+            tmpl = env.get_template("board_cpuapp-partitioning.dtsi.jinja2")
+            with open(out_dir / f"{ input['board'] }_cpuapp-partitioning.dtsi", "w") as f:
                 f.write(tmpl.render(config))
 
             tmpl = TEMPLATE_DIR / series / "board-shared_sram.dtsi"

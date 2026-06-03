@@ -10,8 +10,33 @@
 #include <zephyr/kernel.h>
 #include <zephyr/logging/log.h>
 #include <bl_storage.h>
+#ifdef CONFIG_SB_LCS_AWARE
+#include <nrf_lcs/nrf_lcs.h>
+#endif
 
 LOG_MODULE_REGISTER(bl_validation, CONFIG_SECURE_BOOT_VALIDATION_LOG_LEVEL);
+
+/* Firmware image contains header, that precedes executable code;
+ * fw_info is placed within image at CONFIG_FW_INFO_OFFSET from the
+ * beginning of executable code. This means that within firmware image
+ * the fw_info is not placed at CONFIG_FW_INFO_OFFSET but at
+ * CONFIG_FW_INFO_OFFSET + CONFIG_ROM_START_OFFSET, where
+ * CONFIG_ROM_START_OFFSET is set for the firmware build.
+ * The CONFIG_ROM_START_OFFSET of bootloader is not the same, so we
+ * can not use it, and instead we use CONFIG_SB_IMAGE_BOOT_OFFSET,
+ * which is supposed to be passed the same value as CONFIG_ROM_START_OFFSET
+ * of firmware or Partition Manager padding, which is equivalent of
+ * reserved header space.
+ */
+#if USE_PARTITION_MANAGER
+#define FIRMWARE_HEADER_SKIP	0
+#else
+#if CONFIG_MCUBOOT_MCUBOOT_IMAGE_NUMBER == -1
+#define FIRMWARE_HEADER_SKIP	0
+#else
+#define FIRMWARE_HEADER_SKIP	CONFIG_SB_IMAGE_BOOT_OFFSET
+#endif
+#endif
 
 #ifdef CONFIG_SB_MONOTONIC_COUNTER_ROLLBACK_PROTECTION
 /* The 15 bit version is encoded into the most significant bits of
@@ -121,8 +146,37 @@ bool bl_validate_firmware(uint32_t fw_dst_address, uint32_t fw_src_address)
 #include <bl_crypto.h>
 #include "bl_validation_internal.h"
 
+/* We keep the S0/S1 nomenclature, regardless of core, but partition S0/S1
+ * targets differs. Below configuration, currently, addresses nRF5340
+ * network core.
+ */
 #if USE_PARTITION_MANAGER
 #include <pm_config.h>
+#ifdef CONFIG_SOC_NRF5340_CPUNET
+/* When running on nRF5340 CPUNET, then S0 is actually application and
+ * there is no S1 slot.
+ */
+#define S0_SIZE		PM_APP_SIZE
+#else
+/* At this point the below covers anything that is not CONFIG_SOC_NRF5340_CPUNET
+ */
+#define S0_SIZE		PM_S0_SIZE
+#define S1_SIZE		PM_S1_SIZE
+#endif
+
+#else /* USE_PARTITION_MANAGER */
+/* DTS Partitions */
+#include <zephyr/storage/flash_map.h>
+#define S0_SIZE		PARTITION_SIZE(s0_partition)
+
+#if !defined(CONFIG_SOC_NRF5340_CPUNET)
+/* Same as described for PM, above, except that this time we use DTS partition labels */
+#define	S1_SIZE		PARTITION_SIZE(s1_partition)
+#endif
+#endif
+
+#ifdef CONFIG_SB_VALIDATION_INFO_TOTAL_SIZE_CHECK
+BUILD_ASSERT(S0_SIZE == S1_SIZE, "B0's slots aren't the same size.");
 #endif
 
 struct __packed fw_validation_info {
@@ -276,8 +330,8 @@ static bool validate_signature(const uint32_t fw_src_address, const uint32_t fw_
 		int retval = rot_verify(fw_val_info->public_key,
 					key_data,
 					fw_val_info->signature,
-					(const uint8_t *)fw_src_address,
-					fw_size);
+					(const uint8_t *)fw_src_address + FIRMWARE_HEADER_SKIP,
+					fw_size - FIRMWARE_HEADER_SKIP);
 
 		if (retval == 0) {
 			for (uint32_t i = 0; i < key_data_idx; i++) {
@@ -305,8 +359,8 @@ static bool validate_signature(const uint32_t fw_src_address, const uint32_t fw_
 	}
 #else
 	int retval = rot_verify(NULL, NULL, fw_val_info->signature,
-				(const uint8_t *)fw_src_address,
-				fw_size);
+				(const uint8_t *)fw_src_address + FIRMWARE_HEADER_SKIP,
+				fw_size - FIRMWARE_HEADER_SKIP);
 
 	if (retval == 0) {
 		LOG_INF("Firmware signature verified.");
@@ -321,9 +375,10 @@ static bool validate_signature(const uint32_t fw_src_address, const uint32_t fw_
 	}
 	return false;
 }
+#endif
 
-
-#elif defined(CONFIG_SB_VALIDATE_FW_HASH)
+#if defined(CONFIG_SB_VALIDATE_FW_HASH) || (defined(CONFIG_SB_LCS_AWARE) && \
+    defined(SB_VALIDATION_STRUCT_HAS_HASH))
 static bool validate_hash(const uint32_t fw_src_address, const uint32_t fw_size,
 			  const struct fw_validation_info *fw_val_info,
 			  bool external)
@@ -394,7 +449,7 @@ static bool validate_firmware(uint32_t fw_dst_address, uint32_t fw_src_address,
 		return false;
 	}
 
-	if (fw_info_find(fw_src_address) != fwinfo) {
+	if (fw_info_find(fw_src_address + FIRMWARE_HEADER_SKIP) != fwinfo) {
 		if (!external) {
 			LOG_ERR("Firmware info doesn't point to itself.");
 		}
@@ -438,10 +493,8 @@ static bool validate_firmware(uint32_t fw_dst_address, uint32_t fw_src_address,
 	}
 #endif /* CONFIG_SB_MONOTONIC_COUNTER_ROLLBACK_PROTECTION */
 
-#if defined(PM_S0_SIZE) && defined(PM_S1_SIZE)
-	BUILD_ASSERT(PM_S0_SIZE == PM_S1_SIZE,
-		"B0's slots aren't the same size. Check pm.yml.");
-	if ((fwinfo->size > (PM_S0_SIZE))
+#ifdef CONFIG_SB_VALIDATION_INFO_TOTAL_SIZE_CHECK
+	if ((fwinfo->size > (S0_SIZE))
 		|| (fwinfo->total_size > fwinfo->size)) {
 		if (!external) {
 			LOG_ERR("Invalid size or total_size in firmware info.");
@@ -487,7 +540,10 @@ static bool validate_firmware(uint32_t fw_dst_address, uint32_t fw_src_address,
 		return false;
 	}
 
-	if (fw_val_info->address != fwinfo->address) {
+	/* Check if boot address from fw_validation_info matches boot address
+	 * from fw_info.
+	 */
+	if (fw_val_info->address != fwinfo->boot_address) {
 		if (!external) {
 			LOG_ERR("Validation info doesn't belong to this firmware.");
 		}
@@ -495,6 +551,18 @@ static bool validate_firmware(uint32_t fw_dst_address, uint32_t fw_src_address,
 	}
 
 #if defined(CONFIG_SB_VALIDATE_FW_SIGNATURE)
+#if defined(CONFIG_SB_LCS_AWARE)
+	if (nrf_lcs_get() == NRF_LCS_ASSEMBLY_AND_TEST) {
+		LOG_WRN("Device is in ASSEMBLY_AND_TEST, skipping signature validation.");
+#ifdef SB_VALIDATION_STRUCT_HAS_HASH
+		return validate_hash(fw_src_address, fwinfo->size, fw_val_info,
+					external);
+#else
+		LOG_ERR("Hash unavailable. Accepting firmware without validation.");
+		return true;
+#endif /* SB_VALIDATION_STRUCT_HAS_HASH */
+	}
+#endif
 	return validate_signature(fw_src_address, fwinfo->size, fw_val_info,
 				external);
 #elif defined(CONFIG_SB_VALIDATE_FW_HASH)
@@ -505,11 +573,12 @@ static bool validate_firmware(uint32_t fw_dst_address, uint32_t fw_src_address,
 #endif
 }
 
-
 bool bl_validate_firmware(uint32_t fw_dst_address, uint32_t fw_src_address)
 {
+	const uint32_t fw_info_offset = fw_src_address + FIRMWARE_HEADER_SKIP;
+
 	return validate_firmware(fw_dst_address, fw_src_address,
-				fw_info_find(fw_src_address), true);
+				fw_info_find(fw_info_offset), true);
 }
 
 

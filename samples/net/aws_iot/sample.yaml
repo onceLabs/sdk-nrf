@@ -13,10 +13,10 @@ tests:
       - nrf9160dk/nrf9160/ns
       - nrf9161dk/nrf9161/ns
       - nrf9151dk/nrf9151/ns
-      - thingy91/nrf9160/ns
       - thingy91x/nrf9151/ns
       - nrf7002dk/nrf5340/cpuapp/ns
       - native_sim
+      - nrf7120dk/nrf7120/cpuapp/ns
     platform_allow:
       - nrf9160dk/nrf9160/ns
       - nrf9161dk/nrf9161/ns
@@ -25,6 +25,7 @@ tests:
       - thingy91x/nrf9151/ns
       - nrf7002dk/nrf5340/cpuapp/ns
       - native_sim
+      - nrf7120dk/nrf7120/cpuapp/ns
   sample.net.aws_iot.nrf54l15.wifi:
     sysbuild: true
     tags:
@@ -65,7 +66,9 @@ tests:
     build_on_all: true
     integration_platforms:
       - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
     platform_allow:
       - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
     extra_args:
       - aws_iot_SHIELD="nrf7002eb2"

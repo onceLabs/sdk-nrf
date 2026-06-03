@@ -1,8 +1,8 @@
 .. _ug_nrf54h20_ironside_se_secure_storage:
 .. _ug_nrf54h20_ironside_secure_storage:
 
-Secure storage
-##############
+Configuring secure storage
+##########################
 
 .. contents::
    :local:
@@ -45,7 +45,7 @@ Access control
 --------------
 
 * *Domain Isolation*: Secure storage regions are not accessible by local domains directly.
-* *Ironside Exclusive Access*: Only the |ISE| can access the secure storage regions.
+* *IronSide Exclusive Access*: Only the |ISE| can access the secure storage regions.
 * *Domain Separation*: Each local domain can only access its own secure storage data, ensuring isolation between different domains.
 
 Data protection

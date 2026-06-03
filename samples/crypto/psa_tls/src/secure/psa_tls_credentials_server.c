@@ -5,15 +5,12 @@
  */
 
 #include <zephyr/logging/log.h>
-LOG_MODULE_REGISTER(psa_tls_credentials_server_secure);
-
-#include <nrfx.h>
-#include <zephyr/kernel.h>
-#include <zephyr/linker/sections.h>
 #include <zephyr/net/tls_credentials.h>
-#include "psa_tls_credentials.h"
-#include "certificate.h"
 
+#include <psa_tls_credentials.h>
+#include <certificate.h>
+
+LOG_MODULE_REGISTER(psa_tls_credentials_server_secure);
 
 /** @brief Function for registering the server certificate and
  * server private key for the TLS handshake.
@@ -23,7 +20,7 @@ int tls_set_credentials(void)
 	LOG_INF("Registering Server certificate and key");
 
 	int err = tls_credential_add(SERVER_CERTIFICATE_TAG,
-				     TLS_CREDENTIAL_SERVER_CERTIFICATE,
+				     TLS_CREDENTIAL_PUBLIC_CERTIFICATE,
 				     server_certificate,
 				     sizeof(server_certificate));
 	if (err < 0) {

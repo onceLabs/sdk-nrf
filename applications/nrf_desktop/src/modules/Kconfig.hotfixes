@@ -9,7 +9,7 @@ menu "Hotfix set"
 config DESKTOP_HFCLK_LOCK_ENABLE
 	bool "Keep HF clock enabled [DEPRECATED]"
 	depends on CAF_BLE_USE_LLPM
-	depends on !SOC_SERIES_NRF54HX
+	depends on !SOC_SERIES_NRF54H
 	select DEPRECATED
 	help
 	  The HF clock needs to be enabled during data transmission over BLE.
@@ -37,17 +37,12 @@ config DESKTOP_HFCLK_LOCK_ENABLE
 
 config DESKTOP_CONSTLAT_ENABLE
 	bool "Constant latency interrupts"
-	depends on !SOC_SERIES_NRF54LX
-	depends on !SOC_SERIES_NRF54HX
+	depends on !SOC_SERIES_NRF54H
 	select NRFX_POWER
 	help
 	  When enabled, the SoC uses configuration for constant latency
 	  interrupts. This reduces interrupt propagation time but increases
 	  power consumption.
-
-	  Currently, the nRF54L Series SoCs do not support the nrfx POWER driver
-	  (CONFIG_NRFX_POWER). Because of that, the hotfix cannot be used by
-	  these SoCs.
 
 	  nRF54H Series SoCs do not enable constant latency interrupts through
 	  the nrfx POWER driver. This SoC series is currently not supported

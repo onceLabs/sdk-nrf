@@ -109,12 +109,14 @@ int nrf_cloud_print_details(void)
 	const char *download_protocol;
 	char buf[100];
 
+#if !defined(CONFIG_DECT)
 	err = nrf_cloud_get_imei(buf, sizeof(buf));
 	if (!err) {
 		LOG_INF("IMEI:      %s", buf);
 	} else if (err != -ENOTSUP) {
 		LOG_ERR("Error requesting the IMEI: %d", err);
 	}
+#endif
 	err = nrf_cloud_get_uuid(buf, sizeof(buf));
 	if (!err) {
 		LOG_INF("UUID:      %s", buf);
@@ -134,9 +136,6 @@ int nrf_cloud_print_details(void)
 #elif defined(CONFIG_NRF_CLOUD_COAP)
 	protocol = "CoAP";
 	host_name = CONFIG_NRF_CLOUD_COAP_SERVER_HOSTNAME;
-#elif defined(CONFIG_NRF_CLOUD_REST)
-	protocol = "REST";
-	host_name = CONFIG_NRF_CLOUD_REST_HOST_NAME;
 #endif
 #if defined(CONFIG_NRF_CLOUD_COAP_DOWNLOADS)
 	download_protocol = "CoAP";

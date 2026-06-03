@@ -81,9 +81,9 @@ The following table explains some of these differences:
       To use a static SIM card, you may need to instruct the modem to use a specific Access Point Name (APN).
       This can be carried out by setting the following options:
 
-      * :kconfig:option:`CONFIG_PDN_DEFAULTS_OVERRIDE` - Used to override the default PDP context configuration.
+      * :kconfig:option:`CONFIG_LTE_LC_PDN_DEFAULTS_OVERRIDE` - Used to override the default PDP context configuration.
         Set the option to ``y`` to override the default PDP context configuration.
-      * :kconfig:option:`CONFIG_PDN_DEFAULT_APN` - Used for manual configuration of the APN.
+      * :kconfig:option:`CONFIG_LTE_LC_PDN_DEFAULT_APN` - Used for manual configuration of the APN.
         An example is ``apn.example.com``.
 
       To verify that you have properly set up the AP and given a static IP, perform the following:
@@ -121,12 +121,13 @@ To enable TLS, the sample includes pregenerated credentials that are located in 
 Peer verification can be used by building the sample with the :ref:`CONFIG_HTTP_SERVER_SAMPLE_PEER_VERIFICATION_REQUIRE <CONFIG_HTTP_SERVER_SAMPLE_PEER_VERIFICATION_REQUIRE>` Kconfig option, and passing the appropriate credentials when making the HTTP calls.
 These pregenerated credentials work only when you are building for Wi-Fi and running the server on your local Wi-Fi network.
 You need to generate new credentials when building for cellular due to a CN mismatch.
-To generate new credentials, run the following commands:
+To generate new credentials, run the following commands, replacing ``<ip>`` with the static IP address assigned to the device:
 
-      .. code-block:: console
+      .. code-block:: bash
 
          # Generate a new RSA key pair (private key and public key) and create a self-signed X.509 certificate for a server.
-         openssl req -newkey rsa:2048 -nodes -keyout server_private_key.pem -x509 -days 365 -out server_certificate.pem
+         # The -subj and -addext flags set the Common Name (CN) and Subject Alternative Name (SAN) to the server's static IP.
+         openssl req -newkey rsa:2048 -nodes -keyout server_private_key.pem -x509 -days 365 -out server_certificate.pem -subj "/CN=<ip>" -addext "subjectAltName=IP:<ip>"
 
          # Generate a new RSA private key for a client.
          openssl genpkey -algorithm RSA -out client.key
@@ -198,7 +199,7 @@ The sample includes pre-configured configuration files for the development kits 
 * :file:`boards/nrf9151dk_nrf9151_ns.conf` - For the nRF9151 DK.
 * :file:`boards/nrf9161dk_nrf9161_ns.conf` - For the nRF9161 DK.
 * :file:`boards/nrf9160dk_nrf9160_ns.conf` - For the nRF9160 DK.
-* :file:`boards/thingy91_nrf9160_ns.conf` - For the Thingy:91.
+* :file:`boards/nrf7120dk_nrf7120_cpuapp_ns.conf` - For the nRF7120 DK.
 
 Files that are located under the :file:`/boards` folder are automatically merged with the :file:`prj.conf` file when you build for the corresponding target.
 

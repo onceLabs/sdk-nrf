@@ -10,12 +10,9 @@
  *  Warning: This file will be auto-generated in the future.
  */
 
-#include "common.h"
-#include "psa_crypto_core.h"
-#include "psa_crypto_driver_wrappers.h"
-#include <string.h>
-
-#include "mbedtls/platform_util.h"
+#include <tf_psa_crypto_common.h>
+#include <psa_crypto_core.h>
+#include <psa_crypto_driver_wrappers.h>
 
 #if defined(MBEDTLS_PSA_CRYPTO_C)
 
@@ -103,12 +100,21 @@
 #include "oberon_pake.h"
 #endif
 
+#ifdef PSA_NEED_OBERON_XOF_DRIVER
+#include "oberon_xof.h"
+#endif
+
+#ifdef PSA_NEED_OBERON_KEY_WRAP_DRIVER
+#include "oberon_key_wrap.h"
+#endif
+
 #if defined(PSA_CRYPTO_DRIVER_CRACEN)
 #ifndef PSA_CRYPTO_DRIVER_PRESENT
 #define PSA_CRYPTO_DRIVER_PRESENT
 #endif
 #include "cracen_psa.h"
-#include "security/cracen.h"
+#include "cracen_psa_ctr_drbg.h"
+#include "cracen/hardware.h"
 #endif /* PSA_CRYPTO_DRIVER_CRACEN */
 
 /* Include TF-M builtin key driver */
@@ -196,14 +202,14 @@ void psa_driver_wrapper_free(void)
 }
 
 /* Start delegation functions */
-psa_status_t psa_driver_wrapper_sign_message(const psa_key_attributes_t *attributes,
-					     const uint8_t *key_buffer, size_t key_buffer_size,
-					     psa_algorithm_t alg, const uint8_t *input,
-					     size_t input_length, uint8_t *signature,
-					     size_t signature_size, size_t *signature_length)
+psa_status_t psa_driver_wrapper_sign_message_with_context(
+	const psa_key_attributes_t *attributes, const uint8_t *key_buffer, size_t key_buffer_size,
+	psa_algorithm_t alg, const uint8_t *input, size_t input_length, const uint8_t *context,
+	size_t context_length, uint8_t *signature, size_t signature_size, size_t *signature_length)
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
+	psa_key_location_t location =
+		PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
 	switch (location) {
 	case PSA_KEY_LOCATION_LOCAL_STORAGE:
@@ -236,9 +242,9 @@ psa_status_t psa_driver_wrapper_sign_message(const psa_key_attributes_t *attribu
 		}
 #endif /* PSA_NEED_CC3XX_ASYMMETRIC_SIGNATURE_DRIVER */
 #if defined(PSA_NEED_OBERON_ASYMMETRIC_SIGNATURE_DRIVER)
-		status = oberon_sign_message(attributes, key_buffer, key_buffer_size, alg, input,
-					     input_length, signature, signature_size,
-					     signature_length);
+		status = oberon_sign_message_with_context(
+			attributes, key_buffer, key_buffer_size, alg, input, input_length, context,
+			context_length, signature, signature_size, signature_length);
 		/* Declared with fallback == true */
 		if (status != PSA_ERROR_NOT_SUPPORTED) {
 			return status;
@@ -254,18 +260,19 @@ psa_status_t psa_driver_wrapper_sign_message(const psa_key_attributes_t *attribu
 	/* Call back to the core with psa_sign_message_builtin.
 	 * This will in turn forward this to use psa_crypto_driver_wrapper_sign_hash
 	 */
-	return psa_sign_message_builtin(attributes, key_buffer, key_buffer_size, alg, input,
-					input_length, signature, signature_size, signature_length);
+	return psa_sign_message_with_context_builtin(attributes, key_buffer, key_buffer_size, alg,
+						     input, input_length, context, context_length,
+						     signature, signature_size, signature_length);
 }
 
-psa_status_t psa_driver_wrapper_verify_message(const psa_key_attributes_t *attributes,
-					       const uint8_t *key_buffer, size_t key_buffer_size,
-					       psa_algorithm_t alg, const uint8_t *input,
-					       size_t input_length, const uint8_t *signature,
-					       size_t signature_length)
+psa_status_t psa_driver_wrapper_verify_message_with_context(
+	const psa_key_attributes_t *attributes, const uint8_t *key_buffer, size_t key_buffer_size,
+	psa_algorithm_t alg, const uint8_t *input, size_t input_length, const uint8_t *context,
+	size_t context_length, const uint8_t *signature, size_t signature_length)
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
 	switch (location) {
 	case PSA_KEY_LOCATION_LOCAL_STORAGE:
@@ -296,8 +303,9 @@ psa_status_t psa_driver_wrapper_verify_message(const psa_key_attributes_t *attri
 		}
 #endif /* PSA_NEED_CC3XX_ASYMMETRIC_SIGNATURE_DRIVER */
 #if defined(PSA_NEED_OBERON_ASYMMETRIC_SIGNATURE_DRIVER)
-		status = oberon_verify_message(attributes, key_buffer, key_buffer_size, alg, input,
-					       input_length, signature, signature_length);
+		status = oberon_verify_message_with_context(
+			attributes, key_buffer, key_buffer_size, alg, input, input_length, context,
+			context_length, signature, signature_length);
 		/* Declared with fallback == true */
 		if (status != PSA_ERROR_NOT_SUPPORTED) {
 			return status;
@@ -310,25 +318,26 @@ psa_status_t psa_driver_wrapper_verify_message(const psa_key_attributes_t *attri
 		break;
 	}
 
-#if defined(CONFIG_PSA_CORE_LITE)
+#if defined(CONFIG_PSA_CORE_LITE) && !defined(PSA_NEED_OBERON_RSA_ANY_VERIFY)
 	return PSA_ERROR_NOT_SUPPORTED;
 #else
 	/* Call back to the core with psa_verify_message_builtin.
 	 * This will in turn forward this to use psa_crypto_driver_wrapper_verify_hash
 	 */
-	return psa_verify_message_builtin(attributes, key_buffer, key_buffer_size, alg, input,
-					  input_length, signature, signature_length);
+	return psa_verify_message_with_context_builtin(attributes, key_buffer, key_buffer_size, alg,
+						       input, input_length, context, context_length,
+						       signature, signature_length);
 #endif
 }
 
-psa_status_t psa_driver_wrapper_sign_hash(const psa_key_attributes_t *attributes,
-					  const uint8_t *key_buffer, size_t key_buffer_size,
-					  psa_algorithm_t alg, const uint8_t *hash,
-					  size_t hash_length, uint8_t *signature,
-					  size_t signature_size, size_t *signature_length)
+psa_status_t psa_driver_wrapper_sign_hash_with_context(
+	const psa_key_attributes_t *attributes, const uint8_t *key_buffer, size_t key_buffer_size,
+	psa_algorithm_t alg, const uint8_t *hash, size_t hash_length, const uint8_t *context,
+	size_t context_length, uint8_t *signature, size_t signature_size, size_t *signature_length)
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
 	switch (location) {
 	case PSA_KEY_LOCATION_LOCAL_STORAGE:
@@ -360,8 +369,9 @@ psa_status_t psa_driver_wrapper_sign_hash(const psa_key_attributes_t *attributes
 		}
 #endif /* PSA_NEED_CC3XX_ASYMMETRIC_SIGNATURE_DRIVER */
 #if defined(PSA_NEED_OBERON_ASYMMETRIC_SIGNATURE_DRIVER)
-		return oberon_sign_hash(attributes, key_buffer, key_buffer_size, alg, hash,
-					  hash_length, signature, signature_size, signature_length);
+		return oberon_sign_hash_with_context(attributes, key_buffer, key_buffer_size, alg,
+						     hash, hash_length, context, context_length,
+						     signature, signature_size, signature_length);
 #endif /* PSA_NEED_OBERON_ASYMMETRIC_SIGNATURE_DRIVER */
 		/* Fell through, meaning nothing supports this operation */
 		(void)attributes;
@@ -370,6 +380,8 @@ psa_status_t psa_driver_wrapper_sign_hash(const psa_key_attributes_t *attributes
 		(void)alg;
 		(void)hash;
 		(void)hash_length;
+		(void)context;
+		(void)context_length;
 		(void)signature;
 		(void)signature_size;
 		(void)signature_length;
@@ -382,14 +394,14 @@ psa_status_t psa_driver_wrapper_sign_hash(const psa_key_attributes_t *attributes
 	}
 }
 
-psa_status_t psa_driver_wrapper_verify_hash(const psa_key_attributes_t *attributes,
-					    const uint8_t *key_buffer, size_t key_buffer_size,
-					    psa_algorithm_t alg, const uint8_t *hash,
-					    size_t hash_length, const uint8_t *signature,
-					    size_t signature_length)
+psa_status_t psa_driver_wrapper_verify_hash_with_context(
+	const psa_key_attributes_t *attributes, const uint8_t *key_buffer, size_t key_buffer_size,
+	psa_algorithm_t alg, const uint8_t *hash, size_t hash_length, const uint8_t *context,
+	size_t context_length, const uint8_t *signature, size_t signature_length)
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
 	switch (location) {
 	case PSA_KEY_LOCATION_LOCAL_STORAGE:
@@ -424,8 +436,9 @@ psa_status_t psa_driver_wrapper_verify_hash(const psa_key_attributes_t *attribut
 		}
 #endif /* PSA_NEED_CC3XX_ASYMMETRIC_SIGNATURE_DRIVER */
 #if defined(PSA_NEED_OBERON_ASYMMETRIC_SIGNATURE_DRIVER)
-		return oberon_verify_hash(attributes, key_buffer, key_buffer_size, alg, hash,
-					    hash_length, signature, signature_length);
+		return oberon_verify_hash_with_context(attributes, key_buffer, key_buffer_size, alg,
+						       hash, hash_length, context, context_length,
+						       signature, signature_length);
 #endif /* PSA_NEED_OBERON_ASYMMETRIC_SIGNATURE_DRIVER */
 		/* Fell through, meaning nothing supports this operation */
 		(void)attributes;
@@ -434,6 +447,8 @@ psa_status_t psa_driver_wrapper_verify_hash(const psa_key_attributes_t *attribut
 		(void)alg;
 		(void)hash;
 		(void)hash_length;
+		(void)context;
+		(void)context_length;
 		(void)signature;
 		(void)signature_length;
 		return PSA_ERROR_NOT_SUPPORTED;
@@ -461,8 +476,9 @@ psa_driver_wrapper_get_key_buffer_size_from_key_data(const psa_key_attributes_t 
 						     const uint8_t *data, size_t data_length,
 						     size_t *key_buffer_size)
 {
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
-	psa_key_type_t key_type = attributes->type;
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
+	psa_key_type_t key_type = psa_get_key_type(attributes);
 
 	*key_buffer_size = 0;
 	switch (location) {
@@ -499,9 +515,10 @@ psa_driver_wrapper_get_key_buffer_size_from_key_data(const psa_key_attributes_t 
 psa_status_t psa_driver_wrapper_get_key_buffer_size(const psa_key_attributes_t *attributes,
 						    size_t *key_buffer_size)
 {
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
-	psa_key_type_t key_type = attributes->type;
-	size_t key_bits = attributes->bits;
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
+	psa_key_type_t key_type = psa_get_key_type(attributes);
+	size_t key_bits = psa_get_key_bits(attributes);
 
 	*key_buffer_size = 0;
 	switch (location) {
@@ -533,7 +550,8 @@ psa_status_t psa_driver_wrapper_generate_key(const psa_key_attributes_t *attribu
 					     size_t *key_buffer_length)
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
 	switch (location) {
 	case PSA_KEY_LOCATION_LOCAL_STORAGE:
@@ -549,7 +567,7 @@ psa_status_t psa_driver_wrapper_generate_key(const psa_key_attributes_t *attribu
 		}
 #endif /* PSA_CRYPTO_DRIVER_IRONSIDE */
 		/* Transparent drivers are limited to generating asymmetric keys */
-		if (PSA_KEY_TYPE_IS_ASYMMETRIC(attributes->type)) {
+		if (PSA_KEY_TYPE_IS_ASYMMETRIC(psa_get_key_type(attributes))) {
 			/* Cycle through all known transparent accelerators */
 #if defined(PSA_NEED_CRACEN_KEY_MANAGEMENT_DRIVER)
 			status = cracen_generate_key(attributes, key_buffer, key_buffer_size,
@@ -761,7 +779,8 @@ psa_status_t psa_driver_wrapper_get_builtin_key(psa_drv_slot_number_t slot_numbe
 						uint8_t *key_buffer, size_t key_buffer_size,
 						size_t *key_buffer_length)
 {
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
 	switch (location) {
 #if defined(PSA_CRYPTO_DRIVER_IRONSIDE)
@@ -796,7 +815,8 @@ psa_status_t psa_driver_wrapper_copy_key(psa_key_attributes_t *attributes,
 					 uint8_t *target_key_buffer, size_t target_key_buffer_size,
 					 size_t *target_key_buffer_length)
 {
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
 	switch (location) {
 #if defined(PSA_CRYPTO_DRIVER_IRONSIDE)
@@ -805,7 +825,7 @@ psa_status_t psa_driver_wrapper_copy_key(psa_key_attributes_t *attributes,
 					     target_key_buffer, target_key_buffer_size,
 					     target_key_buffer_length);
 #endif
-#if defined(PSA_NEED_CRACEN_KMU_DRIVER)
+#if defined(PSA_NEED_CRACEN_KMU_KEY_COPY)
 	case PSA_KEY_LOCATION_CRACEN_KMU:
 		return cracen_copy_key(attributes, source_key, source_key_length, target_key_buffer,
 				       target_key_buffer_size, target_key_buffer_length);
@@ -826,8 +846,10 @@ psa_status_t psa_driver_wrapper_derive_key(const psa_key_attributes_t *attribute
 					   size_t *key_buffer_length)
 {
 	psa_status_t status = PSA_ERROR_INVALID_ARGUMENT;
+	psa_key_location_t location =
+		PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
-	switch (PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime)) {
+	switch (location) {
 	case PSA_KEY_LOCATION_LOCAL_STORAGE:
 		/* Add cases for transparent drivers here */
 #ifdef PSA_CRYPTO_DRIVER_IRONSIDE
@@ -879,7 +901,8 @@ psa_status_t psa_driver_wrapper_cipher_encrypt(const psa_key_attributes_t *attri
 					       size_t output_size, size_t *output_length)
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
 	switch (location) {
 	case PSA_KEY_LOCATION_LOCAL_STORAGE:
@@ -953,7 +976,8 @@ psa_status_t psa_driver_wrapper_cipher_decrypt(const psa_key_attributes_t *attri
 					       size_t output_size, size_t *output_length)
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
 	switch (location) {
 #if defined(PSA_NEED_CRACEN_KMU_DRIVER)
@@ -1012,7 +1036,8 @@ psa_status_t psa_driver_wrapper_cipher_encrypt_setup(psa_cipher_operation_t *ope
 						     size_t key_buffer_size, psa_algorithm_t alg)
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
 	switch (location) {
 	case PSA_KEY_LOCATION_LOCAL_STORAGE:
@@ -1075,7 +1100,8 @@ psa_status_t psa_driver_wrapper_cipher_decrypt_setup(psa_cipher_operation_t *ope
 						     size_t key_buffer_size, psa_algorithm_t alg)
 {
 	psa_status_t status = PSA_ERROR_INVALID_ARGUMENT;
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
 	switch (location) {
 	case PSA_KEY_LOCATION_LOCAL_STORAGE:
@@ -1225,22 +1251,16 @@ psa_status_t psa_driver_wrapper_cipher_abort(psa_cipher_operation_t *operation)
 #if defined(PSA_NEED_CRACEN_CIPHER_DRIVER)
 	case PSA_CRYPTO_CRACEN_DRIVER_ID:
 		status = cracen_cipher_abort(&operation->ctx.cracen_driver_ctx);
-		mbedtls_platform_zeroize(&operation->ctx.cracen_driver_ctx,
-					 sizeof(operation->ctx.cracen_driver_ctx));
 		return status;
 #endif /* PSA_NEED_CRACEN_CIPHER_DRIVER */
 #if defined(PSA_NEED_CC3XX_CIPHER_DRIVER)
 	case PSA_CRYPTO_CC3XX_DRIVER_ID:
 		status = cc3xx_cipher_abort(&operation->ctx.cc3xx_driver_ctx);
-		mbedtls_platform_zeroize(&operation->ctx.cc3xx_driver_ctx,
-					 sizeof(operation->ctx.cc3xx_driver_ctx));
 		return status;
 #endif /* PSA_NEED_CC3XX_CIPHER_DRIVER */
 #if defined(PSA_NEED_OBERON_CIPHER_DRIVER)
 	case PSA_CRYPTO_OBERON_DRIVER_ID:
 		status = oberon_cipher_abort(&operation->ctx.oberon_driver_ctx);
-		mbedtls_platform_zeroize(&operation->ctx.oberon_driver_ctx,
-					 sizeof(operation->ctx.oberon_driver_ctx));
 		return status;
 #endif /* PSA_NEED_OBERON_CIPHER_DRIVER */
 	default:
@@ -1435,6 +1455,93 @@ psa_status_t psa_driver_wrapper_hash_abort(psa_hash_operation_t *operation)
 	}
 }
 
+/*
+ * XOF functions
+ */
+psa_status_t psa_driver_wrapper_xof_setup(psa_xof_operation_t *operation, psa_algorithm_t alg)
+{
+	psa_status_t status;
+
+#if defined(PSA_NEED_OBERON_XOF_DRIVER)
+	status = oberon_xof_setup(&operation->ctx.oberon_xof_ctx, alg);
+	if (status == PSA_SUCCESS) {
+		operation->id = PSA_CRYPTO_OBERON_DRIVER_ID;
+	}
+	return status;
+#endif /* PSA_NEED_OBERON_XOF_DRIVER */
+
+	(void)status;
+	(void)operation;
+	(void)alg;
+	return PSA_ERROR_NOT_SUPPORTED;
+}
+
+psa_status_t psa_driver_wrapper_xof_set_context(psa_xof_operation_t *operation,
+						const uint8_t *context, size_t context_length)
+{
+	switch (operation->id) {
+
+#if defined(PSA_NEED_OBERON_XOF_DRIVER)
+	case PSA_CRYPTO_OBERON_DRIVER_ID:
+		return oberon_xof_set_context(&operation->ctx.oberon_xof_ctx, context,
+					      context_length);
+#endif /* PSA_NEED_OBERON_XOF_DRIVER */
+
+	default:
+		(void)context;
+		(void)context_length;
+		return PSA_ERROR_BAD_STATE;
+	}
+}
+
+psa_status_t psa_driver_wrapper_xof_update(psa_xof_operation_t *operation, const uint8_t *input,
+					   size_t input_length)
+{
+	switch (operation->id) {
+
+#if defined(PSA_NEED_OBERON_XOF_DRIVER)
+	case PSA_CRYPTO_OBERON_DRIVER_ID:
+		return oberon_xof_update(&operation->ctx.oberon_xof_ctx, input, input_length);
+#endif /* PSA_NEED_OBERON_XOF_DRIVER */
+
+	default:
+		(void)input;
+		(void)input_length;
+		return PSA_ERROR_BAD_STATE;
+	}
+}
+
+psa_status_t psa_driver_wrapper_xof_output(psa_xof_operation_t *operation, uint8_t *output,
+					   size_t output_length)
+{
+	switch (operation->id) {
+
+#if defined(PSA_NEED_OBERON_XOF_DRIVER)
+	case PSA_CRYPTO_OBERON_DRIVER_ID:
+		return oberon_xof_output(&operation->ctx.oberon_xof_ctx, output, output_length);
+#endif /* PSA_NEED_OBERON_XOF_DRIVER */
+
+	default:
+		(void)output;
+		(void)output_length;
+		return PSA_ERROR_BAD_STATE;
+	}
+}
+
+psa_status_t psa_driver_wrapper_xof_abort(psa_xof_operation_t *operation)
+{
+	switch (operation->id) {
+
+#if defined(PSA_NEED_OBERON_XOF_DRIVER)
+	case PSA_CRYPTO_OBERON_DRIVER_ID:
+		return oberon_xof_abort(&operation->ctx.oberon_xof_ctx);
+#endif /* PSA_NEED_OBERON_XOF_DRIVER */
+
+	default:
+		return PSA_SUCCESS;
+	}
+}
+
 psa_status_t psa_driver_wrapper_aead_encrypt(const psa_key_attributes_t *attributes,
 					     const uint8_t *key_buffer, size_t key_buffer_size,
 					     psa_algorithm_t alg, const uint8_t *nonce,
@@ -1445,7 +1552,8 @@ psa_status_t psa_driver_wrapper_aead_encrypt(const psa_key_attributes_t *attribu
 					     size_t *ciphertext_length)
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
 	switch (location) {
 	case PSA_KEY_LOCATION_LOCAL_STORAGE:
@@ -1515,7 +1623,8 @@ psa_status_t psa_driver_wrapper_aead_decrypt(const psa_key_attributes_t *attribu
 					     size_t *plaintext_length)
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
 	switch (location) {
 #if defined(PSA_NEED_CRACEN_AEAD_DRIVER)
@@ -1587,7 +1696,8 @@ psa_status_t psa_driver_wrapper_aead_encrypt_setup(psa_aead_operation_t *operati
 						   size_t key_buffer_size, psa_algorithm_t alg)
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
 	switch (location) {
 	case PSA_KEY_LOCATION_LOCAL_STORAGE:
@@ -1651,7 +1761,8 @@ psa_status_t psa_driver_wrapper_aead_decrypt_setup(psa_aead_operation_t *operati
 						   size_t key_buffer_size, psa_algorithm_t alg)
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
 	switch (location) {
 	case PSA_KEY_LOCATION_LOCAL_STORAGE:
@@ -1917,7 +2028,8 @@ psa_status_t psa_driver_wrapper_mac_compute(const psa_key_attributes_t *attribut
 					    size_t *mac_length)
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
 #if !defined(PSA_WANT_ALG_SHA_1)
 	if (PSA_ALG_HMAC_GET_HASH(alg) == PSA_ALG_SHA_1) {
@@ -1978,7 +2090,8 @@ psa_status_t psa_driver_wrapper_mac_sign_setup(psa_mac_operation_t *operation,
 					       psa_algorithm_t alg)
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
 #if !defined(PSA_WANT_ALG_SHA_1)
 	if (PSA_ALG_HMAC_GET_HASH(alg) == PSA_ALG_SHA_1) {
@@ -2043,7 +2156,8 @@ psa_status_t psa_driver_wrapper_mac_verify_setup(psa_mac_operation_t *operation,
 						 psa_algorithm_t alg)
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
 #if !defined(PSA_WANT_ALG_SHA_1)
 	if (PSA_ALG_HMAC_GET_HASH(alg) == PSA_ALG_SHA_1) {
@@ -2386,8 +2500,8 @@ psa_status_t psa_driver_wrapper_key_agreement(const psa_key_attributes_t *attrib
 					      size_t output_size, size_t *output_length)
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
-
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
 	switch (location) {
 	case PSA_KEY_LOCATION_LOCAL_STORAGE:
@@ -2450,18 +2564,19 @@ psa_status_t psa_driver_wrapper_key_agreement(const psa_key_attributes_t *attrib
 /*
  * Key encapsulation functions.
  */
-psa_status_t psa_driver_wrapper_key_encapsulate(const psa_key_attributes_t *attributes,
-						const uint8_t *key, size_t key_length,
-						psa_algorithm_t alg,
-						const psa_key_attributes_t *output_attributes,
-						uint8_t *output_key, size_t output_key_size,
-						size_t *output_key_length, uint8_t *ciphertext,
-						size_t ciphertext_size, size_t *ciphertext_length)
+psa_status_t psa_driver_wrapper_encapsulate(const psa_key_attributes_t *attributes,
+					    const uint8_t *key, size_t key_length,
+					    psa_algorithm_t alg,
+					    const psa_key_attributes_t *output_attributes,
+					    uint8_t *output_key, size_t output_key_size,
+					    size_t *output_key_length, uint8_t *ciphertext,
+					    size_t ciphertext_size, size_t *ciphertext_length)
 {
-	psa_status_t status;
-	(void)status;
+	psa_status_t status __attribute__((unused));
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
-	switch (PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime)) {
+	switch (location) {
 	case PSA_KEY_LOCATION_LOCAL_STORAGE:
 		/* Add cases for transparent drivers here */
 #ifdef PSA_CRYPTO_DRIVER_IRONSIDE
@@ -2497,18 +2612,19 @@ psa_status_t psa_driver_wrapper_key_encapsulate(const psa_key_attributes_t *attr
 	}
 }
 
-psa_status_t psa_driver_wrapper_key_decapsulate(const psa_key_attributes_t *attributes,
-						const uint8_t *key, size_t key_length,
-						psa_algorithm_t alg, const uint8_t *ciphertext,
-						size_t ciphertext_length,
-						const psa_key_attributes_t *output_attributes,
-						uint8_t *output_key, size_t output_key_size,
-						size_t *output_key_length)
+psa_status_t psa_driver_wrapper_decapsulate(const psa_key_attributes_t *attributes,
+					    const uint8_t *key, size_t key_length,
+					    psa_algorithm_t alg, const uint8_t *ciphertext,
+					    size_t ciphertext_length,
+					    const psa_key_attributes_t *output_attributes,
+					    uint8_t *output_key, size_t output_key_size,
+					    size_t *output_key_length)
 {
-	psa_status_t status;
-	(void)status;
+	psa_status_t status __attribute__((unused));
+	psa_key_location_t location =
+		PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
-	switch (PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime)) {
+	switch (location) {
 	case PSA_KEY_LOCATION_LOCAL_STORAGE:
 		/* Add cases for transparent drivers here */
 #ifdef PSA_CRYPTO_DRIVER_IRONSIDE
@@ -2553,7 +2669,10 @@ psa_status_t psa_driver_wrapper_pake_setup(psa_pake_operation_t *operation,
 					   const psa_pake_cipher_suite_t *cipher_suite)
 {
 	psa_status_t status;
-	switch (PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime)) {
+	psa_key_location_t location =
+		PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
+
+	switch (location) {
 	case PSA_KEY_LOCATION_LOCAL_STORAGE:
 		/* Add cases for transparent drivers here */
 #ifdef PSA_CRYPTO_DRIVER_IRONSIDE
@@ -2826,8 +2945,8 @@ psa_status_t psa_driver_wrapper_asymmetric_encrypt(
 	size_t salt_length, uint8_t *output, size_t output_size, size_t *output_length)
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
-
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
 	switch (location) {
 	case PSA_KEY_LOCATION_LOCAL_STORAGE:
@@ -2883,8 +3002,8 @@ psa_status_t psa_driver_wrapper_asymmetric_decrypt(
 	size_t salt_length, uint8_t *output, size_t output_size, size_t *output_length)
 {
 	psa_status_t status = PSA_ERROR_CORRUPTION_DETECTED;
-
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
 	switch (location) {
 	case PSA_KEY_LOCATION_LOCAL_STORAGE:
@@ -2961,9 +3080,21 @@ psa_status_t psa_driver_wrapper_wrap_key(const psa_key_attributes_t *wrapping_ke
 					 const uint8_t *key_data, size_t key_size, uint8_t *data,
 					 size_t data_size, size_t *data_length)
 {
-	switch (PSA_KEY_LIFETIME_GET_LOCATION(wrapping_key_attributes->lifetime)) {
+	psa_key_location_t location =
+		PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(wrapping_key_attributes));
+
+	switch (location) {
 	case PSA_KEY_LOCATION_LOCAL_STORAGE:
-		/* Add cases for transparent drivers here */
+#if defined(PSA_NEED_CRACEN_KMU_DRIVER)
+	case PSA_KEY_LOCATION_CRACEN_KMU:
+#endif /* PSA_NEED_CRACEN_KMU_DRIVER */
+
+#ifdef PSA_NEED_CRACEN_KEY_WRAP_DRIVER
+		return cracen_wrap_key(wrapping_key_attributes, wrapping_key_data,
+				       wrapping_key_size, alg, key_attributes, key_data, key_size,
+				       data, data_size, data_length);
+#endif /* PSA_NEED_CRACEN_KEY_WRAP_DRIVER */
+
 #ifdef PSA_NEED_OBERON_KEY_WRAP_DRIVER
 		return oberon_wrap_key(wrapping_key_attributes, wrapping_key_data,
 				       wrapping_key_size, alg, key_attributes, key_data, key_size,
@@ -2995,9 +3126,22 @@ psa_status_t psa_driver_wrapper_unwrap_key(const psa_key_attributes_t *attribute
 					   const uint8_t *data, size_t data_length, uint8_t *key,
 					   size_t key_size, size_t *key_length)
 {
-	switch (PSA_KEY_LIFETIME_GET_LOCATION(wrapping_key_attributes->lifetime)) {
+
+	psa_key_location_t location =
+		PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(wrapping_key_attributes));
+
+	switch (location) {
 	case PSA_KEY_LOCATION_LOCAL_STORAGE:
-		/* Add cases for transparent drivers here */
+#if defined(PSA_NEED_CRACEN_KMU_DRIVER)
+	case PSA_KEY_LOCATION_CRACEN_KMU:
+#endif /* PSA_NEED_CRACEN_KMU_DRIVER */
+
+#ifdef PSA_NEED_CRACEN_KEY_WRAP_DRIVER
+		return cracen_unwrap_key(attributes, wrapping_key_attributes, wrapping_key_data,
+					 wrapping_key_size, alg, data, data_length, key, key_size,
+					 key_length);
+#endif /* PSA_NEED_CRACEN_KEY_WRAP_DRIVER */
+
 #ifdef PSA_NEED_OBERON_KEY_WRAP_DRIVER
 		return oberon_unwrap_key(attributes, wrapping_key_attributes, wrapping_key_data,
 					 wrapping_key_size, alg, data, data_length, key, key_size,
@@ -3071,6 +3215,49 @@ psa_status_t psa_driver_wrapper_get_random(psa_driver_random_context_t *context,
 	return PSA_ERROR_NOT_SUPPORTED;
 }
 
+psa_status_t psa_driver_wrapper_random_reseed(psa_driver_random_context_t *context,
+					      const uint8_t *perso, size_t perso_size)
+{
+#if defined(PSA_NEED_OBERON_CTR_DRBG_DRIVER)
+	return oberon_ctr_drbg_random_reseed(&context->oberon_ctr_drbg_ctx, perso, perso_size);
+#elif defined(PSA_NEED_OBERON_HMAC_DRBG_DRIVER)
+	return oberon_hmac_drbg_random_reseed(&context->oberon_hmac_drbg_ctx, perso, perso_size);
+#endif
+
+	(void)context;
+	(void)perso;
+	(void)perso_size;
+	return PSA_ERROR_NOT_SUPPORTED;
+}
+
+psa_status_t psa_driver_wrapper_random_deplete(psa_driver_random_context_t *context)
+{
+#if defined(PSA_NEED_OBERON_CTR_DRBG_DRIVER)
+	return oberon_ctr_drbg_random_deplete(&context->oberon_ctr_drbg_ctx);
+#elif defined(PSA_NEED_OBERON_HMAC_DRBG_DRIVER)
+	return oberon_hmac_drbg_random_deplete(&context->oberon_hmac_drbg_ctx);
+#endif
+
+	(void)context;
+	return PSA_ERROR_NOT_SUPPORTED;
+}
+
+psa_status_t psa_driver_wrapper_random_set_prediction_resistance(
+	psa_driver_random_context_t *context, unsigned int enabled)
+{
+#if defined(PSA_NEED_OBERON_CTR_DRBG_DRIVER)
+	return oberon_ctr_drbg_random_set_prediction_resistance(&context->oberon_ctr_drbg_ctx,
+								enabled);
+#elif defined(PSA_NEED_OBERON_HMAC_DRBG_DRIVER)
+	return oberon_hmac_drbg_random_set_prediction_resistance(&context->oberon_hmac_drbg_ctx,
+								 enabled);
+#endif
+
+	(void)context;
+	(void)enabled;
+	return PSA_ERROR_NOT_SUPPORTED;
+}
+
 psa_status_t psa_driver_wrapper_free_random(psa_driver_random_context_t *context)
 {
 #if defined(PSA_NEED_CRACEN_CTR_DRBG_DRIVER)
@@ -3105,7 +3292,8 @@ psa_status_t psa_driver_wrapper_get_entropy(uint32_t flags, size_t *estimate_bit
 
 psa_status_t psa_driver_wrapper_destroy_builtin_key(const psa_key_attributes_t *attributes)
 {
-	psa_key_location_t location = PSA_KEY_LIFETIME_GET_LOCATION(attributes->lifetime);
+	psa_key_location_t location =
+		 PSA_KEY_LIFETIME_GET_LOCATION(psa_get_key_lifetime(attributes));
 
 	switch (location) {
 #if defined(PSA_CRYPTO_DRIVER_IRONSIDE)

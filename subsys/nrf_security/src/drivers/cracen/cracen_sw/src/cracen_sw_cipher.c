@@ -7,8 +7,8 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
  */
 
-#include "../../../cracenpsa/src/common.h"
-#include <cracen/mem_helpers.h>
+#include <cracen/common.h>
+#include <nrf_security_mem_helpers.h>
 #include <psa/crypto.h>
 #include <psa/crypto_values.h>
 #include <zephyr/sys/util.h>
@@ -100,8 +100,7 @@ static psa_status_t setup(enum cipher_operation dir, cracen_cipher_operation_t *
 	return PSA_SUCCESS;
 }
 
-static psa_status_t crypt(cracen_cipher_operation_t *operation,
-			  const psa_key_attributes_t *attributes, psa_algorithm_t alg,
+static psa_status_t cipher_crypt(cracen_cipher_operation_t *operation,
 			  const uint8_t *input, size_t input_length, uint8_t *output,
 			  size_t output_size, size_t *output_length)
 {
@@ -170,9 +169,9 @@ psa_status_t cracen_cipher_encrypt(const psa_key_attributes_t *attributes,
 			if (status != PSA_SUCCESS) {
 				return status;
 			}
-			return cracen_aes_ecb_encrypt(&operation.cipher, &operation.keyref, input,
-						      input_length, output, output_size,
-						      output_length);
+			return cracen_sw_aes_ecb_encrypt(&operation.cipher, &operation.keyref,
+							 input, input_length, output, output_size,
+							 output_length);
 		}
 	}
 
@@ -226,8 +225,8 @@ psa_status_t cracen_cipher_encrypt(const psa_key_attributes_t *attributes,
 		return status;
 	}
 
-	return crypt(&operation, attributes, alg, input, input_length, output, output_size,
-		     output_length);
+	return cipher_crypt(&operation, input, input_length, output, output_size,
+			   output_length);
 }
 
 psa_status_t cracen_cipher_decrypt(const psa_key_attributes_t *attributes,
@@ -265,9 +264,9 @@ psa_status_t cracen_cipher_decrypt(const psa_key_attributes_t *attributes,
 			if (status != PSA_SUCCESS) {
 				return status;
 			}
-			return cracen_aes_ecb_decrypt(&operation.cipher, &operation.keyref, input,
-						      input_length, output, output_size,
-						      output_length);
+			return cracen_sw_aes_ecb_decrypt(&operation.cipher, &operation.keyref,
+							 input, input_length, output, output_size,
+							 output_length);
 		}
 	}
 
@@ -303,8 +302,8 @@ psa_status_t cracen_cipher_decrypt(const psa_key_attributes_t *attributes,
 		return status;
 	}
 
-	return crypt(&operation, attributes, alg, input + iv_size, input_length - iv_size, output,
-		     output_size, output_length);
+	return cipher_crypt(&operation, input + iv_size, input_length - iv_size,
+			   output, output_size, output_length);
 }
 
 static psa_status_t initialize_cipher(cracen_cipher_operation_t *operation)
@@ -461,15 +460,15 @@ psa_status_t cracen_cipher_update(cracen_cipher_operation_t *operation, const ui
 		return PSA_SUCCESS;
 	}
 
-	if (output == NULL || output_size < input_length + operation->unprocessed_input_bytes) {
-		return PSA_ERROR_BUFFER_TOO_SMALL;
-	}
-
 	if (IS_ENABLED(PSA_NEED_CRACEN_CTR_AES)) {
 		if (operation->alg == PSA_ALG_CTR) {
 			return cracen_sw_aes_ctr_update(operation, input, input_length, output,
 							output_size, output_length);
 		}
+	}
+
+	if (output == NULL || output_size < input_length + operation->unprocessed_input_bytes) {
+		return PSA_ERROR_BUFFER_TOO_SMALL;
 	}
 
 	if (IS_ENABLED(PSA_NEED_CRACEN_CBC_NO_PADDING_AES) ||
@@ -517,13 +516,13 @@ psa_status_t cracen_cipher_update(cracen_cipher_operation_t *operation, const ui
 					__ASSERT_NO_MSG(operation->unprocessed_input_bytes ==
 							operation->blk_size);
 					if (operation->dir == CRACEN_ENCRYPT) {
-						psa_status = cracen_aes_ecb_encrypt(
+						psa_status = cracen_sw_aes_ecb_encrypt(
 							&operation->cipher, &operation->keyref,
 							operation->unprocessed_input,
 							operation->unprocessed_input_bytes, output,
 							output_size, output_length);
 					} else {
-						psa_status = cracen_aes_ecb_decrypt(
+						psa_status = cracen_sw_aes_ecb_decrypt(
 							&operation->cipher, &operation->keyref,
 							operation->unprocessed_input,
 							operation->unprocessed_input_bytes, output,
@@ -538,12 +537,12 @@ psa_status_t cracen_cipher_update(cracen_cipher_operation_t *operation, const ui
 
 				if (block_bytes) {
 					if (operation->dir == CRACEN_ENCRYPT) {
-						psa_status = cracen_aes_ecb_encrypt(
+						psa_status = cracen_sw_aes_ecb_encrypt(
 							&operation->cipher, &operation->keyref,
 							input, block_bytes, output, output_size,
 							output_length);
 					} else {
-						psa_status = cracen_aes_ecb_decrypt(
+						psa_status = cracen_sw_aes_ecb_decrypt(
 							&operation->cipher, &operation->keyref,
 							input, block_bytes, output, output_size,
 							output_length);
@@ -555,15 +554,23 @@ psa_status_t cracen_cipher_update(cracen_cipher_operation_t *operation, const ui
 			}
 
 		} else {
+			/* ChaCha20 path - acquire HW before operations */
+			sx_status = sx_hw_reserve(&operation->cipher.dma, SX_HW_RESERVE_DEFAULT);
+			if (sx_status != SX_OK) {
+				return silex_statuscodes_to_psa(sx_status);
+			}
+
 			if (operation->initialized) {
 				sx_status = sx_blkcipher_resume_state(&operation->cipher);
-				if (sx_status) {
+				if (sx_status != SX_OK) {
+					sx_hw_release(&operation->cipher.dma);
 					return silex_statuscodes_to_psa(sx_status);
 				}
 			} else {
 				psa_status = initialize_cipher(operation);
 
 				if (psa_status != PSA_SUCCESS) {
+					sx_hw_release(&operation->cipher.dma);
 					return psa_status;
 				}
 			}
@@ -574,7 +581,8 @@ psa_status_t cracen_cipher_update(cracen_cipher_operation_t *operation, const ui
 				sx_status = sx_blkcipher_crypt(
 					&operation->cipher, operation->unprocessed_input,
 					operation->unprocessed_input_bytes, output);
-				if (sx_status) {
+				if (sx_status != SX_OK) {
+					sx_hw_release(&operation->cipher.dma);
 					return silex_statuscodes_to_psa(sx_status);
 				}
 
@@ -586,18 +594,21 @@ psa_status_t cracen_cipher_update(cracen_cipher_operation_t *operation, const ui
 			if (block_bytes) {
 				sx_status = sx_blkcipher_crypt(&operation->cipher, input,
 							       block_bytes, output);
-				if (sx_status) {
+				if (sx_status != SX_OK) {
+					sx_hw_release(&operation->cipher.dma);
 					return silex_statuscodes_to_psa(sx_status);
 				}
 			}
 
 			sx_status = sx_blkcipher_save_state(&operation->cipher);
-			if (sx_status) {
+			if (sx_status != SX_OK) {
+				sx_hw_release(&operation->cipher.dma);
 				return silex_statuscodes_to_psa(sx_status);
 			}
 
 			sx_status = sx_blkcipher_wait(&operation->cipher);
-			if (sx_status) {
+			sx_hw_release(&operation->cipher.dma);
+			if (sx_status != SX_OK) {
 				return silex_statuscodes_to_psa(sx_status);
 			}
 
@@ -663,29 +674,40 @@ psa_status_t cracen_cipher_finish(cracen_cipher_operation_t *operation, uint8_t 
 	if (IS_ENABLED(PSA_NEED_CRACEN_ECB_NO_PADDING_AES)) {
 		if (operation->alg == PSA_ALG_ECB_NO_PADDING) {
 			if (operation->dir == CRACEN_ENCRYPT) {
-				return cracen_aes_ecb_encrypt(&operation->cipher,
-							      &operation->keyref,
-							      operation->unprocessed_input,
-							      operation->unprocessed_input_bytes,
-							      output, output_size, output_length);
+				return cracen_sw_aes_ecb_encrypt(&operation->cipher,
+								 &operation->keyref,
+								 operation->unprocessed_input,
+								 operation->unprocessed_input_bytes,
+								 output, output_size,
+								 output_length);
 			} else {
-				return cracen_aes_ecb_decrypt(&operation->cipher,
-							      &operation->keyref,
-							      operation->unprocessed_input,
-							      operation->unprocessed_input_bytes,
-							      output, output_size, output_length);
+				return cracen_sw_aes_ecb_decrypt(&operation->cipher,
+								 &operation->keyref,
+								 operation->unprocessed_input,
+								 operation->unprocessed_input_bytes,
+								 output, output_size,
+								 output_length);
 			}
 		}
 	}
+
+	/* ChaCha20 path - acquire HW before operations */
+	sx_status = sx_hw_reserve(&operation->cipher.dma, SX_HW_RESERVE_DEFAULT);
+	if (sx_status != SX_OK) {
+		return silex_statuscodes_to_psa(sx_status);
+	}
+
 	if (operation->initialized) {
 		sx_status = sx_blkcipher_resume_state(&operation->cipher);
-		if (sx_status) {
+		if (sx_status != SX_OK) {
+			sx_hw_release(&operation->cipher.dma);
 			return silex_statuscodes_to_psa(sx_status);
 		}
 	} else {
 		psa_status = initialize_cipher(operation);
 
 		if (psa_status != PSA_SUCCESS) {
+			sx_hw_release(&operation->cipher.dma);
 			return psa_status;
 		}
 	}
@@ -693,22 +715,26 @@ psa_status_t cracen_cipher_finish(cracen_cipher_operation_t *operation, uint8_t 
 	*output_length = operation->unprocessed_input_bytes;
 	if (*output_length > output_size) {
 		*output_length = 0;
+		sx_hw_release(&operation->cipher.dma);
 		return PSA_ERROR_BUFFER_TOO_SMALL;
 	}
 
 	sx_status = sx_blkcipher_crypt(&operation->cipher, operation->unprocessed_input,
 				       operation->unprocessed_input_bytes, output);
-	if (sx_status) {
+	if (sx_status != SX_OK) {
+		sx_hw_release(&operation->cipher.dma);
 		return silex_statuscodes_to_psa(sx_status);
 	}
 
 	sx_status = sx_blkcipher_run(&operation->cipher);
-	if (sx_status) {
+	if (sx_status != SX_OK) {
+		sx_hw_release(&operation->cipher.dma);
 		return silex_statuscodes_to_psa(sx_status);
 	}
 
 	sx_status = sx_blkcipher_wait(&operation->cipher);
-	if (sx_status) {
+	sx_hw_release(&operation->cipher.dma);
+	if (sx_status != SX_OK) {
 		return silex_statuscodes_to_psa(sx_status);
 	}
 

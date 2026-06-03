@@ -18,7 +18,6 @@
     - nrf54l15dk/nrf54l10/cpuapp
     - nrf54l15dk/nrf54l15/cpuapp
     - nrf54lm20dk/nrf54lm20a/cpuapp
-    - nrf54h20dk/nrf54h20/cpuapp
     - thingy53/nrf5340/cpuapp
     - thingy53/nrf5340/cpuapp/ns
   rom_increase: 1024
@@ -46,7 +45,6 @@
     - nrf54l15dk/nrf54l10/cpuapp
     - nrf54l15dk/nrf54l15/cpuapp
     - nrf54lm20dk/nrf54lm20a/cpuapp
-    - nrf54h20dk/nrf54h20/cpuapp
   rom_increase: 1024
   ram_increase: 1024
   codeowners:
@@ -150,13 +148,13 @@
     - markaj-nordic
 
 - scenarios:
-    - applications.nrf_desktop.z.*
+    - applications.nrf_desktop.zrelease.*
   platforms:
     - all
   rom_increase: 512
   ram_increase: 256
   codeowners:
-    - nrfconnect/ncs-si-bluebagel
+    - nrfconnect/ncs-si-xcake
 
 - scenarios:
     - applications.hpf.gpio.mbox

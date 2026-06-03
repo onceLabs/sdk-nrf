@@ -18,8 +18,10 @@
 #include "nrf_cloud_pgps_internal.h"
 #include <net/nrf_cloud_codec.h>
 #include <zephyr/logging/log_ctrl.h>
+#if defined(CONFIG_PARTITION_MANAGER_ENABLED)
 #include <pm_config.h>
 #include <flash_map_pm.h>
+#endif
 
 #include <zephyr/logging/log.h>
 
@@ -35,11 +37,7 @@ LOG_MODULE_REGISTER(nrf_cloud_pgps, CONFIG_NRF_CLOUD_GPS_LOG_LEVEL);
 #define DOWNLOAD_PROTOCOL "https://"
 #define PGPS_DEBUG	  0 /* set to 1 for extra logging */
 
-#if defined(CONFIG_NRF_CLOUD_PGPS_PREDICTION_PERIOD_120_MIN)
-#define PREDICTION_PERIOD 120
-#else
 #define PREDICTION_PERIOD 240
-#endif
 #define REPLACEMENT_THRESHOLD	      CONFIG_NRF_CLOUD_PGPS_REPLACEMENT_THRESHOLD
 #define FRAGMENT_SIZE		      CONFIG_NRF_CLOUD_PGPS_DOWNLOAD_FRAGMENT_SIZE
 #define PREDICTION_MIDPOINT_SHIFT_SEC (120 * SEC_PER_MIN)
@@ -119,7 +117,6 @@ static void cache_pgps_header(const struct nrf_cloud_pgps_header *header);
 static int consume_pgps_data(uint8_t pnum, const char *buf, size_t buf_len);
 static void prediction_work_handler(struct k_work *work);
 static void prediction_timer_handler(struct k_timer *dummy);
-static bool prediction_timer_is_running(void);
 void agnss_print_enable(bool enable);
 static void print_time_details(const char *info, int64_t sec, uint16_t day, uint32_t time_of_day);
 
@@ -243,19 +240,17 @@ static int validate_prediction(const struct nrf_cloud_pgps_prediction *p, uint16
 			       uint32_t gps_time_of_day, uint16_t period_min, bool exact,
 			       bool margin)
 {
-	int err = 0;
-
 	/* validate that this prediction was actually updated and matches */
 	if ((p->schema_version != NRF_CLOUD_AGNSS_BIN_SCHEMA_VERSION) ||
 	    (p->time_type != NRF_CLOUD_AGNSS_GPS_SYSTEM_CLOCK) || (p->time_count != 1)) {
 		LOG_ERR("invalid prediction header");
-		err = -EINVAL;
+		return -EINVAL;
 	} else if (exact && (p->time.date_day != gps_day)) {
 		LOG_ERR("prediction day:%u, expected:%u", p->time.date_day, gps_day);
-		err = -EINVAL;
+		return -EINVAL;
 	} else if (exact && (p->time.time_full_s != gps_time_of_day)) {
 		LOG_ERR("prediction time:%u, expected:%u", p->time.time_full_s, gps_time_of_day);
-		err = -EINVAL;
+		return -EINVAL;
 	}
 
 	int64_t gps_sec = npgps_gps_day_time_to_sec(gps_day, gps_time_of_day);
@@ -270,16 +265,16 @@ static int validate_prediction(const struct nrf_cloud_pgps_prediction *p, uint16
 		LOG_ERR("prediction does not contain desired time; "
 			"start:%d, cur:%d, end:%d",
 			(int32_t)pred_sec, (int32_t)gps_sec, (int32_t)end_sec);
-		err = -EINVAL;
+		return -EINVAL;
 	}
 
 	if ((p->ephemeris_type != NRF_CLOUD_AGNSS_GPS_EPHEMERIDES) ||
 	    (p->ephemeris_count != NRF_CLOUD_PGPS_NUM_SV)) {
 		LOG_ERR("ephemeris header bad:%u, %u", p->ephemeris_type, p->ephemeris_count);
-		err = -EINVAL;
+		return -EINVAL;
 	}
 
-	if (exact && !err) {
+	if (exact) {
 		uint32_t expected_sentinel;
 		uint32_t stored_sentinel;
 
@@ -289,13 +284,13 @@ static int validate_prediction(const struct nrf_cloud_pgps_prediction *p, uint16
 			LOG_ERR("prediction at:%p has stored_sentinel:0x%08X, "
 				"expected:0x%08X",
 				p, stored_sentinel, expected_sentinel);
-			err = -EINVAL;
+			return -EINVAL;
 		}
 	}
-	if (!err) {
-		print_time_details("prediction:", pred_sec, p->time.date_day, p->time.time_full_s);
-	}
-	return err;
+
+	print_time_details("prediction:", pred_sec, p->time.date_day, p->time.time_full_s);
+
+	return 0;
 }
 
 static int validate_stored_predictions(uint16_t *first_bad_day, uint32_t *first_bad_time)
@@ -467,7 +462,6 @@ int nrf_cloud_pgps_notify_prediction(void)
 	 */
 	int err;
 	int pnum;
-	struct nrf_modem_gnss_agnss_data_frame processed;
 	struct nrf_cloud_pgps_prediction *prediction = NULL;
 	struct nrf_cloud_pgps_event evt = {
 		.type = PGPS_EVT_AVAILABLE,
@@ -478,15 +472,6 @@ int nrf_cloud_pgps_notify_prediction(void)
 		return -EINVAL;
 	}
 
-	nrf_cloud_agnss_processed(&processed);
-
-	/* If the prediction timer is running and a prediction has already been injected,
-	 * there's no need to find the next prediction yet.
-	 */
-	if (prediction_timer_is_running() && processed.system[0].sv_mask_ephe != 0) {
-		LOG_INF("Not time to find next prediction yet.");
-		return 0;
-	}
 	LOG_DBG("num_predictions:%d, replacement threshold:%d", NUM_PREDICTIONS,
 		REPLACEMENT_THRESHOLD);
 
@@ -494,6 +479,7 @@ int nrf_cloud_pgps_notify_prediction(void)
 	err = nrf_cloud_pgps_find_prediction(&prediction);
 	if (err == -ELOADING) {
 		loading_in_progress = true;
+		notified = false;
 		err = 0;
 	} else if (err < 0) {
 		if (!loading_in_progress) {
@@ -567,11 +553,6 @@ static void start_expiration_timer(int pnum, int64_t cur_gps_sec)
 	} else {
 		LOG_ERR("Cannot start prediction expiration timer; delta = %d", (int32_t)delta);
 	}
-}
-
-static bool prediction_timer_is_running(void)
-{
-	return k_timer_remaining_ticks(&prediction_timer) > 0;
 }
 
 static void print_time_details(const char *info, int64_t sec, uint16_t day, uint32_t time_of_day)
@@ -653,6 +634,14 @@ int nrf_cloud_pgps_find_prediction(struct nrf_cloud_pgps_prediction **prediction
 		return -ETIMEUNKNOWN;
 	} else if (cur_gps_sec > end_sec) {
 		if ((cur_gps_sec - end_sec) > PGPS_MARGIN_SEC) {
+			if (nrf_cloud_pgps_loading()) {
+				/* A download is already in progress; the old predictions
+				 * being expired is expected. Do not reset state or
+				 * loading_in_progress.
+				 */
+				LOG_INF("Loading in progress; ignoring expired old predictions");
+				return -ELOADING;
+			}
 			index.cur_pnum = 0xff;
 			state = PGPS_EXPIRED;
 			loading_in_progress = false; /* make sure we request it */
@@ -680,7 +669,28 @@ int nrf_cloud_pgps_find_prediction(struct nrf_cloud_pgps_prediction **prediction
 			start_expiration_timer(pnum, cur_gps_sec);
 			return pnum;
 		}
-		return err;
+
+		/* The selected prediction failed validation. If we are not loading
+		 * new data, the stored predictions are corrupt or stale. Mark them as
+		 * expired so that a fresh download is triggered.
+		 */
+		if (!nrf_cloud_pgps_loading()) {
+			LOG_ERR("Prediction num:%u invalid; discarding all P-GPS data", pnum);
+			index.cur_pnum = 0xff;
+			state = PGPS_EXPIRED;
+			loading_in_progress = false;
+			return err;
+		}
+
+		/* During loading, the prediction pointer is set but the flash page may
+		 * not be flushed yet: stream_flash only commits a page when its buffer
+		 * is full (two 2048-byte predictions share one 4096-byte flash page).
+		 * The page will be flushed once the following prediction is stored, so
+		 * signal the caller to retry rather than treating this as an error.
+		 */
+		LOG_WRN("Prediction num:%u not yet readable; waiting for flash flush", pnum);
+		*prediction = NULL;
+		return -ELOADING;
 	}
 	if (nrf_cloud_pgps_loading()) {
 		LOG_WRN("Prediction num:%u not loaded yet", pnum);
@@ -1097,11 +1107,25 @@ static int open_flash(void)
 	int err;
 
 #if defined(CONFIG_NRF_CLOUD_PGPS_STORAGE_PARTITION)
+#if defined(CONFIG_PARTITION_MANAGER_ENABLED)
+	/* Partition Manager manages the PGPS partition. */
 	prediction_flash_dev = FLASH_AREA_DEVICE(PGPS);
 	flash_area_id = FLASH_AREA_ID(PGPS);
+#elif DT_HAS_CHOSEN(nordic_pgps_partition)
+	/* DTS-managed partition via nordic,pgps-partition chosen node. */
+	prediction_flash_dev = DEVICE_DT_GET(PARTITION_NODE_MTD(DT_CHOSEN(nordic_pgps_partition)));
+	flash_area_id = DT_PARTITION_ID(DT_CHOSEN(nordic_pgps_partition));
+#else
+#error "NRF_CLOUD_PGPS_STORAGE_PARTITION requires a DTS nordic,pgps-partition chosen node"
+#endif
 #elif defined(CONFIG_NRF_CLOUD_PGPS_STORAGE_MCUBOOT_SECONDARY)
+#if defined(CONFIG_PARTITION_MANAGER_ENABLED)
 	prediction_flash_dev = FLASH_AREA_DEVICE(MCUBOOT_SECONDARY);
 	flash_area_id = FLASH_AREA_ID(MCUBOOT_SECONDARY);
+#else
+	prediction_flash_dev = DEVICE_DT_GET(PARTITION_NODE_MTD(DT_NODELABEL(slot1_partition)));
+	flash_area_id = DT_PARTITION_ID(DT_NODELABEL(slot1_partition));
+#endif
 #else
 	prediction_flash_dev = FLASH_AREA_DEVICE(APP);
 	flash_area_id = FLASH_AREA_ID(APP);
@@ -1608,6 +1632,8 @@ int nrf_cloud_pgps_init(struct nrf_cloud_pgps_init_param *param)
 	};
 
 #if defined(CONFIG_NRF_CLOUD_PGPS_STORAGE_PARTITION)
+#if defined(CONFIG_PARTITION_MANAGER_ENABLED)
+	/* Partition Manager build: addresses come from pm_config.h. */
 	BUILD_ASSERT(CONFIG_NRF_CLOUD_PGPS_PARTITION_SIZE >=
 			     (CONFIG_NRF_CLOUD_PGPS_NUM_PREDICTIONS * BLOCK_SIZE),
 		     "P-GPS partition size is too small");
@@ -1616,12 +1642,30 @@ int nrf_cloud_pgps_init(struct nrf_cloud_pgps_init_param *param)
 	}
 	param->storage_base = PM_PGPS_ADDRESS;
 	param->storage_size = PM_PGPS_SIZE;
+#elif DT_HAS_CHOSEN(nordic_pgps_partition)
+	/* DTS build: addresses come from the nordic,pgps-partition chosen node. */
+	BUILD_ASSERT(PARTITION_NODE_SIZE(DT_CHOSEN(nordic_pgps_partition)) >=
+			     (CONFIG_NRF_CLOUD_PGPS_NUM_PREDICTIONS * BLOCK_SIZE),
+		     "P-GPS DTS partition size is too small");
+	if (param->storage_base || param->storage_size) {
+		LOG_WRN("Overriding P-GPS storage with DTS nordic,pgps-partition");
+	}
+	param->storage_base = PARTITION_NODE_OFFSET(DT_CHOSEN(nordic_pgps_partition));
+	param->storage_size = PARTITION_NODE_SIZE(DT_CHOSEN(nordic_pgps_partition));
+#else
+#error "NRF_CLOUD_PGPS_STORAGE_PARTITION requires a DTS nordic,pgps-partition chosen node"
+#endif /* PM_PGPS_ADDRESS / DT_HAS_CHOSEN */
 #elif defined(CONFIG_NRF_CLOUD_PGPS_STORAGE_MCUBOOT_SECONDARY)
 	if (param->storage_base || param->storage_size) {
 		LOG_WRN("Overriding P-GPS storage with MCUboot secondary partition");
 	}
+#if defined(CONFIG_PARTITION_MANAGER_ENABLED)
 	param->storage_base = PM_MCUBOOT_SECONDARY_ADDRESS;
 	param->storage_size = PM_MCUBOOT_SECONDARY_SIZE;
+#else
+	param->storage_base = PARTITION_NODE_OFFSET(DT_NODELABEL(slot1_partition));
+	param->storage_size = PARTITION_NODE_SIZE(DT_NODELABEL(slot1_partition));
+#endif
 #endif
 
 	__ASSERT((param->storage_size >= (NUM_BLOCKS * BLOCK_SIZE)),

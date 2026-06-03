@@ -9,19 +9,14 @@ menuconfig FMFU_FDEV
 	depends on FLASH
 	depends on ZCBOR
 	depends on NRF_MODEM_LIB
-	depends on MBEDTLS_SHA256_C
+	depends on PSA_WANT_ALG_SHA_256
 
-
-if (FMFU_FDEV)
+if FMFU_FDEV
 
 config FMFU_CDDL_DECODER_GENERATE
 	bool "Regenerate FMFU CBOR code from cddl using zcbor, for internal use."
 	help
 	  Nordic internal, see cddl/CMakeLists.txt
-
-config MBEDTLS_HEAP_SIZE
-	int
-	default 4096
 
 config FMFU_FDEV_SKIP_PREVALIDATION
 	bool "Skip prevalidation of modem firmware"
@@ -29,14 +24,12 @@ config FMFU_FDEV_SKIP_PREVALIDATION
 	  Set this option to skip prevalidation of the modem firmware. Note
 	  that the modem will still verify the validity of the modem firmmware
 	  before booting it, but only after it has been written to the modem.
-	  This option
 
 if FMFU_FDEV_SKIP_PREVALIDATION
 	comment "FMFU_FDEV_SKIP_PREVALIDATE should ONLY be used during development"
 endif
 
 module=FMFU_FDEV
-module-dep=LOG
 module-str=FMFU FDEV
 source "$(ZEPHYR_BASE)/subsys/logging/Kconfig.template.log_config"
 

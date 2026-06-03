@@ -8,6 +8,32 @@
 #ifndef PSA_CRYPTO_CONFIG_H
 #define PSA_CRYPTO_CONFIG_H
 
+#cmakedefine MBEDTLS_PSA_CRYPTO_C
+#cmakedefine MBEDTLS_PSA_CRYPTO_CLIENT
+
+#cmakedefine MBEDTLS_ASN1_PARSE_C
+#cmakedefine MBEDTLS_ASN1_WRITE_C
+#cmakedefine MBEDTLS_BASE64_C
+#cmakedefine MBEDTLS_MD_C
+#cmakedefine MBEDTLS_MEMORY_BUFFER_ALLOC_C
+#cmakedefine MBEDTLS_MPI_MAX_SIZE          @MBEDTLS_MPI_MAX_SIZE@
+#cmakedefine MBEDTLS_MPI_WINDOW_SIZE       @MBEDTLS_MPI_WINDOW_SIZE@
+#cmakedefine MBEDTLS_PEM_PARSE_C
+#cmakedefine MBEDTLS_PEM_WRITE_C
+#cmakedefine MBEDTLS_PLATFORM_C
+#cmakedefine MBEDTLS_PLATFORM_MEMORY
+#cmakedefine MBEDTLS_PK_C
+#cmakedefine MBEDTLS_PK_PARSE_C
+#cmakedefine MBEDTLS_PK_WRITE_C
+#cmakedefine MBEDTLS_PKCS5_C
+#cmakedefine MBEDTLS_THREADING_ALT
+#cmakedefine MBEDTLS_THREADING_C
+
+#cmakedefine MBEDTLS_DECLARE_PRIVATE_IDENTIFIERS
+#cmakedefine MBEDTLS_BIGNUM_C
+#cmakedefine MBEDTLS_ECP_C
+#cmakedefine MBEDTLS_SHA256_SMALLER
+
 #cmakedefine PSA_WANT_AES_KEY_SIZE_128                          @PSA_WANT_AES_KEY_SIZE_128@
 #cmakedefine PSA_WANT_AES_KEY_SIZE_192                          @PSA_WANT_AES_KEY_SIZE_192@
 #cmakedefine PSA_WANT_AES_KEY_SIZE_256                          @PSA_WANT_AES_KEY_SIZE_256@
@@ -40,9 +66,7 @@
 #cmakedefine PSA_WANT_ALG_RSA_OAEP                              @PSA_WANT_ALG_RSA_OAEP@
 #cmakedefine PSA_WANT_ALG_RSA_PKCS1V15_CRYPT                    @PSA_WANT_ALG_RSA_PKCS1V15_CRYPT@
 #cmakedefine PSA_WANT_ALG_RSA_PKCS1V15_SIGN                     @PSA_WANT_ALG_RSA_PKCS1V15_SIGN@
-#cmakedefine PSA_WANT_ALG_RSA_PKCS1V15_SIGN_RAW                 @PSA_WANT_ALG_RSA_PKCS1V15_SIGN_RAW@
 #cmakedefine PSA_WANT_ALG_RSA_PSS                               @PSA_WANT_ALG_RSA_PSS@
-#cmakedefine PSA_WANT_ALG_RSA_PSS_ANY_SALT                      @PSA_WANT_ALG_RSA_PSS_ANY_SALT@
 #cmakedefine PSA_WANT_ALG_SHA3_224                              @PSA_WANT_ALG_SHA3_224@
 #cmakedefine PSA_WANT_ALG_SHA3_256                              @PSA_WANT_ALG_SHA3_256@
 #cmakedefine PSA_WANT_ALG_SHA3_384                              @PSA_WANT_ALG_SHA3_384@
@@ -63,7 +87,6 @@
 #cmakedefine PSA_WANT_ALG_TLS12_ECJPAKE_TO_PMS                  @PSA_WANT_ALG_TLS12_ECJPAKE_TO_PMS@
 #cmakedefine PSA_WANT_ALG_TLS12_PRF                             @PSA_WANT_ALG_TLS12_PRF@
 #cmakedefine PSA_WANT_ALG_TLS12_PSK_TO_MS                       @PSA_WANT_ALG_TLS12_PSK_TO_MS@
-#cmakedefine PSA_WANT_ALG_WPA3_SAE                              @PSA_WANT_ALG_WPA3_SAE@
 #cmakedefine PSA_WANT_ALG_WPA3_SAE_H2E                          @PSA_WANT_ALG_WPA3_SAE_H2E@
 #cmakedefine PSA_WANT_ALG_XTS                                   @PSA_WANT_ALG_XTS@
 #cmakedefine PSA_WANT_ECC_BRAINPOOL_P_R1_224                    @PSA_WANT_ECC_BRAINPOOL_P_R1_224@
@@ -117,7 +140,7 @@
 #cmakedefine PSA_WANT_KEY_TYPE_SRP_KEY_PAIR_EXPORT              @PSA_WANT_KEY_TYPE_SRP_KEY_PAIR_EXPORT@
 #cmakedefine PSA_WANT_KEY_TYPE_SRP_KEY_PAIR_IMPORT              @PSA_WANT_KEY_TYPE_SRP_KEY_PAIR_IMPORT@
 #cmakedefine PSA_WANT_KEY_TYPE_SRP_PUBLIC_KEY                   @PSA_WANT_KEY_TYPE_SRP_PUBLIC_KEY@
-#cmakedefine PSA_WANT_KEY_TYPE_WPA3_SAE_PT                      @PSA_WANT_KEY_TYPE_WPA3_SAE_PT@
+#cmakedefine PSA_WANT_KEY_TYPE_WPA3_SAE                         @PSA_WANT_KEY_TYPE_WPA3_SAE@
 #cmakedefine PSA_WANT_RSA_KEY_SIZE_1024                         @PSA_WANT_RSA_KEY_SIZE_1024@
 #cmakedefine PSA_WANT_RSA_KEY_SIZE_1536                         @PSA_WANT_RSA_KEY_SIZE_1536@
 #cmakedefine PSA_WANT_RSA_KEY_SIZE_2048                         @PSA_WANT_RSA_KEY_SIZE_2048@
@@ -135,7 +158,6 @@
 #cmakedefine PSA_WANT_ALG_SHAKE256_192                          @PSA_WANT_ALG_SHAKE256_192@
 #cmakedefine PSA_WANT_ALG_SHAKE256_256                          @PSA_WANT_ALG_SHAKE256_256@
 #cmakedefine PSA_WANT_ALG_SHA_256_192                           @PSA_WANT_ALG_SHA_256_192@
-#cmakedefine PSA_WANT_ALG_WPA3_SAE                              @PSA_WANT_ALG_WPA3_SAE@
 #cmakedefine PSA_WANT_ALG_WPA3_SAE_H2E                          @PSA_WANT_ALG_WPA3_SAE_H2E@
 #cmakedefine PSA_WANT_ALG_XCHACHA20_POLY1305                    @PSA_WANT_ALG_XCHACHA20_POLY1305@
 #cmakedefine PSA_WANT_ALG_XMSS                                  @PSA_WANT_ALG_XMSS@
@@ -163,7 +185,15 @@
 #cmakedefine PSA_WANT_ML_KEM_KEY_SIZE_1024                      @PSA_WANT_ML_KEM_KEY_SIZE_1024@
 #cmakedefine PSA_WANT_ML_KEM_KEY_SIZE_512                       @PSA_WANT_ML_KEM_KEY_SIZE_512@
 #cmakedefine PSA_WANT_ML_KEM_KEY_SIZE_768                       @PSA_WANT_ML_KEM_KEY_SIZE_768@
-
+#cmakedefine PSA_WANT_ALG_WPA3_SAE_FIXED                        @PSA_WANT_ALG_WPA3_SAE_FIXED@
+#cmakedefine PSA_WANT_ALG_WPA3_SAE_GDH                          @PSA_WANT_ALG_WPA3_SAE_GDH@
+#cmakedefine PSA_WANT_ALG_ASCON_AEAD128                         @PSA_WANT_ALG_ASCON_AEAD128@
+#cmakedefine PSA_WANT_KEY_TYPE_ASCON                            @PSA_WANT_KEY_TYPE_ASCON@
+#cmakedefine PSA_WANT_ALG_DETERMINISTIC_ML_DSA                  @PSA_WANT_ALG_DETERMINISTIC_ML_DSA@
+#cmakedefine PSA_WANT_ALG_DETERMINISTIC_HASH_ML_DSA             @PSA_WANT_ALG_DETERMINISTIC_HASH_ML_DSA@
+#cmakedefine PSA_WANT_ALG_HASH_ML_DSA                           @PSA_WANT_ALG_HASH_ML_DSA@
+#cmakedefine PSA_WANT_ALG_AES_KW                                @PSA_WANT_ALG_AES_KW@
+#cmakedefine PSA_WANT_ALG_AES_KWP                               @PSA_WANT_ALG_AES_KWP@
 
 /* The Adjusting is done in this file */
 #define PSA_CRYPTO_ADJUST_KEYPAIR_TYPES_H

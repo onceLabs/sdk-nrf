@@ -68,8 +68,6 @@ The provided values are meant as suggestions only, and should be individually ad
 * :kconfig:option:`CONFIG_HWINFO` - Enables the hardware information driver.
   The hardware information driver must be enabled to perform provisioning of the device.
   See the UUID section of :ref:`bt_mesh_dk_prov`.
-* :kconfig:option:`CONFIG_PM_PARTITION_SIZE_SETTINGS_STORAGE` - Sets the size of the partition used for settings storage.
-  Use the option to increase the size if necessary.
 * :kconfig:option:`CONFIG_SOC_FLASH_NRF_PARTIAL_ERASE` - Enables partial erase on supported hardware platforms.
   Partial erase allows the flash page erase operation to be split into several small chunks preventing longer CPU stalls.
   This improves responsiveness of a mesh node during the defragmentation of storage areas used by the settings subsystem.
@@ -141,7 +139,6 @@ For more information, see :ref:`emds_readme`.
 
 * :kconfig:option:`CONFIG_EMDS` - Enables the emergency data storage.
 * :kconfig:option:`CONFIG_BT_MESH_RPL_STORAGE_MODE_EMDS` - Enables the persistent storage of RPL in EMDS.
-* :kconfig:option:`CONFIG_PM_PARTITION_SIZE_EMDS_STORAGE` =0x4000 - Defines the partition size for the Partition Manager.
 
 .. _ug_bt_mesh_configuring_lpn:
 
@@ -249,18 +246,14 @@ Adding up all entries, it is worth setting the cache size to minimum 71.
 Security toolbox
 ----------------
 
-Zephyr's Mesh security toolbox implementation uses third-party crypto library APIs (such as CMAC, AES-CCM, and HMAC-SHA-256) for implementing the encryption and authentication functionality.
-
-* The following options are available:
-
-  * :kconfig:option:`CONFIG_BT_MESH_USES_MBEDTLS_PSA` - Enables use of the `Mbed TLS`_ PSA API based security toolbox (default option).
-  * :kconfig:option:`CONFIG_BT_MESH_USES_TFM_PSA` - Enables use of the `Trusted Firmware M`_ PSA API based security toolbox (default option for platforms that support TF-M).
-    Zephyr's Mesh operates with open key values, including storing them in the persistent memory.
+The Mesh security toolbox implementation uses Zephyr's OS Services that provide `PSA Certified Crypto API`_ for implementing the encryption and authentication functionality.
+The :ref:`Mbed TLS <zephyr:psa_crypto>` crypto library is used as the default crypto service provider.
+If the platform supports :ref:`Trusted Firmware-M (TF-M) <zephyr:tfm>`, it is used as the crypto service provider.
 
 .. note::
    For Bluetooth Mesh provisioning, authenticating with the BTM_ECDH_P256_CMAC_AES128_AES_CCM (0x00) algorithm does not provide protection against an active man-in-the-middle (MITM) attacker during the provisioning process if OOB public keys are not used.
 
-The Bluetooth Mesh security toolbox based on the `PSA Certified Crypto API`_ does not operate with open key values.
+The Bluetooth Mesh security toolbox does not operate with open key values.
 After Bluetooth Mesh receives an open key value, it immediately imports the key into the crypto library and receives the unique key identifier.
 The key identifiers are used in the security toolbox and stored in the persistent memory.
 The crypto library is responsible for storing of the key values in the Internal Trusted Storage (`PSA Certified Secure Storage API 1.0`_).
@@ -307,4 +300,4 @@ Currently, all :ref:`bt_mesh_samples` in the |NCS| use the :ref:`trusted_storage
    This approach is less secure than using the :ref:`lib_hw_unique_key` library for key derivation as it only provides integrity of sensitive material.
    It is also possible to implement a custom AEAD key generation method when the :kconfig:option:`CONFIG_TRUSTED_STORAGE_BACKEND_AEAD_KEY_CUSTOM` Kconfig option is selected.
 
-For more details about AEAD key generation and backend configuration, see the :ref:`trusted_storage_readme` readme.
+For more details about AEAD key generation and backend configuration, see the :ref:`trusted_storage_readme`.

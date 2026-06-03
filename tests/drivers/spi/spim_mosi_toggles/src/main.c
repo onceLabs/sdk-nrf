@@ -21,7 +21,7 @@ LOG_MODULE_REGISTER(spim_mosi_toggles, LOG_LEVEL_INF);
 
 #define SPI_MODE (SPI_OP_MODE_MASTER | SPI_WORD_SET(8) | SPI_LINES_SINGLE | SPI_TRANSFER_MSB)
 
-static struct spi_dt_spec spim_spec = SPI_DT_SPEC_GET(DT_NODELABEL(dut_spi_dt), SPI_MODE, 0);
+static struct spi_dt_spec spim_spec = SPI_DT_SPEC_GET(DT_NODELABEL(dut_spi_dt), SPI_MODE);
 
 #define MEMORY_SECTION(node)                                                                       \
 	COND_CODE_1(DT_NODE_HAS_PROP(node, memory_regions),                                        \
@@ -135,9 +135,11 @@ int main(void)
 	}
 	nrfx_gppi_conn_enable(gppi_handle);
 
-	/* Set tx_data for current test. Test scenario reqires:
+	/* MLTPAN-21
+	 * Set tx_data for current test. Test scenario reqires:
+	 * SPIM00 or SPIM02 configured in SPI mode 0 (CPHA==0, CPOL==0).
 	 * The first transmitted bit in the final byte is 1.
-	 * The last trnasmitted bit in the final byte is 0.
+	 * The last transmitted bit in the final byte is 0.
 	 * After changing the spim_buffer, align
 	 * TEST_DATA_SIZE and edges_exp (count both edges).
 	 */

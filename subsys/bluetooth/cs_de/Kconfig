@@ -7,8 +7,6 @@
 menuconfig BT_CS_DE
 	bool "Bluetooth Channel Sounding Distance Estimation [EXPERIMENTAL]"
 	depends on BT_CHANNEL_SOUNDING
-	depends on BT_RAS
-	depends on BT_RAS_RREQ
 	imply FPU
 	select FPU_SHARING if FPU
 	select CMSIS_DSP
@@ -45,5 +43,11 @@ config BT_CS_DE_NFFT_SIZE
 	default 2048 if BT_CS_DE_2048_NFFT
 	help
 	  Internal config. Not intended for use.
+
+config BT_CS_DE_MAX_NUM_ANTENNA_PATHS
+	int "Max number of Channel Sounding antenna paths supported by the Distance Estimation library"
+	default 1
+	range 1 4
+	depends on BT_CS_DE
 
 endif # BT_CS_DE

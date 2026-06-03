@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
  */
 
+#include <samples/matter/nrf54lm20_cpuapp_partitions.dtsi>
+
 / {
 	chosen {
 		nordic,pm-ext-flash = &mx25r64;
@@ -19,6 +21,7 @@
 
 	pwmleds {
 		compatible = "pwm-leds";
+
 		pwm_led1: pwm_led_1 {
 			pwms = <&pwm20 1 PWM_MSEC(20) PWM_POLARITY_NORMAL>;
 		};
@@ -38,6 +41,7 @@
 			psels = <NRF_PSEL(PWM_OUT1, 1, 25)>;
 		};
 	};
+
 	pwm_sleep: pwm_sleep {
 		group1 {
 			psels = <NRF_PSEL(PWM_OUT1, 1, 25)>;

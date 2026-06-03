@@ -5,12 +5,13 @@
 #
 
 # The nRF Cloud library folder contains multiple services
-if(CONFIG_NRF_CLOUD_MQTT OR CONFIG_NRF_CLOUD_AGNSS OR CONFIG_NRF_CLOUD_PGPS OR
-   CONFIG_NRF_CLOUD_REST OR CONFIG_NRF_CLOUD_FOTA OR CONFIG_NRF_CLOUD_COAP OR
+if(CONFIG_NRF_CLOUD_MQTT OR CONFIG_NRF_CLOUD_AGNSS OR CONFIG_NRF_CLOUD_PGPS
+   OR CONFIG_NRF_CLOUD_FOTA OR CONFIG_NRF_CLOUD_COAP OR
    CONFIG_NRF_CLOUD_LOCATION)
   add_subdirectory(nrf_cloud)
 endif()
 
+add_subdirectory_ifdef(CONFIG_DECT dect)
 add_subdirectory_ifdef(CONFIG_REST_CLIENT rest_client)
 add_subdirectory_ifdef(CONFIG_AWS_JOBS aws_jobs)
 add_subdirectory_ifdef(CONFIG_AWS_FOTA aws_fota)
@@ -21,7 +22,6 @@ add_subdirectory_ifdef(CONFIG_DOWNLOADER downloader)
 add_subdirectory_ifdef(CONFIG_FOTA_DOWNLOAD fota_download)
 add_subdirectory_ifdef(CONFIG_ZZHC zzhc)
 add_subdirectory_ifdef(CONFIG_ICAL_PARSER icalendar_parser)
-add_subdirectory_ifdef(CONFIG_FTP_CLIENT ftp_client)
 add_subdirectory_ifdef(CONFIG_COAP_UTILS coap_utils)
 add_subdirectory_ifdef(CONFIG_LWM2M_CLIENT_UTILS lwm2m_client_utils)
 add_subdirectory_ifdef(CONFIG_TLS_CREDENTIALS tls_credentials)

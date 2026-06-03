@@ -5,11 +5,11 @@
  */
 
 /dts-v1/;
-#include <nordic/nrf54lv10a_enga_cpuflpr.dtsi>
+#include <nordic/nrf54lv10a_cpuflpr.dtsi>
 #include "nrf54lv10dk_nrf54lv10a-common.dtsi"
 
 / {
-	model = "Nordic nRF54Lv10 DK nRF54Lv10a FLPR MCU";
+	model = "Nordic nRF54LV10 DK nRF54LV10A FLPR MCU";
 	compatible = "nordic,nrf54lv10dk_nrf54lv10a-cpuflpr";
 
 	chosen {
@@ -21,17 +21,14 @@
 	};
 };
 
-&cpuflpr_sram {
-	status = "okay";
-};
-
 &cpuflpr_rram {
 	partitions {
-		compatible = "fixed-partitions";
 		#address-cells = <1>;
 		#size-cells = <1>;
+		ranges;
 
 		cpuflpr_code_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
 			label = "image-0";
 			reg = <0x0 DT_SIZE_K(64)>;
 		};

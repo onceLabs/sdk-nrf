@@ -13,8 +13,6 @@
 #include <helpers/nrfx_reset_reason.h>
 #include <net/nrf_cloud.h>
 #include <net/nrf_cloud_codec.h>
-#include <net/nrf_cloud_log.h>
-#include <net/nrf_cloud_alert.h>
 #include <net/nrf_cloud_defs.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/logging/log_ctrl.h>
@@ -117,41 +115,6 @@ static void button_handler(uint32_t button_states, uint32_t has_changed)
  * @param msg_type - The messageType for the device message
  * @return int - 0 on success, negative error code otherwise.
  */
-static int create_timestamped_device_message(struct nrf_cloud_obj *const msg,
-					     const char *const appid,
-					     const char *const msg_type)
-{
-	int err;
-	int64_t timestamp;
-
-	/* Acquire timestamp */
-	err = date_time_now(&timestamp);
-	if (err) {
-		LOG_ERR("Failed to obtain current time, error %d", err);
-		return -ETIME;
-	}
-
-	/* Create message object */
-	err = nrf_cloud_obj_msg_init(msg, appid,
-				     IS_ENABLED(CONFIG_NRF_CLOUD_COAP) ? NULL : msg_type);
-	if (err) {
-		LOG_ERR("Failed to initialize message with appid %s and msg type %s",
-			appid, msg_type);
-		return err;
-	}
-
-	/* Add timestamp to message object */
-	err = nrf_cloud_obj_ts_add(msg, timestamp);
-	if (err) {
-		LOG_ERR("Failed to add timestamp to data message with appid %s and msg type %s",
-			appid, msg_type);
-		nrf_cloud_obj_free(msg);
-		return err;
-	}
-
-	return 0;
-}
-
 static int send_message(struct nrf_cloud_obj *msg)
 {
 	int ret = 0;
@@ -189,7 +152,7 @@ static void send_message_on_button(void)
 	NRF_CLOUD_OBJ_JSON_DEFINE(msg_obj);
 
 	/* Create a timestamped message container object for the button press event. */
-	ret = create_timestamped_device_message(&msg_obj, NRF_CLOUD_JSON_APPID_VAL_BTN,
+	ret = nrf_cloud_obj_msg_ts_init(&msg_obj, NRF_CLOUD_JSON_APPID_VAL_BTN,
 						NRF_CLOUD_JSON_MSG_TYPE_VAL_DATA);
 	if (ret) {
 		LOG_ERR("Failed to create button press message object, error: %d", ret);
@@ -206,8 +169,8 @@ static void send_message_on_button(void)
 	}
 
 	(void)send_message(&msg_obj);
-
-	(void)nrf_cloud_log_send(LOG_LEVEL_INF, "Button pressed %u times", ++count);
+	count++;
+	LOG_INF("Sent button press message with count: %u", count);
 }
 
 static int send_hello_world_msg(void)
@@ -232,7 +195,7 @@ static int send_hello_world_msg(void)
 	}
 
 	/* Create a timestamped message container object for the string press event. */
-	err = create_timestamped_device_message(&msg_obj, CUSTOM_TOPICM_FMT,
+	err = nrf_cloud_obj_msg_ts_init(&msg_obj, CUSTOM_TOPICM_FMT,
 						NRF_CLOUD_JSON_MSG_TYPE_VAL_DATA);
 	if (err) {
 		LOG_ERR("Failed to create Hello World message object, error: %d", err);
@@ -261,35 +224,11 @@ static int send_hello_world_msg(void)
 
 static void print_reset_reason(void)
 {
-	int reset_reason = 0;
-
-	reset_reason = nrfx_reset_reason_get();
-	LOG_INF("Reset reason: 0x%x", reset_reason);
-}
-
-static void report_startup(void)
-{
-	int err = 0;
-	int reset_reason = 0;
-	const char *protocol = "MQTT";
+	uint32_t reset_reason = 0;
 
 	reset_reason = nrfx_reset_reason_get();
 	nrfx_reset_reason_clear(reset_reason);
 	LOG_INF("Reset reason: 0x%x", reset_reason);
-
-	err = nrf_cloud_alert_send(ALERT_TYPE_DEVICE_NOW_ONLINE,
-				   reset_reason, NULL);
-	if (err) {
-		LOG_ERR("Error sending alert to cloud: %d", err);
-	}
-
-	err = nrf_cloud_log_send(LOG_LEVEL_INF,
-				SAMPLE_SIGNON_FMT,
-				APP_VERSION_STRING,
-				protocol);
-	if (err) {
-		LOG_ERR("Error sending direct log to cloud: %d", err);
-	}
 }
 
 static void modem_time_wait(void)
@@ -460,10 +399,6 @@ static int setup(void)
 		return false;
 	}
 
-	/* Initialize the nRF Cloud logging subsystem */
-	nrf_cloud_log_init();
-	nrf_cloud_log_control_set(CONFIG_NRF_CLOUD_LOG_OUTPUT_LEVEL);
-
 	return 0;
 }
 
@@ -513,13 +448,17 @@ int main(void)
 		return 0;
 	}
 
-	/* Send alert and log message to nRF Cloud. */
-	report_startup();
-
 	/* Send Hello World message to nRF Cloud */
 	err = send_hello_world_msg();
 	if (err) {
 		LOG_ERR("Sending Hello World message to nRF Cloud failed, stopping.");
+		return 0;
+	}
+
+	/* Report device's shadow configuration */
+	err = shadow_config_reported_send();
+	if (err) {
+		LOG_ERR("Sending initial shadow configuration failed, stopping.");
 		return 0;
 	}
 

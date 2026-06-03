@@ -39,11 +39,12 @@
 		};
 
 		cpuflpr: cpu@1 {
-			compatible = "nordic,vpr";
+			compatible = "nordic,vpr", "riscv";
 			reg = <1>;
 			device_type = "cpu";
 			clock-frequency = <DT_FREQ_M(128)>;
-			riscv,isa = "rv32emc";
+			riscv,isa-base = "rv32e";
+			riscv,isa-extensions = "e", "m", "c", "zicsr";
 			nordic,bus-width = <32>;
 		};
 	};
@@ -87,6 +88,7 @@
 			reg = <0xffd000 0x1000>;
 		};
  #endif
+
 		ficr: ficr@ffc000 {
 			compatible = "nordic,nrf-ficr";
 			reg = <0xffc000 0x1000>;
@@ -94,20 +96,11 @@
 		};
 
 		cpuapp_sram: memory@20000000 {
+			compatible = "mmio-sram";
 			reg = <0x20000000 DT_SIZE_K(191)>;
 			ranges = <0x0 0x20000000 DT_SIZE_K(191)>;
-			compatible = "mmio-sram";
 			#address-cells = <1>;
 			#size-cells = <1>;
-		};
-
-		cpuflpr_sram: memory@2001fc00 {
-			reg = <0x2001fc00 DT_SIZE_K(64)>;
-			ranges = <0x0 0x2001fc00 DT_SIZE_K(64)>;
-			compatible = "mmio-sram";
-			#address-cells = <1>;
-			#size-cells = <1>;
-
 		};
 
  #ifdef USE_NON_SECURE_ADDRESS_MAP
@@ -128,18 +121,22 @@
 				compatible = "nordic,nrf-dppic";
 				reg = <0x42000 0x808>;
 				status = "disabled";
+				channels = <16>;
+				groups = <2>;
 			};
 
 			ppib00: ppib@44000 {
 				compatible = "nordic,nrf-ppib";
 				reg = <0x44000 0x1000>;
 				status = "disabled";
+				channels = <12>;
 			};
 
 			ppib01: ppib@45000 {
 				compatible = "nordic,nrf-ppib";
 				reg = <0x45000 0x1000>;
 				status = "disabled";
+				channels = <8>;
 			};
 
 			cpuflpr_vpr: vpr@4c000 {
@@ -150,6 +147,7 @@
 				#size-cells = <1>;
 				status = "disabled";
 				enable-secure;
+				hibernation-ram-block = <32>;
 
 				cpuflpr_clic: interrupt-controller@f0000000 {
 					compatible = "nordic,nrf-clic";
@@ -176,18 +174,22 @@
 				compatible = "nordic,nrf-dppic";
 				reg = <0x82000 0x808>;
 				status = "disabled";
+				channels = <24>;
+				groups = <6>;
 			};
 
 			ppib10: ppib@83000 {
 				compatible = "nordic,nrf-ppib";
 				reg = <0x83000 0x1000>;
 				status = "disabled";
+				channels = <12>;
 			};
 
 			ppib11: ppib@84000 {
 				compatible = "nordic,nrf-ppib";
 				reg = <0x84000 0x1000>;
 				status = "disabled";
+				channels = <16>;
 			};
 
 			timer10: timer@85000 {
@@ -217,7 +219,7 @@
 				ieee802154-supported;
 				ble-2mbps-supported;
 				ble-coded-phy-supported;
-				cs-supported;
+				ble-cs-supported;
 
 				ieee802154: ieee802154 {
 					compatible = "nordic,nrf-ieee802154";
@@ -239,24 +241,29 @@
 				compatible = "nordic,nrf-dppic";
 				reg = <0xc2000 0x808>;
 				status = "disabled";
+				channels = <16>;
+				groups = <6>;
 			};
 
 			ppib20: ppib@c3000 {
 				compatible = "nordic,nrf-ppib";
 				reg = <0xc3000 0x1000>;
 				status = "disabled";
+				channels = <8>;
 			};
 
 			ppib21: ppib@c4000 {
 				compatible = "nordic,nrf-ppib";
 				reg = <0xc4000 0x1000>;
 				status = "disabled";
+				channels = <16>;
 			};
 
 			ppib22: ppib@c5000 {
 				compatible = "nordic,nrf-ppib";
 				reg = <0xc5000 0x1000>;
 				status = "disabled";
+				channels = <4>;
 			};
 
 			i2c20: i2c@c6000 {
@@ -435,18 +442,22 @@
 				clocks = <&lfxo>, <&pclk>;
 				clock-names = "lfclock", "hfclock";
 				status = "disabled";
+				extended-channels = <0>;
 			};
 
 			dppic30: dppic@102000 {
 				compatible = "nordic,nrf-dppic";
 				reg = <0x102000 0x808>;
 				status = "disabled";
+				channels = <4>;
+				groups = <2>;
 			};
 
 			ppib30: ppib@103000 {
 				compatible = "nordic,nrf-ppib";
 				reg = <0x103000 0x1000>;
 				status = "disabled";
+				channels = <4>;
 			};
 
 			i2c30: i2c@104000 {
@@ -594,16 +605,12 @@
 
 			cpuapp_rram: rram@0 {
 				reg = <0x0 DT_SIZE_K(1012)>;
+				ranges = <0x0 0x0 DT_SIZE_K(1012)>;
 				compatible = "soc-nv-flash";
 				erase-block-size = <4096>;
 				write-block-size = <16>;
-			};
-
-			cpuflpr_rram: rram@ed000 {
-				reg = <0xed000 DT_SIZE_K(64)>;
-				compatible = "soc-nv-flash";
-				erase-block-size = <4096>;
-				write-block-size = <16>;
+				#address-cells = <1>;
+				#size-cells = <1>;
 			};
 		};
 
@@ -611,7 +618,7 @@
 			#address-cells = <1>;
 			#size-cells = <1>;
 
-			cpuapp_nvic: interrupt-controller@e000e100  {
+			cpuapp_nvic: interrupt-controller@e000e100 {
 				#address-cells = <1>;
 				compatible = "arm,v8m-nvic";
 				reg = <0xe000e100 0xc00>;

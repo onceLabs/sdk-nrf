@@ -12,7 +12,6 @@
 #include <date_time.h>
 #include <dk_buttons_and_leds.h>
 #include <net/nrf_cloud.h>
-#include <net/nrf_cloud_rest.h>
 #if defined(CONFIG_NRF_CLOUD_AGNSS)
 #include <net/nrf_cloud_agnss.h>
 #endif
@@ -30,7 +29,7 @@
 LOG_MODULE_REGISTER(nrf_cloud_coap, CONFIG_NRF_CLOUD_COAP_LOG_LEVEL);
 
 #define COAP_AGNSS_RSC "loc/agnss"
-#define COAP_PGPS_RSC "loc/pgps"
+#define COAP_PGPS_RSC "loc/pgnss"
 #define COAP_GND_FIX_RSC "loc/ground-fix"
 #define COAP_FOTA_GET_RSC "fota/exec/current"
 #define COAP_SHDW_RSC "state"
@@ -66,27 +65,25 @@ static int64_t get_ts(void)
 #if defined(CONFIG_NRF_CLOUD_AGNSS)
 static int agnss_err;
 
-static void get_agnss_callback(int16_t result_code,
-			      size_t offset, const uint8_t *payload, size_t len,
-			      bool last_block, void *user_data)
+static void get_agnss_callback(const struct coap_client_response_data *data, void *user_data)
 {
-	struct nrf_cloud_rest_agnss_result *result = user_data;
+	struct nrf_cloud_coap_agnss_result *result = user_data;
 
 	if (!result) {
 		LOG_ERR("Cannot process result");
 		agnss_err = -EINVAL;
 		return;
 	}
-	if (result_code != COAP_RESPONSE_CODE_CONTENT) {
-		agnss_err = result_code;
-		if (len) {
-			LOG_ERR("Unexpected response: %.*s", len, payload);
+	if (data->result_code != COAP_RESPONSE_CODE_CONTENT) {
+		agnss_err = data->result_code;
+		if (data->payload_len) {
+			LOG_ERR("Unexpected response: %.*s", data->payload_len, data->payload);
 		}
 		return;
 	}
-	if (((offset + len) <= result->buf_sz) && result->buf && payload) {
-		memcpy(&result->buf[offset], payload, len);
-		result->agnss_sz += len;
+	if ((data->offset + data->payload_len) <= result->buf_sz && result->buf && data->payload) {
+		memcpy(&result->buf[data->offset], data->payload, data->payload_len);
+		result->agnss_sz += data->payload_len;
 		agnss_err = 0;
 	} else if (agnss_err != -ENOBUFS) {
 		LOG_ERR("Received A-GNSS data cannot fit in result buffer");
@@ -94,8 +91,8 @@ static void get_agnss_callback(int16_t result_code,
 	}
 }
 
-int nrf_cloud_coap_agnss_data_get(struct nrf_cloud_rest_agnss_request const *const request,
-				 struct nrf_cloud_rest_agnss_result *result)
+int nrf_cloud_coap_agnss_data_get(struct nrf_cloud_coap_agnss_request const *const request,
+				 struct nrf_cloud_coap_agnss_result *result)
 {
 	__ASSERT_NO_MSG(request != NULL);
 	__ASSERT_NO_MSG(result != NULL);
@@ -157,22 +154,20 @@ give_and_return:
 #if defined(CONFIG_NRF_CLOUD_PGPS)
 static int pgps_err;
 
-static void get_pgps_callback(int16_t result_code,
-			      size_t offset, const uint8_t *payload, size_t len,
-			      bool last_block, void *user)
+static void get_pgps_callback(const struct coap_client_response_data *data, void *user)
 {
-	if (result_code != COAP_RESPONSE_CODE_CONTENT) {
-		pgps_err = result_code;
-		if (len) {
-			LOG_ERR("Unexpected response: %.*s", len, payload);
+	if (data->result_code != COAP_RESPONSE_CODE_CONTENT) {
+		pgps_err = data->result_code;
+		if (data->payload_len) {
+			LOG_ERR("Unexpected response: %.*s", data->payload_len, data->payload);
 		}
 	} else {
-		pgps_err = coap_codec_pgps_resp_decode(user, payload, len,
+		pgps_err = coap_codec_pgps_resp_decode(user, data->payload, data->payload_len,
 						       COAP_CONTENT_FORMAT_APP_CBOR);
 	}
 }
 
-int nrf_cloud_coap_pgps_url_get(struct nrf_cloud_rest_pgps_request const *const request,
+int nrf_cloud_coap_pgps_url_get(struct nrf_cloud_coap_pgps_request const *const request,
 				struct nrf_cloud_pgps_result *file_location)
 {
 	__ASSERT_NO_MSG(request != NULL);
@@ -230,35 +225,72 @@ give_and_return:
 }
 #endif /* CONFIG_NRF_CLOUD_PGPS */
 
+static void nrf_cloud_coap_result_code_cb(const struct coap_client_response_data *data, void *user)
+{
+	/* Store the raw CoAP result code via the caller-provided pointer.
+	 * Any 2.xx is success; negative is a transport error (e.g. -ETIMEDOUT on CON
+	 * exhaustion); >=128 (COAP_RESPONSE_CODE_BAD_REQUEST) is a server-side error.
+	 */
+	*(int *)user = data->result_code;
+}
+
 int nrf_cloud_coap_bytes_send(uint8_t *buf, size_t buf_len, bool confirmable)
 {
 	int err = 0;
+	int result = 0;
 
 	if (!nrf_cloud_coap_is_connected()) {
 		return -EACCES;
 	}
 
 	err = nrf_cloud_coap_post(COAP_D2C_RAW_RSC, NULL, buf, buf_len,
-				  COAP_CONTENT_FORMAT_APP_OCTET_STREAM, confirmable, NULL, NULL);
-	if (err) {
+				  COAP_CONTENT_FORMAT_APP_OCTET_STREAM, confirmable,
+				  nrf_cloud_coap_result_code_cb, &result);
+	if (err < 0) {
 		LOG_ERR("Failed to send POST request: %d", err);
+		return err;
 	}
+
+	err = result;
+	if (result < 0) {
+		LOG_ERR("Send failed: %d", result);
+	} else if (result >= COAP_RESPONSE_CODE_BAD_REQUEST) {
+		LOG_RESULT_CODE_ERR("Error from server:", result);
+	} else {
+		/* 2.xx or 0: success */
+		err = 0;
+	}
+
 	return err;
 }
 
-int nrf_cloud_coap_bin_log_send(const uint8_t * const buf, size_t buf_len, bool confirmable)
+int nrf_cloud_coap_bin_log_send(const uint8_t *const buf, size_t buf_len, bool confirmable)
 {
 	int err = 0;
+	int result = 0;
 
 	if (!nrf_cloud_coap_is_connected()) {
 		return -EACCES;
 	}
 
 	err = nrf_cloud_coap_post(COAP_D2C_BIN_RSC, NULL, buf, buf_len,
-				  COAP_CONTENT_FORMAT_APP_OCTET_STREAM, confirmable, NULL, NULL);
-	if (err) {
+				  COAP_CONTENT_FORMAT_APP_OCTET_STREAM, confirmable,
+				  nrf_cloud_coap_result_code_cb, &result);
+	if (err < 0) {
 		LOG_ERR("Failed to send POST request: %d", err);
+		return err;
 	}
+
+	err = result;
+	if (result < 0) {
+		LOG_ERR("Send failed: %d", result);
+	} else if (result >= COAP_RESPONSE_CODE_BAD_REQUEST) {
+		LOG_RESULT_CODE_ERR("Error from server:", result);
+	} else {
+		/* 2.xx or 0: success */
+		err = 0;
+	}
+
 	return err;
 }
 
@@ -286,6 +318,7 @@ int nrf_cloud_coap_obj_send(struct nrf_cloud_obj *const obj, bool confirmable)
 	}
 
 	int err = 0;
+	int result = 0;
 	bool enc = false;
 	const char *resource = bulk ? COAP_D2C_BULK_RSC : COAP_D2C_RSC;
 
@@ -306,11 +339,23 @@ int nrf_cloud_coap_obj_send(struct nrf_cloud_obj *const obj, bool confirmable)
 				  obj->encoded_data.ptr, obj->encoded_data.len,
 				  (obj->type == NRF_CLOUD_OBJ_TYPE_COAP_CBOR) ?
 				   COAP_CONTENT_FORMAT_APP_CBOR : COAP_CONTENT_FORMAT_APP_JSON,
-				  confirmable, NULL, NULL);
-	if (err) {
+				  confirmable, nrf_cloud_coap_result_code_cb, &result);
+	if (err < 0) {
 		LOG_ERR("Failed to send POST request: %d", err);
+		goto free_and_return;
 	}
 
+	err = result;
+	if (result < 0) {
+		LOG_ERR("Send failed: %d", result);
+	} else if (result >= COAP_RESPONSE_CODE_BAD_REQUEST) {
+		LOG_RESULT_CODE_ERR("Error from server:", result);
+	} else {
+		/* 2.xx or 0: success */
+		err = 0;
+	}
+
+free_and_return:
 	if (enc) {
 		nrf_cloud_obj_cloud_encoded_free(obj);
 	}
@@ -327,6 +372,7 @@ int nrf_cloud_coap_sensor_send(const char *app_id, double value, int64_t ts_ms, 
 	int64_t ts = (ts_ms == NRF_CLOUD_NO_TIMESTAMP) ? get_ts() : ts_ms;
 	static uint8_t buffer[SENSOR_SEND_CBOR_MAX_SIZE];
 	size_t len = sizeof(buffer);
+	int result = 0;
 	int err;
 
 	err = coap_codec_sensor_encode(app_id, value, ts, buffer, &len,
@@ -335,13 +381,25 @@ int nrf_cloud_coap_sensor_send(const char *app_id, double value, int64_t ts_ms, 
 		LOG_ERR("Unable to encode sensor data: %d", err);
 		return err;
 	}
+
 	err = nrf_cloud_coap_post(COAP_D2C_RSC, NULL, buffer, len,
-				  COAP_CONTENT_FORMAT_APP_CBOR, confirmable, NULL, NULL);
+				  COAP_CONTENT_FORMAT_APP_CBOR, confirmable,
+				  nrf_cloud_coap_result_code_cb, &result);
 	if (err < 0) {
 		LOG_ERR("Failed to send POST request: %d", err);
-	} else if (err > 0) {
-		LOG_RESULT_CODE_ERR("Error from server:", err);
+		return err;
 	}
+
+	err = result;
+	if (result < 0) {
+		LOG_ERR("Send failed: %d", result);
+	} else if (result >= COAP_RESPONSE_CODE_BAD_REQUEST) {
+		LOG_RESULT_CODE_ERR("Error from server:", result);
+	} else {
+		/* 2.xx or 0: success */
+		err = 0;
+	}
+
 	return err;
 }
 
@@ -355,6 +413,7 @@ int nrf_cloud_coap_message_send(const char *app_id, const char *message, bool js
 	uint8_t buffer[MESSAGE_SEND_CBOR_MAX_SIZE];
 	size_t len = sizeof(buffer);
 	int err;
+	int result = 0;
 	struct nrf_cloud_obj_coap_cbor msg = {
 		.app_id		= (char *)app_id,
 		.type		= NRF_CLOUD_DATA_TYPE_STR,
@@ -372,11 +431,20 @@ int nrf_cloud_coap_message_send(const char *app_id, const char *message, bool js
 	err = nrf_cloud_coap_post(COAP_D2C_RSC, NULL, buffer, len,
 				  json ? COAP_CONTENT_FORMAT_APP_JSON :
 					 COAP_CONTENT_FORMAT_APP_CBOR,
-				  confirmable, NULL, NULL);
+				  confirmable, nrf_cloud_coap_result_code_cb, &result);
 	if (err < 0) {
 		LOG_ERR("Failed to send POST request: %d", err);
-	} else if (err > 0) {
-		LOG_RESULT_CODE_ERR("Error from server:", err);
+		return err;
+	}
+
+	err = result;
+	if (result < 0) {
+		LOG_ERR("Send failed: %d", result);
+	} else if (result >= COAP_RESPONSE_CODE_BAD_REQUEST) {
+		LOG_RESULT_CODE_ERR("Error from server:", result);
+	} else {
+		/* 2.xx or 0: success */
+		err = 0;
 	}
 	return err;
 }
@@ -389,6 +457,7 @@ int nrf_cloud_coap_json_message_send(const char *message, bool bulk, bool confir
 	size_t len = strlen(message);
 	const char *resource = bulk ? COAP_D2C_BULK_RSC : COAP_D2C_RSC;
 	int err;
+	int result = 0;
 
 	if (!resource) {
 		return -EINVAL;
@@ -396,12 +465,22 @@ int nrf_cloud_coap_json_message_send(const char *message, bool bulk, bool confir
 	err = nrf_cloud_coap_post(resource,
 				  NULL, message, len,
 				  COAP_CONTENT_FORMAT_APP_JSON,
-				  confirmable, NULL, NULL);
+				  confirmable, nrf_cloud_coap_result_code_cb, &result);
 	if (err < 0) {
 		LOG_ERR("Failed to send POST request: %d", err);
-	} else if (err > 0) {
-		LOG_RESULT_CODE_ERR("Error from server:", err);
+		return err;
 	}
+
+	err = result;
+	if (result < 0) {
+		LOG_ERR("Send failed: %d", result);
+	} else if (result >= COAP_RESPONSE_CODE_BAD_REQUEST) {
+		LOG_RESULT_CODE_ERR("Error from server:", result);
+	} else {
+		/* 2.xx or 0: success */
+		err = 0;
+	}
+
 	return err;
 }
 
@@ -415,6 +494,7 @@ int nrf_cloud_coap_location_send(const struct nrf_cloud_gnss_data *gnss, bool co
 	static uint8_t buffer[LOCATION_SEND_CBOR_MAX_SIZE];
 	size_t len = sizeof(buffer);
 	int err;
+	int result = 0;
 
 	if (gnss->type != NRF_CLOUD_GNSS_TYPE_PVT) {
 		LOG_ERR("Only PVT format is supported");
@@ -426,29 +506,37 @@ int nrf_cloud_coap_location_send(const struct nrf_cloud_gnss_data *gnss, bool co
 		LOG_ERR("Unable to encode GNSS PVT data: %d", err);
 		return err;
 	}
-	err = nrf_cloud_coap_post(COAP_D2C_RSC, NULL, buffer, len,
-				  COAP_CONTENT_FORMAT_APP_CBOR, confirmable, NULL, NULL);
+	err = nrf_cloud_coap_post(COAP_D2C_RSC, NULL, buffer, len, COAP_CONTENT_FORMAT_APP_CBOR,
+				  confirmable, nrf_cloud_coap_result_code_cb, &result);
 	if (err < 0) {
 		LOG_ERR("Failed to send POST request: %d", err);
-	} else if (err > 0) {
-		LOG_RESULT_CODE_ERR("Error from server:", err);
+		return err;
 	}
+
+	err = result;
+	if (result < 0) {
+		LOG_ERR("Send failed: %d", result);
+	} else if (result >= COAP_RESPONSE_CODE_BAD_REQUEST) {
+		LOG_RESULT_CODE_ERR("Error from server:", result);
+	} else {
+		/* 2.xx or 0: success */
+		err = 0;
+	}
+
 	return err;
 }
 
 static int loc_err;
 
-static void get_location_callback(int16_t result_code,
-				  size_t offset, const uint8_t *payload, size_t len,
-				  bool last_block, void *user)
+static void get_location_callback(const struct coap_client_response_data *data, void *user)
 {
-	if (result_code != COAP_RESPONSE_CODE_CONTENT) {
-		loc_err = result_code;
-		if (len) {
-			LOG_ERR("Unexpected response: %.*s", len, payload);
+	if (data->result_code != COAP_RESPONSE_CODE_CONTENT) {
+		loc_err = data->result_code;
+		if (data->payload_len) {
+			LOG_ERR("Unexpected response: %.*s", data->payload_len, data->payload);
 		}
-	} else if (len) {
-		loc_err = coap_codec_ground_fix_resp_decode(user, payload, len,
+	} else if (data->payload_len) {
+		loc_err = coap_codec_ground_fix_resp_decode(user, data->payload, data->payload_len,
 							    COAP_CONTENT_FORMAT_APP_CBOR);
 	} else {
 		struct nrf_cloud_location_result *result = user;
@@ -460,7 +548,7 @@ static void get_location_callback(int16_t result_code,
 	}
 }
 
-int nrf_cloud_coap_location_get(struct nrf_cloud_rest_location_request const *const request,
+int nrf_cloud_coap_location_get(struct nrf_cloud_coap_location_request const *const request,
 				struct nrf_cloud_location_result *const result)
 {
 	__ASSERT_NO_MSG(request != NULL);
@@ -533,18 +621,16 @@ give_and_return:
 
 static int fota_err;
 
-static void get_fota_callback(int16_t result_code,
-			      size_t offset, const uint8_t *payload, size_t len,
-			      bool last_block, void *user)
+static void get_fota_callback(const struct coap_client_response_data *data, void *user)
 {
-	if (result_code != COAP_RESPONSE_CODE_CONTENT) {
-		fota_err = result_code;
-		if (len) {
-			LOG_ERR("Unexpected response: %.*s", len, payload);
+	if (data->result_code != COAP_RESPONSE_CODE_CONTENT) {
+		fota_err = data->result_code;
+		if (data->payload_len) {
+			LOG_ERR("Unexpected response: %.*s", data->payload_len, data->payload);
 		}
-	} else if (payload && len) {
-		LOG_DBG("Got FOTA response: %.*s", len, (const char *)payload);
-		fota_err = coap_codec_fota_resp_decode(user, payload, len,
+	} else if (data->payload && data->payload_len) {
+		LOG_DBG("Got FOTA response: %.*s", data->payload_len, (const char *)data->payload);
+		fota_err = coap_codec_fota_resp_decode(user, data->payload, data->payload_len,
 						       COAP_CONTENT_FORMAT_APP_JSON);
 	} else {
 		fota_err = -ENOMSG;
@@ -618,6 +704,7 @@ int nrf_cloud_coap_fota_job_update(const char *const job_id,
 
 	struct nrf_cloud_fota_job_update update;
 	int err;
+	int result = 0;
 
 	err = nrf_cloud_fota_job_update_create(NULL, job_id, status, details, &update);
 	if (err) {
@@ -625,9 +712,24 @@ int nrf_cloud_coap_fota_job_update(const char *const job_id,
 		return err;
 	}
 	err = nrf_cloud_coap_patch(update.url, NULL, update.payload, strlen(update.payload),
-				   COAP_CONTENT_FORMAT_APP_JSON, true, NULL, NULL);
+				   COAP_CONTENT_FORMAT_APP_JSON, true,
+				   nrf_cloud_coap_result_code_cb, &result);
 
 	nrf_cloud_fota_job_update_free(&update);
+
+	if (err < 0) {
+		LOG_ERR("Failed to send PATCH request: %d", err);
+		return err;
+	}
+	err = result;
+	if (result < 0) {
+		LOG_ERR("FOTA job update failed: %d", result);
+	} else if (result >= COAP_RESPONSE_CODE_BAD_REQUEST) {
+		LOG_RESULT_CODE_ERR("Error from server:", result);
+	} else {
+		/* 2.xx or 0: success */
+		err = 0;
+	}
 
 	return err;
 }
@@ -639,14 +741,12 @@ static struct get_shadow_data  {
 	int err;
 } shadow_data;
 
-static void get_shadow_callback(int16_t result_code,
-				size_t offset, const uint8_t *payload, size_t len,
-				bool last_block, void *user)
+static void get_shadow_callback(const struct coap_client_response_data *data, void *user)
 {
-	if (result_code != COAP_RESPONSE_CODE_CONTENT) {
-		shadow_data.err = result_code;
-		if (len) {
-			LOG_ERR("Unexpected response: %.*s", len, payload);
+	if (data->result_code != COAP_RESPONSE_CODE_CONTENT) {
+		shadow_data.err = data->result_code;
+		if (data->payload_len) {
+			LOG_ERR("Unexpected response: %.*s", data->payload_len, data->payload);
 		}
 		return;
 	}
@@ -655,16 +755,16 @@ static void get_shadow_callback(int16_t result_code,
 	size_t cpy_len = (shadow_data.format == COAP_CONTENT_FORMAT_APP_JSON) ?
 			 (shadow_data.buf_len - 1) : shadow_data.buf_len;
 
-	if (len > cpy_len) {
-		LOG_WRN("Shadow data truncated from %zd to %zd bytes.", len, cpy_len);
+	if (data->payload_len > cpy_len) {
+		LOG_WRN("Shadow data truncated from %zd to %zd bytes.", data->payload_len, cpy_len);
 		shadow_data.err = -E2BIG;
 	} else {
 		/* Copy the entire received buffer */
-		cpy_len = len;
+		cpy_len = data->payload_len;
 	}
 
 	if (cpy_len) {
-		memcpy(shadow_data.buf, payload, cpy_len);
+		memcpy(shadow_data.buf, data->payload, cpy_len);
 	}
 
 	if (shadow_data.format == COAP_CONTENT_FORMAT_APP_JSON) {
@@ -730,6 +830,7 @@ give_and_return:
 static int shadow_update(const char * const resource, const char * const shadow_json)
 {
 	int err;
+	int result = 0;
 
 	__ASSERT_NO_MSG(shadow_json != NULL);
 	if (!nrf_cloud_coap_is_connected()) {
@@ -738,12 +839,23 @@ static int shadow_update(const char * const resource, const char * const shadow_
 
 	err = nrf_cloud_coap_patch(resource, NULL, (uint8_t *)shadow_json,
 				   strlen(shadow_json),
-				   COAP_CONTENT_FORMAT_APP_JSON, true, NULL, NULL);
+				   COAP_CONTENT_FORMAT_APP_JSON, true,
+				   nrf_cloud_coap_result_code_cb, &result);
 	if (err < 0) {
-		LOG_ERR("Failed to send PATCH request: %d", err);
-	} else if (err > 0) {
-		LOG_RESULT_CODE_ERR("Error from server:", err);
+		LOG_ERR("Failed to send shadow update request: %d", err);
+		return err;
 	}
+	err = result;
+	if (result < 0) {
+		LOG_ERR("Shadow update failed: %d", result);
+	} else if (result >= COAP_RESPONSE_CODE_BAD_REQUEST) {
+		LOG_RESULT_CODE_ERR("Error from server:", result);
+		err = -EIO;
+	} else {
+		/* 2.xx or 0: success */
+		err = 0;
+	}
+
 	return err;
 }
 

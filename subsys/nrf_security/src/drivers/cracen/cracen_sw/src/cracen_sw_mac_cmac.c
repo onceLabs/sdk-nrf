@@ -8,9 +8,10 @@
 #include <psa/crypto.h>
 #include <cracen/statuscodes.h>
 #include <sxsymcrypt/blkcipher.h>
+#include <sxsymcrypt/internal.h>
 #include <sxsymcrypt/keyref.h>
 #include <sxsymcrypt/aes.h>
-#include "../../../cracenpsa/src/common.h"
+#include <cracen/common.h>
 #include <cracen_sw_common.h>
 #include <cracen_sw_mac_cmac.h>
 
@@ -32,7 +33,7 @@ psa_status_t cracen_sw_cmac_setup(cracen_mac_operation_t *operation,
 	}
 
 	if (key_buffer_size != 16 && key_buffer_size != 24 && key_buffer_size != 32 &&
-	    location != PSA_KEY_LOCATION_CRACEN_KMU) {
+	    location != PSA_KEY_LOCATION_CRACEN_KMU && location != PSA_KEY_LOCATION_CRACEN) {
 		return PSA_ERROR_NOT_SUPPORTED;
 	}
 
@@ -49,7 +50,7 @@ psa_status_t cracen_sw_cmac_setup(cracen_mac_operation_t *operation,
 	}
 
 	operation->bytes_left_for_next_block = SX_BLKCIPHER_AES_BLK_SZ;
-	operation->is_first_block = true;
+	operation->has_saved_state = false;
 
 	return PSA_SUCCESS;
 }
@@ -70,8 +71,9 @@ psa_status_t cracen_cmac_derive_subkeys(cracen_mac_operation_t *operation, uint8
 {
 	uint8_t empty_block[SX_BLKCIPHER_AES_BLK_SZ] = {0};
 	uint8_t L[SX_BLKCIPHER_AES_BLK_SZ]; /* L is defined in RFC 4493 */
-	psa_status_t status = cracen_aes_primitive(&operation->cmac.cipher, &operation->cmac.keyref,
-						   empty_block, L);
+	psa_status_t status = cracen_sw_aes_primitive(&operation->cmac.cipher,
+						      &operation->cmac.keyref,
+						      empty_block, L);
 
 	if (status != PSA_SUCCESS) {
 		return status;
@@ -115,7 +117,7 @@ psa_status_t cracen_sw_cmac_update(cracen_mac_operation_t *operation, const uint
 			cracen_xorbytes(operation->cmac.sw_ctx.mac_state,
 					operation->cmac.sw_ctx.partial_block,
 					SX_BLKCIPHER_AES_BLK_SZ);
-			psa_status = cracen_aes_primitive(
+			psa_status = cracen_sw_aes_primitive(
 				&operation->cmac.cipher, &operation->cmac.keyref,
 				operation->cmac.sw_ctx.mac_state, operation->cmac.sw_ctx.mac_state);
 			if (psa_status != PSA_SUCCESS) {
@@ -156,9 +158,9 @@ psa_status_t cracen_sw_cmac_finish(cracen_mac_operation_t *operation)
 	/* Final MAC: encrypt (mac_state XOR last_block) */
 	cracen_xorbytes(operation->cmac.sw_ctx.mac_state, last_block, SX_BLKCIPHER_AES_BLK_SZ);
 
-	psa_status = cracen_aes_primitive(&operation->cmac.cipher, &operation->cmac.keyref,
-					  operation->cmac.sw_ctx.mac_state,
-					  operation->cmac.sw_ctx.mac_state);
+	psa_status = cracen_sw_aes_primitive(&operation->cmac.cipher, &operation->cmac.keyref,
+					     operation->cmac.sw_ctx.mac_state,
+					     operation->cmac.sw_ctx.mac_state);
 	if (psa_status != PSA_SUCCESS) {
 		return psa_status;
 	}
@@ -175,25 +177,29 @@ psa_status_t cracen_cmac_compute(cracen_mac_operation_t *operation, const uint8_
 {
 	int sx_status;
 
-	sx_status = sx_mac_create_aescmac(&operation->cmac.ctx, &operation->cmac.keyref);
+	sx_status = sx_hw_reserve(&operation->cmac.ctx.dma, SX_HW_RESERVE_CM_ENABLED);
 	if (sx_status != SX_OK) {
 		return silex_statuscodes_to_psa(sx_status);
+	}
+
+	sx_status = sx_mac_create_aescmac(&operation->cmac.ctx, &operation->cmac.keyref);
+	if (sx_status != SX_OK) {
+		goto exit;
 	}
 
 	sx_status = sx_mac_feed(&operation->cmac.ctx, input, input_length);
 	if (sx_status != SX_OK) {
-		return silex_statuscodes_to_psa(sx_status);
+		goto exit;
 	}
 
 	sx_status = sx_mac_generate(&operation->cmac.ctx, mac);
 	if (sx_status != SX_OK) {
-		return silex_statuscodes_to_psa(sx_status);
+		goto exit;
 	}
 
 	sx_status = sx_mac_wait(&operation->cmac.ctx);
-	if (sx_status != SX_OK) {
-		return silex_statuscodes_to_psa(sx_status);
-	}
 
-	return PSA_SUCCESS;
+exit:
+	sx_hw_release(&operation->cmac.ctx.dma);
+	return silex_statuscodes_to_psa(sx_status);
 }

@@ -13,14 +13,16 @@
 #include "../hw/ba414/regs_addr.h"
 #include "../hw/ik/ikhardware.h"
 #include "../hw/ik/regs_addr.h"
+#include <silexpk/cmddefs/modmath.h>
 #include <silexpk/core.h>
 #include <silexpk/iomem.h>
+#include <silexpk/blinding.h>
 #include <cracen/interrupts.h>
 #include <cracen/statuscodes.h>
-#include "internal.h"
+#include <baremetal_ba414e_with_ik/internal.h>
 
 #include <hal/nrf_cracen.h>
-#include <security/cracen.h>
+#include <cracen/hardware.h>
 #include <nrf_security_mutexes.h>
 
 #if defined(CONFIG_CRACEN_HW_VERSION_LITE) &&                                                      \
@@ -57,7 +59,7 @@ module with entropy will fail"
 struct sx_pk_cnx {
 	struct sx_pk_req instance;
 	struct sx_pk_capabilities caps;
-	struct sx_pk_blinder *b;
+	const struct sx_pk_cmd_def *cmd;
 };
 
 static struct sx_pk_cnx silex_pk_engine;
@@ -185,11 +187,6 @@ uint32_t sx_pk_rdreg(struct sx_regs *regs, uint32_t addr)
 	return value;
 }
 
-struct sx_pk_blinder **sx_pk_get_blinder(struct sx_pk_cnx *cnx)
-{
-	return &cnx->b;
-}
-
 const struct sx_pk_capabilities *sx_pk_fetch_capabilities(void)
 {
 	uint32_t ba414epfeatures = 0;
@@ -213,10 +210,10 @@ int sx_pk_init(void)
 	struct sx_pk_cnx *cnx;
 
 	cnx = &silex_pk_engine;
-	cnx->b = NULL;
 
 	cnx->instance.regs.base = ADDR_BA414EP_REGS(0);
 	cnx->instance.cryptoram = ADDR_BA414EP_CRYPTORAM(0);
+	cnx->instance.cnx = cnx;
 
 	if (!sx_pk_fetch_capabilities()) {
 		return SX_ERR_PLATFORM_ERROR;
@@ -232,17 +229,27 @@ int sx_pk_init(void)
 
 	cnx->instance.slot_sz = op_offset;
 
+	if (!IS_ENABLED(CONFIG_CRACEN_HW_VERSION_BASE)) {
+		/* Clear PK data memory via acquire_hw/release_req. */
+		sx_pk_acquire_hw(&silex_pk_engine.instance);
+		(void)sx_pk_clear_memory(&silex_pk_engine.instance);
+		sx_pk_release_req(&silex_pk_engine.instance);
+	}
+
 	return SX_OK;
 }
 
-struct sx_pk_acq_req sx_pk_acquire_req(const struct sx_pk_cmd_def *cmd)
+void sx_pk_acquire_hw(sx_pk_req *req)
 {
-	struct sx_pk_acq_req req = {NULL, SX_OK};
-
 	nrf_security_mutex_lock(cracen_mutex_asymmetric);
-	req.req = &silex_pk_engine.instance;
-	req.req->cmd = cmd;
-	req.req->cnx = &silex_pk_engine;
+
+	/* Copy hardware-related fields from the singleton */
+	req->regs = silex_pk_engine.instance.regs;
+	req->cryptoram = silex_pk_engine.instance.cryptoram;
+	req->slot_sz = silex_pk_engine.instance.slot_sz;
+	req->cnx = &silex_pk_engine;
+	req->cnx->cmd = SX_PK_CMD_NONE;
+	req->ik_mode = 0;
 
 	cracen_acquire();
 	if (!IS_ENABLED(CONFIG_PSA_NEED_CRACEN_IKG_INTERRUPT_WORKAROUND) &&
@@ -255,15 +262,13 @@ struct sx_pk_acq_req sx_pk_acquire_req(const struct sx_pk_cmd_def *cmd)
 	}
 
 	/* Wait until initialized. */
-	while (ba414ep_is_busy(req.req) || ik_is_busy(req.req)) {
+	while (ba414ep_is_busy(req) || ik_is_busy(req)) {
 		if (!IS_ENABLED(CONFIG_PSA_NEED_CRACEN_IKG_INTERRUPT_WORKAROUND) &&
 		    IS_ENABLED(CONFIG_CRACEN_USE_INTERRUPTS)) {
 
 			cracen_wait_for_pke_interrupt();
 		}
 	}
-
-	return req;
 }
 
 sx_pk_req *sx_get_current_req(void)
@@ -283,11 +288,22 @@ void *sx_pk_get_user_context(sx_pk_req *req)
 
 void sx_pk_release_req(sx_pk_req *req)
 {
+	if (!IS_ENABLED(CONFIG_CRACEN_HW_VERSION_BASE)) {
+		/* Clear PK data memory */
+		(void)sx_pk_clear_memory(req);
+	}
+
 	nrf_cracen_int_disable(NRF_CRACEN, NRF_CRACEN_INT_PKE_IKG_MASK);
+
 	cracen_release();
-	req->cmd = NULL;
+	req->cnx->cmd = SX_PK_CMD_NONE;
 	req->userctxt = NULL;
 	nrf_security_mutex_unlock(cracen_mutex_asymmetric);
+}
+
+void sx_pk_set_cmd(sx_pk_req *req, const struct sx_pk_cmd_def *cmd)
+{
+	req->cnx->cmd = cmd;
 }
 
 struct sx_regs *sx_pk_get_regs(void)
@@ -298,4 +314,22 @@ struct sx_regs *sx_pk_get_regs(void)
 struct sx_pk_capabilities *sx_pk_get_caps(void)
 {
 	return &silex_pk_engine.caps;
+}
+
+const struct sx_pk_cmd_def *sx_pk_get_cmd(sx_pk_req *req)
+{
+	return req->cnx->cmd;
+}
+
+int sx_pk_clear_memory(sx_pk_req *req)
+{
+	if (!IS_ENABLED(CONFIG_CRACEN_HW_VERSION_BASE)) {
+		sx_pk_set_cmd(req, SX_PK_CMD_CLEAR_MEMORY);
+
+		sx_pk_run(req);
+
+		return sx_pk_wait(req);
+	} else {
+		return SX_OK;
+	}
 }

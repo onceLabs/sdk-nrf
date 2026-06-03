@@ -9,6 +9,8 @@
  */
 
 #include <errno.h>
+#include <uart_async_adapter.h>
+
 #include <zephyr/kernel.h>
 #include <zephyr/device.h>
 #include <zephyr/devicetree.h>
@@ -32,6 +34,8 @@
 
 #include <zephyr/logging/log.h>
 
+#include "leds.h"
+
 #define LOG_MODULE_NAME central_uart
 LOG_MODULE_REGISTER(LOG_MODULE_NAME);
 
@@ -45,9 +49,22 @@ LOG_MODULE_REGISTER(LOG_MODULE_NAME);
 #define UART_WAIT_FOR_BUF_DELAY K_MSEC(50)
 #define UART_RX_TIMEOUT 50000 /* Wait for RX complete event time in microseconds. */
 
-static const struct device *uart = DEVICE_DT_GET(DT_CHOSEN(nordic_nus_uart));
+#if DT_HAS_CHOSEN(nordic_nus_uart)
+#define NUS_UART_NODE DT_CHOSEN(nordic_nus_uart)
+#elif DT_HAS_CHOSEN(zephyr_shell_uart)
+#define NUS_UART_NODE DT_CHOSEN(zephyr_shell_uart)
+#else
+#error "No NUS UART: add chosen 'nordic,nus-uart' to devicetree (e.g. in a board overlay)."
+#endif
+static const struct device *uart = DEVICE_DT_GET(NUS_UART_NODE);
 static struct k_work_delayable uart_work;
 static struct k_work scan_work;
+
+#ifdef CONFIG_UART_ASYNC_ADAPTER
+UART_ASYNC_ADAPTER_INST_DEFINE(async_adapter);
+#else
+#define async_adapter NULL
+#endif
 
 K_SEM_DEFINE(nus_write_sem, 0, 1);
 
@@ -70,6 +87,8 @@ static void ble_data_sent(struct bt_nus_client *nus, uint8_t err,
 	ARG_UNUSED(data);
 	ARG_UNUSED(len);
 
+	leds_indicate_ble_traffic();
+
 	k_sem_give(&nus_write_sem);
 
 	if (err) {
@@ -83,6 +102,8 @@ static uint8_t ble_data_received(struct bt_nus_client *nus,
 	ARG_UNUSED(nus);
 
 	int err;
+
+	leds_indicate_ble_traffic();
 
 	for (uint16_t pos = 0; pos != len;) {
 		struct uart_data_t *tx = k_malloc(sizeof(*tx));
@@ -278,6 +299,11 @@ static int uart_init(void)
 
 	k_work_init_delayable(&uart_work, uart_work_handler);
 
+	if (IS_ENABLED(CONFIG_UART_ASYNC_ADAPTER)) {
+		uart_async_adapter_init(async_adapter, uart);
+		uart = async_adapter;
+	}
+
 	err = uart_callback_set(uart, uart_cb, NULL);
 	if (err) {
 		return err;
@@ -370,6 +396,8 @@ static void connected(struct bt_conn *conn, uint8_t conn_err)
 
 	LOG_INF("Connected: %s", addr);
 
+	leds_set_ble_connected(true);
+
 	static struct bt_gatt_exchange_params exchange_params;
 
 	exchange_params.func = exchange_func;
@@ -403,6 +431,7 @@ static void disconnected(struct bt_conn *conn, uint8_t reason)
 		return;
 	}
 
+	leds_set_ble_connected(false);
 	bt_conn_unref(default_conn);
 	default_conn = NULL;
 
@@ -603,6 +632,8 @@ static struct bt_conn_auth_info_cb conn_auth_info_callbacks = {
 int main(void)
 {
 	int err;
+
+	leds_init();
 
 	err = bt_conn_auth_cb_register(&conn_auth_callbacks);
 	if (err) {

@@ -2,15 +2,18 @@
 
 .. ### Versions
 
-.. |release| replace:: v3.2.0
-.. |release_tt| replace:: ``v3.2.0``
-.. |release_number_tt| replace:: ``3.2.0``
+.. |release| replace:: v3.3.0
+.. |release_tt| replace:: ``v3.3.0``
+.. |release_number_tt| replace:: ``3.3.0``
 
-.. |jlink_ver| replace:: v8.76
+.. |jlink_ver| replace:: v9.24a
 
-.. |54H_nrfutil_device_ver| replace:: 2.15.2
+.. |54H_nrfutil_device_ver| replace:: 2.17.2
 .. |54H_nrfutil_trace_ver| replace:: 4.4.0
-.. |ironside_se_ver| replace:: v23.1.2+21
+.. |ironside_se_ver| replace:: v23.7.0+30
+
+.. |mbed_tls_ver| replace:: 3.6.6
+.. |tf-m_ver| replace:: v2.2.2
 
 .. ### Config shortcuts
 
@@ -62,6 +65,10 @@
 .. |ANSI| replace:: that supports VT100/ANSI escape characters
 
 .. |open_terminal_window_with_environment| replace:: Start the :ref:`toolchain environment <using_toolchain_environment>` in a terminal window.
+
+.. |bluetooth_fota_note| replace:: The Bluetooth LE FOTA method is suited for local, proximity-based updates.
+   For production fleet management where you need to manage update rollouts across large production fleets, target specific device cohorts, monitor update progress, and roll back on failure, you can use nRF Cloud powered by Memfault to manage FOTA updates remotely from the cloud.
+   See `nRF Cloud FOTA`_ for further details on nRF Cloud FOTA.
 
 .. ### Board shortcuts
 
@@ -180,6 +187,8 @@
    These are used for :ref:`ug_matter_device_attestation_commissioning_info`, and you can generate your own test Certification Declaration when you :ref:`work on Matter end product <ug_matter_device_attestation_testing_da>`.
 .. |matter_unique_discriminator_note| replace:: If you are working with multiple devices, set a unique discriminator for each one, or commission them one at a time.
    See :ref:`ug_matter_configuring_device_identification` for more information.
+.. |Bluetoothsc| replace:: Bluetooth®
+.. |WiFi| replace:: Wi-Fi
 
 .. ### Other shortcuts
 
@@ -209,21 +218,19 @@
 
 .. |nrf5340_mesh_sample_note| replace:: For nRF5340 and Thingy:53, the extended advertiser has to be set manually for the network core, because the Bluetooth® Low Energy does not know that the Bluetooth Mesh is enabled when built for this core. This is already done for this sample by setting ``CONFIG_BT_EXT_ADV=y`` for the network core.
 
-.. |nrf5340_audio_external_devices_note| replace:: Nordic Semiconductor seeks to provide seamless interoperability with as many LE Audio devices as possible.
+.. |nrf_audio_external_devices_note| replace:: Nordic Semiconductor seeks to provide seamless interoperability with as many LE Audio devices as possible.
    However, vendors have reached different levels of maturity in their implementation.
    Also, different platforms have different methods of connecting, pairing, and streaming.
    For these reasons, providing a general guide on how to test with external devices is challenging.
    The suggested approach is to test with Nordic Semiconductor devices on both sides first to verify basic functionalities and get familiar with the solution before using custom devices.
    Contact `Technical Support team <DevZone_>`_ if you need assistance.
 
-.. |usb_known_issues| replace:: Make sure to check the :ref:`nRF5340 Audio application known issue OCT-2154 <known_issues_nrf5340audio>` related to intermittent audio stream on the headset when using USB audio interface on macOS.
+.. |usb_known_issues| replace:: Make sure to check the :ref:`nRF Audio application known issue OCT-2154 <known_issues_nrf_audio>` related to intermittent audio stream on the headset when using USB audio interface on macOS.
 
 .. |trusted_execution| replace:: nRF5340 and nRF9160
 
 .. |samples_tfm_info| replace:: Starting from the |NCS| v2.0.0, TF-M is the only way to use :ref:`security by separation <ug_tfm_security_by_separation>` with ARM TrustZone.
    In addition, the TF-M implementation is enabled by default for all samples and applications in the |NCS| when you build for the ``*/ns`` :ref:`variant <app_boards_names>` of the boards.
-
-.. |encrypted_its_not_supported_on_nrf54lm20| replace:: The encrypted ITS service is not supported on nRF54LM20 as it :ref:`does not support the full set of AEAD algorithm features <ug_crypto_supported_features_aead_algorithms>`.
 
 .. |plusminus| unicode:: U+000B1 .. PLUS-MINUS SIGN
    :rtrim:
@@ -261,7 +268,7 @@
    When using any other DK, the Toolchain Manager installation is recommended for the |NCS| v1.9.x and earlier versions.
 
 .. |ATv2_maintenance_note| replace:: The Asset Tracker v2 application is in maintenance mode.
-   For new projects, it is recommended to use the :ref:`nrf_cloud_multi_service` sample instead.
+   For new projects, it is recommended to use one of the cellular nRF Cloud samples instead: :ref:`nrf_cloud_mqtt_device_message`, :ref:`nrf_cloud_mqtt_cell_location`, :ref:`nrf_cloud_mqtt_fota`, :ref:`nrf_cloud_coap_device_message`, :ref:`nrf_cloud_coap_cell_location`, or :ref:`nrf_cloud_coap_fota_sample`.
 
 .. |filter_samples_by_board| replace:: If you want to list samples available for one or more specific boards, `use the nRF Connect for Visual Studio Code extension to filter them <Browse samples_>`_.
 
@@ -277,9 +284,9 @@
    There is an option to utilize a 'built-in' driver, which corresponds to the software-implemented cryptography from the 'original' Mbed TLS deliverables.
    This is provided to ensure that the cryptographic toolbox supports all requested features.
 
-
-.. |matter_cluster_editor_preview| replace:: The Matter Cluster Editor app is currently in the preview stage.
-
 .. |ISE| replace:: IronSide SE
 
 .. |ESB| replace:: Enhanced ShockBurst
+
+.. |errata36_approtect| replace:: The registers in the NRF_APPROTECT peripheral are not retained in SYSTEM ON IDLE mode.
+   See `Errata 36`_ in the nRF9161 hardware revision 1 errata for more information and workaround.

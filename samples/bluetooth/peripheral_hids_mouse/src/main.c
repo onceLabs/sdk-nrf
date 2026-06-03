@@ -8,6 +8,7 @@
 #include <stddef.h>
 #include <string.h>
 #include <errno.h>
+#include <inttypes.h>
 #include <zephyr/sys/printk.h>
 #include <zephyr/sys/byteorder.h>
 #include <zephyr/kernel.h>
@@ -25,6 +26,7 @@
 
 #include <zephyr/bluetooth/services/bas.h>
 #include <bluetooth/services/hids.h>
+#include <bluetooth/radio_notification_cb.h>
 #include <zephyr/bluetooth/services/dis.h>
 #include <dk_buttons_and_leds.h>
 
@@ -55,6 +57,8 @@
 #define INPUT_REP_REF_MOVEMENT_ID   2
 /* Id of reference to Mouse Input Report containing media player data. */
 #define INPUT_REP_REF_MPLAYER_ID    3
+/* Time to hold a button press to enter continuous report sending mode. */
+#define CONT_REPORT_ENTER_BUTTON_PRESS_TIME_MS 2000
 
 /* HIDs queue size. */
 #define HIDS_QUEUE_SIZE 10
@@ -71,6 +75,9 @@
 /* Key used to accept or reject passkey value */
 #define KEY_PAIRING_ACCEPT DK_BTN1_MSK
 #define KEY_PAIRING_REJECT DK_BTN2_MSK
+
+/* Timeout for low duty directed advertising (2 seconds). */
+#define LOW_DUTY_DIRECTED_ADV_TIMEOUT_MS 2000
 
 /* HIDS instance. */
 BT_HIDS_DEF(hids_obj,
@@ -90,13 +97,15 @@ K_MSGQ_DEFINE(hids_queue,
 	      HIDS_QUEUE_SIZE,
 	      4);
 
-#if CONFIG_BT_DIRECTED_ADVERTISING
+#if CONFIG_SAMPLE_BT_DIRECTED_ADVERTISING
 /* Bonded address queue. */
 K_MSGQ_DEFINE(bonds_queue,
 	      sizeof(bt_addr_le_t),
 	      CONFIG_BT_MAX_PAIRED,
 	      4);
-#endif
+
+static struct k_work_delayable low_duty_directed_adv_timeout_work;
+#endif /* CONFIG_SAMPLE_BT_DIRECTED_ADVERTISING */
 
 static const struct bt_data ad[] = {
 	BT_DATA_BYTES(BT_DATA_GAP_APPEARANCE,
@@ -114,9 +123,27 @@ static const struct bt_data sd[] = {
 static struct conn_mode {
 	struct bt_conn *conn;
 	bool in_boot_mode;
+#if CONFIG_SAMPLE_BT_HIDS_CONTINUOUS_REPORT_SENDING
+	/** Number of pending reports to send.
+	 *  Only up to two at a time should be kept in the continuous report sending mode.
+	 */
+	atomic_t cont_report_tx_pending_reports;
+
+	/** Incremented once per radio prepare callback; used to measure
+	 *  GATT notification sent latency.
+	 */
+	uint32_t cont_report_tx_seq;
+
+	/** Reports which were not sent on the nearest connection interval. */
+	uint32_t cont_report_tx_delayed_reps;
+
+	/** Intervals in which no report was sent to avoid filling up the pipeline. */
+	uint32_t cont_report_tx_skipped;
+#endif
+	enum bt_hids_sci_mode_value requested_sci_mode;
 } conn_mode[CONFIG_BT_HIDS_MAX_CLIENT_COUNT];
 
-static volatile bool is_adv_running;
+static bool is_adv_running;
 
 static struct k_work adv_work;
 
@@ -131,13 +158,25 @@ K_MSGQ_DEFINE(mitm_queue,
 	      CONFIG_BT_HIDS_MAX_CLIENT_COUNT,
 	      4);
 
-#if CONFIG_BT_DIRECTED_ADVERTISING
+static void advertising_continue(void);
+
+#if CONFIG_SAMPLE_BT_HIDS_CONTINUOUS_REPORT_SENDING
+/** Control for continuous report sending feature */
+static atomic_t cont_report_tx_on = ATOMIC_INIT(0);
+
+static void continuous_report_tx_start(struct k_work *work);
+
+static K_WORK_DELAYABLE_DEFINE(continuous_report_tx_start_work,
+			       continuous_report_tx_start);
+#endif /* CONFIG_SAMPLE_BT_HIDS_CONTINUOUS_REPORT_SENDING */
+
+#if CONFIG_SAMPLE_BT_DIRECTED_ADVERTISING
 static void bond_find(const struct bt_bond_info *info, void *user_data)
 {
 	int err;
 
 	/* Filter already connected peers. */
-	for (size_t i = 0; i < CONFIG_BT_HIDS_MAX_CLIENT_COUNT; i++) {
+	for (size_t i = 0; i < ARRAY_SIZE(conn_mode); i++) {
 		if (conn_mode[i].conn) {
 			const bt_addr_le_t *dst =
 				bt_conn_get_dst(conn_mode[i].conn);
@@ -153,17 +192,49 @@ static void bond_find(const struct bt_bond_info *info, void *user_data)
 		printk("No space in the queue for the bond.\n");
 	}
 }
-#endif
+
+static bool is_any_peer_connected(void)
+{
+	for (size_t i = 0; i < ARRAY_SIZE(conn_mode); i++) {
+		if (conn_mode[i].conn) {
+			return true;
+		}
+	}
+
+	return false;
+}
+
+static void low_duty_directed_adv_timeout_handler(struct k_work *work)
+{
+	int err;
+
+	ARG_UNUSED(work);
+
+	printk("Low duty directed advertising timed out\n");
+
+	__ASSERT_NO_MSG(is_adv_running);
+
+	err = bt_le_adv_stop();
+	if (err) {
+		printk("Advertising failed to stop (err %d)\n", err);
+		return;
+	}
+	is_adv_running = false;
+
+	advertising_continue();
+}
+#endif /* CONFIG_SAMPLE_BT_DIRECTED_ADVERTISING */
 
 static void advertising_continue(void)
 {
 	struct bt_le_adv_param adv_param;
 
-#if CONFIG_BT_DIRECTED_ADVERTISING
+#if CONFIG_SAMPLE_BT_DIRECTED_ADVERTISING
 	bt_addr_le_t addr;
 
 	if (!k_msgq_get(&bonds_queue, &addr, K_NO_WAIT)) {
 		char addr_buf[BT_ADDR_LE_STR_LEN];
+		bool any_peer_connected = is_any_peer_connected();
 		int err;
 
 		if (is_adv_running) {
@@ -173,9 +244,18 @@ static void advertising_continue(void)
 				return;
 			}
 			is_adv_running = false;
+			(void)k_work_cancel_delayable(&low_duty_directed_adv_timeout_work);
 		}
 
-		adv_param = *BT_LE_ADV_CONN_DIR(&addr);
+		if (any_peer_connected) {
+			/* Use low duty directed advertising to maintain connections with other
+			 * peers. High duty directed advertising may disconnect existing
+			 * connections.
+			 */
+			adv_param = *BT_LE_ADV_CONN_DIR_LOW_DUTY(&addr);
+		} else {
+			adv_param = *BT_LE_ADV_CONN_DIR(&addr);
+		}
 		adv_param.options |= BT_LE_ADV_OPT_DIR_ADDR_RPA;
 
 		err = bt_le_adv_start(&adv_param, NULL, 0, NULL, 0);
@@ -187,8 +267,17 @@ static void advertising_continue(void)
 
 		bt_addr_le_to_str(&addr, addr_buf, BT_ADDR_LE_STR_LEN);
 		printk("Direct advertising to %s started\n", addr_buf);
+
+		/* High-duty directed advertising expires automatically after timeout defined in
+		 * the Bluetooth specification. The Bluetooth stack will call connected() callback
+		 * with error code.
+		 */
+		if (any_peer_connected) {
+			(void)k_work_schedule(&low_duty_directed_adv_timeout_work,
+					      K_MSEC(LOW_DUTY_DIRECTED_ADV_TIMEOUT_MS));
+		}
 	} else
-#endif
+#endif /* CONFIG_SAMPLE_BT_DIRECTED_ADVERTISING */
 	{
 		int err;
 
@@ -212,10 +301,10 @@ static void advertising_continue(void)
 
 static void advertising_start(void)
 {
-#if CONFIG_BT_DIRECTED_ADVERTISING
+#if CONFIG_SAMPLE_BT_DIRECTED_ADVERTISING
 	k_msgq_purge(&bonds_queue);
 	bt_foreach_bond(BT_ID_DEFAULT, bond_find, NULL);
-#endif
+#endif /* CONFIG_SAMPLE_BT_DIRECTED_ADVERTISING */
 
 	k_work_submit(&adv_work);
 }
@@ -242,7 +331,7 @@ static void pairing_process(struct k_work *work)
 
 	printk("Passkey for %s: %06u\n", addr, pairing_data.passkey);
 
-	if (IS_ENABLED(CONFIG_SOC_SERIES_NRF54HX) || IS_ENABLED(CONFIG_SOC_SERIES_NRF54LX)) {
+	if (IS_ENABLED(CONFIG_SOC_SERIES_NRF54H) || IS_ENABLED(CONFIG_SOC_SERIES_NRF54L)) {
 		printk("Press Button 0 to confirm, Button 1 to reject.\n");
 	} else {
 		printk("Press Button 1 to confirm, Button 2 to reject.\n");
@@ -252,11 +341,16 @@ static void pairing_process(struct k_work *work)
 
 static void insert_conn_object(struct bt_conn *conn)
 {
-	for (size_t i = 0; i < CONFIG_BT_HIDS_MAX_CLIENT_COUNT; i++) {
+	for (size_t i = 0; i < ARRAY_SIZE(conn_mode); i++) {
 		if (!conn_mode[i].conn) {
 			conn_mode[i].conn = conn;
 			conn_mode[i].in_boot_mode = false;
-
+#if CONFIG_SAMPLE_BT_HIDS_CONTINUOUS_REPORT_SENDING
+			atomic_set(&conn_mode[i].cont_report_tx_pending_reports, 0);
+#endif
+			if (IS_ENABLED(CONFIG_BT_HIDS_SCI)) {
+				conn_mode[i].requested_sci_mode = BT_HIDS_SCI_MODE_NONE;
+			}
 			return;
 		}
 	}
@@ -267,7 +361,7 @@ static void insert_conn_object(struct bt_conn *conn)
 
 static bool is_conn_slot_free(void)
 {
-	for (size_t i = 0; i < CONFIG_BT_HIDS_MAX_CLIENT_COUNT; i++) {
+	for (size_t i = 0; i < ARRAY_SIZE(conn_mode); i++) {
 		if (!conn_mode[i].conn) {
 			return true;
 		}
@@ -283,11 +377,15 @@ static void connected(struct bt_conn *conn, uint8_t err)
 
 	is_adv_running = false;
 
+#if CONFIG_SAMPLE_BT_DIRECTED_ADVERTISING
+	(void)k_work_cancel_delayable(&low_duty_directed_adv_timeout_work);
+#endif
+
 	bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
 
 	if (err) {
 		if (err == BT_HCI_ERR_ADV_TIMEOUT) {
-			printk("Direct advertising to %s timed out\n", addr);
+			printk("High-duty directed advertising to %s timed out\n", addr);
 			k_work_submit(&adv_work);
 		} else {
 			printk("Failed to connect to %s 0x%02x %s\n", addr, err,
@@ -328,7 +426,7 @@ static void disconnected(struct bt_conn *conn, uint8_t reason)
 		printk("Failed to notify HID service about disconnection\n");
 	}
 
-	for (size_t i = 0; i < CONFIG_BT_HIDS_MAX_CLIENT_COUNT; i++) {
+	for (size_t i = 0; i < ARRAY_SIZE(conn_mode); i++) {
 		if (conn_mode[i].conn == conn) {
 			conn_mode[i].conn = NULL;
 			break;
@@ -339,7 +437,7 @@ static void disconnected(struct bt_conn *conn, uint8_t reason)
 }
 
 
-#ifdef CONFIG_BT_HIDS_SECURITY_ENABLED
+#ifdef CONFIG_SAMPLE_BT_HIDS_SECURITY
 static void security_changed(struct bt_conn *conn, bt_security_t level,
 			     enum bt_security_err err)
 {
@@ -354,16 +452,102 @@ static void security_changed(struct bt_conn *conn, bt_security_t level,
 		       bt_security_err_to_str(err));
 	}
 }
+#endif /* CONFIG_SAMPLE_BT_HIDS_SECURITY */
+
+#ifdef CONFIG_BT_HIDS_SCI
+static const char *sci_mode_to_string(enum bt_hids_sci_mode_value mode)
+{
+	switch (mode) {
+	case BT_HIDS_SCI_MODE_NONE:
+		return "NONE";
+	case BT_HIDS_SCI_MODE_DEFAULT:
+		return "DEFAULT";
+	case BT_HIDS_SCI_MODE_FAST:
+		return "FAST";
+	case BT_HIDS_SCI_MODE_LOW_POWER:
+		return "LOW_POWER";
+	case BT_HIDS_SCI_MODE_FULL_RANGE:
+		return "FULL_RANGE";
+	}
+
+	return "UNKNOWN";
+}
+
+static void conn_rate_changed(struct bt_conn *conn, uint8_t status,
+			      const struct bt_conn_le_conn_rate_changed *params)
+{
+	size_t i;
+	enum bt_hids_sci_mode_value requested_sci_mode;
+
+	for (i = 0; i < ARRAY_SIZE(conn_mode); i++) {
+		if (conn_mode[i].conn == conn) {
+			break;
+		}
+	}
+
+	if (i >= ARRAY_SIZE(conn_mode)) {
+		return;
+	}
+
+	if (status != BT_HCI_ERR_SUCCESS) {
+		printk("Connection %zu: Connection rate change failed: %s\n", i,
+		       bt_hci_err_to_str(status));
+		return;
+	}
+
+	printk(
+		"\nConnection %zu: Connection rate changed:\n"
+		" interval us: %u\n"
+		" subrate factor: %u\n"
+		" peripheral latency: %u\n"
+		" continuation number: %u\n"
+		" supervision timeout (10ms units): %u\n",
+		i,
+		params->interval_us,
+		params->subrate_factor,
+		params->peripheral_latency,
+		params->continuation_number,
+		params->supervision_timeout_10ms
+	);
+
+	requested_sci_mode = conn_mode[i].requested_sci_mode;
+	conn_mode[i].requested_sci_mode = BT_HIDS_SCI_MODE_NONE;
+
+	/* In case a connection rate change is received without a prior HID SCI mode change request,
+	 * or if a HID SCI mode change was requested but the new connection rate parameters
+	 * are not valid for the requested mode,
+	 * this sample simply ignores the event and does not update the HID SCI mode.
+	 * In a real application a different approach might be chosen, e.g. cycling through the
+	 * available SCI modes to determine which mode the new parameters are compatible with,
+	 * or default to the FULL_RANGE mode.
+	 */
+	if (requested_sci_mode == BT_HIDS_SCI_MODE_NONE) {
+		printk("No pending HID SCI mode change request\n");
+	} else if (bt_hids_sci_mode_validate(requested_sci_mode, params)) {
+		int err = bt_hids_sci_mode_updated(conn, requested_sci_mode);
+
+		if (!err) {
+			printk("SCI mode updated to: %s for connection %zu\n",
+				   sci_mode_to_string(requested_sci_mode), i);
+		} else {
+			printk("Failed to update SCI mode: %d\n", err);
+		}
+	} else {
+		printk("Invalid SCI mode parameters for mode %d\n", requested_sci_mode);
+	}
+}
 #endif
 
 BT_CONN_CB_DEFINE(conn_callbacks) = {
 	.connected = connected,
 	.disconnected = disconnected,
-#ifdef CONFIG_BT_HIDS_SECURITY_ENABLED
+#ifdef CONFIG_SAMPLE_BT_HIDS_SECURITY
 	.security_changed = security_changed,
-#endif
+#endif /* CONFIG_SAMPLE_BT_HIDS_SECURITY */
+#ifdef CONFIG_BT_HIDS_SCI
+	.conn_rate_changed = conn_rate_changed,
+#endif /* CONFIG_BT_HIDS_SCI */
 };
-
 
 static void hids_pm_evt_handler(enum bt_hids_pm_evt evt,
 				struct bt_conn *conn)
@@ -371,13 +555,13 @@ static void hids_pm_evt_handler(enum bt_hids_pm_evt evt,
 	char addr[BT_ADDR_LE_STR_LEN];
 	size_t i;
 
-	for (i = 0; i < CONFIG_BT_HIDS_MAX_CLIENT_COUNT; i++) {
+	for (i = 0; i < ARRAY_SIZE(conn_mode); i++) {
 		if (conn_mode[i].conn == conn) {
 			break;
 		}
 	}
 
-	if (i >= CONFIG_BT_HIDS_MAX_CLIENT_COUNT) {
+	if (i >= ARRAY_SIZE(conn_mode)) {
 		return;
 	}
 
@@ -399,6 +583,62 @@ static void hids_pm_evt_handler(enum bt_hids_pm_evt evt,
 	}
 }
 
+static void conn_cp_evt_handler(enum bt_hids_cp_evt evt, struct bt_conn *conn)
+{
+	const char *evt_str = "UNKNOWN";
+	enum bt_hids_sci_mode_value new_mode = BT_HIDS_SCI_MODE_NONE;
+	size_t i;
+
+	for (i = 0; i < ARRAY_SIZE(conn_mode); i++) {
+		if (conn_mode[i].conn == conn) {
+			break;
+		}
+	}
+
+	if (i >= ARRAY_SIZE(conn_mode)) {
+		return;
+	}
+
+	switch (evt) {
+	case BT_HIDS_CP_EVT_HOST_SUSP:
+		evt_str = "SUSP";
+		break;
+	case BT_HIDS_CP_EVT_HOST_EXIT_SUSP:
+		evt_str = "EXIT_SUSP";
+		break;
+	case BT_HIDS_CP_EVT_HOST_SCI_DEFAULT_REQ:
+		evt_str = "SCI_DEFAULT_REQ";
+		new_mode = BT_HIDS_SCI_MODE_DEFAULT;
+		break;
+	case BT_HIDS_CP_EVT_HOST_SCI_FAST_REQ:
+		evt_str = "SCI_FAST_REQ";
+		new_mode = BT_HIDS_SCI_MODE_FAST;
+		break;
+	case BT_HIDS_CP_EVT_HOST_SCI_LOW_POWER_REQ:
+		evt_str = "SCI_LOW_POWER_REQ";
+		new_mode = BT_HIDS_SCI_MODE_LOW_POWER;
+		break;
+	case BT_HIDS_CP_EVT_HOST_SCI_FULL_RANGE_REQ:
+		evt_str = "SCI_FULL_RANGE_REQ";
+		new_mode = BT_HIDS_SCI_MODE_FULL_RANGE;
+		break;
+	default:
+		evt_str = "UNKNOWN";
+		break;
+	}
+
+	printk("Control point event received for connection %u: %s\n", i, evt_str);
+
+	if (new_mode != BT_HIDS_SCI_MODE_NONE) {
+		int err = bt_hids_sci_mode_change_request(conn, new_mode);
+
+		if (!err) {
+			conn_mode[i].requested_sci_mode = new_mode;
+		} else {
+			printk("Failed to request SCI mode change: %d\n", err);
+		}
+	}
+}
 
 static void hid_init(void)
 {
@@ -491,8 +731,7 @@ static void hid_init(void)
 
 	hids_init_param.info.bcd_hid = BASE_USB_HID_SPEC_VERSION;
 	hids_init_param.info.b_country_code = 0x00;
-	hids_init_param.info.flags = (BT_HIDS_REMOTE_WAKE |
-				      BT_HIDS_NORMALLY_CONNECTABLE);
+	hids_init_param.info.flags = (BT_HIDS_REMOTE_WAKE | BT_HIDS_NORMALLY_CONNECTABLE);
 
 	hids_inp_rep = &hids_init_param.inp_rep_group_init.reports[0];
 	hids_inp_rep->size = INPUT_REP_BUTTONS_LEN;
@@ -512,55 +751,83 @@ static void hid_init(void)
 
 	hids_init_param.is_mouse = true;
 	hids_init_param.pm_evt_handler = hids_pm_evt_handler;
+	if (IS_ENABLED(CONFIG_BT_HIDS_SCI)) {
+		hids_init_param.conn_cp_evt_handler = conn_cp_evt_handler;
+	}
 
 	err = bt_hids_init(&hids_obj, &hids_init_param);
 	__ASSERT(err == 0, "HIDS initialization failed\n");
 }
 
+#if CONFIG_SAMPLE_BT_HIDS_CONTINUOUS_REPORT_SENDING
+static void report_sent(struct bt_conn *conn, void *user_data);
+#endif
+
+static int mouse_movement_send_single(int16_t x_delta, int16_t y_delta,
+				      struct conn_mode *mode, bool cont_tx_mode)
+{
+	int err = 0;
+	bt_gatt_complete_func_t report_sent_cb = NULL;
+	void *user_data = NULL;
+
+#if CONFIG_SAMPLE_BT_HIDS_CONTINUOUS_REPORT_SENDING
+	if (cont_tx_mode) {
+		report_sent_cb = report_sent;
+		user_data = (void *) mode->cont_report_tx_seq;
+	}
+#endif
+
+	if (mode->in_boot_mode) {
+		int8_t x_delta_sat = MAX(MIN(x_delta, SCHAR_MAX), SCHAR_MIN);
+		int8_t y_delta_sat = MAX(MIN(y_delta, SCHAR_MAX), SCHAR_MIN);
+
+		err = bt_hids_boot_mouse_inp_rep_send(&hids_obj,
+						      mode->conn,
+						      NULL,
+						      x_delta_sat,
+						      y_delta_sat,
+						      report_sent_cb);
+	} else {
+		uint8_t x_buff[2];
+		uint8_t y_buff[2];
+		uint8_t buffer[INPUT_REP_MOVEMENT_LEN];
+
+		int16_t x = MAX(MIN(x_delta, 0x07ff), -0x07ff);
+		int16_t y = MAX(MIN(y_delta, 0x07ff), -0x07ff);
+
+		/* Convert to little-endian. */
+		sys_put_le16(x, x_buff);
+		sys_put_le16(y, y_buff);
+
+		/* Encode report. */
+		BUILD_ASSERT(sizeof(buffer) == 3,
+				 "Only 2 axis, 12-bit each, are supported");
+
+		buffer[0] = x_buff[0];
+		buffer[1] = (y_buff[0] << 4) | (x_buff[1] & 0x0f);
+		buffer[2] = (y_buff[1] << 4) | (y_buff[0] >> 4);
+
+		err = bt_hids_inp_rep_send_userdata(&hids_obj, mode->conn,
+						    INPUT_REP_MOVEMENT_INDEX,
+						    buffer, sizeof(buffer), report_sent_cb,
+						    user_data);
+	}
+
+	if (err) {
+		printk("Failed to send report: %d\n", err);
+	}
+
+	return err;
+}
 
 static void mouse_movement_send(int16_t x_delta, int16_t y_delta)
 {
-	for (size_t i = 0; i < CONFIG_BT_HIDS_MAX_CLIENT_COUNT; i++) {
-
+	for (size_t i = 0; i < ARRAY_SIZE(conn_mode); i++) {
 		if (!conn_mode[i].conn) {
 			continue;
 		}
 
-		if (conn_mode[i].in_boot_mode) {
-			x_delta = MAX(MIN(x_delta, SCHAR_MAX), SCHAR_MIN);
-			y_delta = MAX(MIN(y_delta, SCHAR_MAX), SCHAR_MIN);
-
-			bt_hids_boot_mouse_inp_rep_send(&hids_obj,
-							     conn_mode[i].conn,
-							     NULL,
-							     (int8_t) x_delta,
-							     (int8_t) y_delta,
-							     NULL);
-		} else {
-			uint8_t x_buff[2];
-			uint8_t y_buff[2];
-			uint8_t buffer[INPUT_REP_MOVEMENT_LEN];
-
-			int16_t x = MAX(MIN(x_delta, 0x07ff), -0x07ff);
-			int16_t y = MAX(MIN(y_delta, 0x07ff), -0x07ff);
-
-			/* Convert to little-endian. */
-			sys_put_le16(x, x_buff);
-			sys_put_le16(y, y_buff);
-
-			/* Encode report. */
-			BUILD_ASSERT(sizeof(buffer) == 3,
-					 "Only 2 axis, 12-bit each, are supported");
-
-			buffer[0] = x_buff[0];
-			buffer[1] = (y_buff[0] << 4) | (x_buff[1] & 0x0f);
-			buffer[2] = (y_buff[1] << 4) | (y_buff[0] >> 4);
-
-
-			bt_hids_inp_rep_send(&hids_obj, conn_mode[i].conn,
-						  INPUT_REP_MOVEMENT_INDEX,
-						  buffer, sizeof(buffer), NULL);
-		}
+		(void) mouse_movement_send_single(x_delta, y_delta, &conn_mode[i], false);
 	}
 }
 
@@ -574,7 +841,175 @@ static void mouse_handler(struct k_work *work)
 	}
 }
 
-#if defined(CONFIG_BT_HIDS_SECURITY_ENABLED)
+#if CONFIG_SAMPLE_BT_HIDS_CONTINUOUS_REPORT_SENDING
+static struct mouse_pos buttons_to_mouse_pos(uint32_t buttons)
+{
+	struct mouse_pos pos;
+
+	pos.x_val = 0;
+	pos.y_val = 0;
+
+	if (buttons & KEY_LEFT_MASK) {
+		pos.x_val -= MOVEMENT_SPEED;
+	}
+	if (buttons & KEY_UP_MASK) {
+		pos.y_val -= MOVEMENT_SPEED;
+	}
+	if (buttons & KEY_RIGHT_MASK) {
+		pos.x_val += MOVEMENT_SPEED;
+	}
+	if (buttons & KEY_DOWN_MASK) {
+		pos.y_val += MOVEMENT_SPEED;
+	}
+
+	return pos;
+}
+
+static void cont_report_tx(struct bt_conn *conn)
+{
+	if (!atomic_get(&cont_report_tx_on)) {
+		return;
+	}
+
+	size_t i = 0;
+	struct conn_mode *mode = NULL;
+
+	for (i = 0; i < ARRAY_SIZE(conn_mode); i++) {
+		if (conn_mode[i].conn == conn) {
+			mode = &conn_mode[i];
+			break;
+		}
+	}
+
+	if (!mode) {
+		printk("Connection mode not found for connection");
+		return;
+	}
+
+	mode->cont_report_tx_seq++;
+
+	/** Allow up to 2 unACKed report in flight so the next prep can still schedule
+	 *  the next report while the previous one is awaiting the report_sent callback.
+	 *  With CONFIG_BT_ATT_SENT_CB_AFTER_TX=y the callback for a TX in connection event X
+	 *  arrives in connection event X+1.
+	 *  If more than one report is pending, the next report will be skipped so that
+	 *  the pipeline won't be filled up.
+	 */
+	if (atomic_get(&mode->cont_report_tx_pending_reports) >= 2) {
+		mode->cont_report_tx_skipped++;
+		return;
+	}
+
+	struct mouse_pos pos = buttons_to_mouse_pos(dk_get_buttons());
+
+	int err = mouse_movement_send_single(pos.x_val, pos.y_val, mode, true);
+
+	if (!err) {
+		atomic_inc(&mode->cont_report_tx_pending_reports);
+	}
+}
+
+static void report_sent(struct bt_conn *conn, void *user_data)
+{
+	struct conn_mode *mode = NULL;
+
+	for (size_t i = 0; i < ARRAY_SIZE(conn_mode); i++) {
+		if (conn_mode[i].conn == conn) {
+			mode = &conn_mode[i];
+			break;
+		}
+	}
+
+	if (!mode) {
+		printk("Connection mode not found for connection");
+		return;
+	}
+
+	if (user_data != NULL) {
+		uint32_t current_seq = mode->cont_report_tx_seq;
+		uint32_t original_seq = (uint32_t)user_data;
+
+		if (current_seq - original_seq > 1) {
+			mode->cont_report_tx_delayed_reps++;
+		}
+	}
+
+	atomic_dec(&mode->cont_report_tx_pending_reports);
+
+	if (!IS_ENABLED(CONFIG_BT_RADIO_NOTIFICATION_CONN_CB)) {
+		cont_report_tx(conn);
+	}
+}
+
+static void continuous_report_tx_start(struct k_work *work)
+{
+	atomic_set(&cont_report_tx_on, 1);
+
+	printk("Starting continuous report sending\n");
+
+	for (size_t i = 0; i < ARRAY_SIZE(conn_mode); i++) {
+		if (conn_mode[i].conn) {
+			conn_mode[i].cont_report_tx_seq = 0;
+			conn_mode[i].cont_report_tx_delayed_reps = 0;
+			conn_mode[i].cont_report_tx_skipped = 0;
+			/*
+			 * At the start of continuous report sending,
+			 * send two reports to each connected device.
+			 * This will ensure that a report is sent each
+			 * connection event.
+			 */
+			if (!IS_ENABLED(CONFIG_BT_RADIO_NOTIFICATION_CONN_CB)) {
+				cont_report_tx(conn_mode[i].conn);
+				cont_report_tx(conn_mode[i].conn);
+			}
+		}
+	}
+}
+
+static void continuous_report_tx_stop(void)
+{
+	if (!atomic_clear(&cont_report_tx_on)) {
+		return;
+	}
+
+	printk("Continuous report sending stopped\n");
+
+	/* Report statistics are only available
+	 * on platforms that support radio notification connection callbacks.
+	 */
+	if (IS_ENABLED(CONFIG_BT_RADIO_NOTIFICATION_CONN_CB)) {
+		for (size_t i = 0; i < ARRAY_SIZE(conn_mode); i++) {
+			if (conn_mode[i].conn) {
+				printk("Connection %zu statistics:\n", i);
+				printk(" Overall connection intervals: %" PRIu32 "\n",
+					conn_mode[i].cont_report_tx_seq);
+				/* Delayed report statistics are not available in boot mode */
+				if (!conn_mode[i].in_boot_mode) {
+					printk(" Delayed HID reports "
+						"(retransmissions): %" PRIu32 "\n",
+						conn_mode[i].cont_report_tx_delayed_reps);
+				}
+				printk(" Skipped connection intervals: %" PRIu32 "\n",
+					conn_mode[i].cont_report_tx_skipped);
+				printk("\n");
+			}
+		}
+	}
+}
+
+#if CONFIG_BT_RADIO_NOTIFICATION_CONN_CB
+static void radio_notification_conn_cb(struct bt_conn *conn)
+{
+	cont_report_tx(conn);
+}
+
+static const struct bt_radio_notification_conn_cb radio_notification_conn_callbacks = {
+	.prepare = radio_notification_conn_cb,
+};
+#endif /* CONFIG_BT_RADIO_NOTIFICATION_CONN_CB */
+#endif /* CONFIG_SAMPLE_BT_HIDS_CONTINUOUS_REPORT_SENDING */
+
+#if defined(CONFIG_SAMPLE_BT_HIDS_SECURITY_MITM)
 static void auth_passkey_display(struct bt_conn *conn, unsigned int passkey)
 {
 	char addr[BT_ADDR_LE_STR_LEN];
@@ -594,6 +1029,7 @@ static void auth_passkey_confirm(struct bt_conn *conn, unsigned int passkey)
 	pairing_data.conn    = bt_conn_ref(conn);
 	pairing_data.passkey = passkey;
 
+	k_sched_lock();
 	err = k_msgq_put(&mitm_queue, &pairing_data, K_NO_WAIT);
 	if (err) {
 		printk("Pairing queue is full. Purge previous data.\n");
@@ -608,6 +1044,7 @@ static void auth_passkey_confirm(struct bt_conn *conn, unsigned int passkey)
 	if (k_msgq_num_used_get(&mitm_queue) == 1) {
 		k_work_submit(&pairing_work);
 	}
+	k_sched_unlock();
 }
 
 
@@ -620,7 +1057,16 @@ static void auth_cancel(struct bt_conn *conn)
 	printk("Pairing cancelled: %s\n", addr);
 }
 
+static struct bt_conn_auth_cb conn_auth_callbacks = {
+	.passkey_display = auth_passkey_display,
+	.passkey_confirm = auth_passkey_confirm,
+	.cancel = auth_cancel,
+};
+#else
+static struct bt_conn_auth_cb conn_auth_callbacks;
+#endif /* CONFIG_SAMPLE_BT_HIDS_SECURITY_MITM */
 
+#if defined(CONFIG_SAMPLE_BT_HIDS_SECURITY)
 static void pairing_complete(struct bt_conn *conn, bool bonded)
 {
 	char addr[BT_ADDR_LE_STR_LEN];
@@ -634,15 +1080,27 @@ static void pairing_complete(struct bt_conn *conn, bool bonded)
 static void pairing_failed(struct bt_conn *conn, enum bt_security_err reason)
 {
 	char addr[BT_ADDR_LE_STR_LEN];
-	struct pairing_data_mitm pairing_data;
 
-	if (k_msgq_peek(&mitm_queue, &pairing_data) != 0) {
-		return;
-	}
+	if (IS_ENABLED(CONFIG_SAMPLE_BT_HIDS_SECURITY_MITM)) {
+		struct pairing_data_mitm pairing_data;
 
-	if (pairing_data.conn == conn) {
-		bt_conn_unref(pairing_data.conn);
-		k_msgq_get(&mitm_queue, &pairing_data, K_NO_WAIT);
+		k_sched_lock();
+		uint32_t cnt = k_msgq_num_used_get(&mitm_queue);
+
+		for (size_t i = 0; i < cnt; i++) {
+			int err = k_msgq_get(&mitm_queue, &pairing_data, K_NO_WAIT);
+
+			__ASSERT(!err, "k_msgq_get failed: %d", err);
+
+			if (pairing_data.conn == conn) {
+				bt_conn_unref(pairing_data.conn);
+			} else {
+				err = k_msgq_put(&mitm_queue, &pairing_data,
+						 K_NO_WAIT);
+				__ASSERT(!err, "k_msgq_put failed: %d", err);
+			}
+		}
+		k_sched_unlock();
 	}
 
 	bt_addr_le_to_str(bt_conn_get_dst(conn), addr, sizeof(addr));
@@ -651,20 +1109,14 @@ static void pairing_failed(struct bt_conn *conn, enum bt_security_err reason)
 	       bt_security_err_to_str(reason));
 }
 
-static struct bt_conn_auth_cb conn_auth_callbacks = {
-	.passkey_display = auth_passkey_display,
-	.passkey_confirm = auth_passkey_confirm,
-	.cancel = auth_cancel,
-};
 
 static struct bt_conn_auth_info_cb conn_auth_info_callbacks = {
 	.pairing_complete = pairing_complete,
 	.pairing_failed = pairing_failed
 };
 #else
-static struct bt_conn_auth_cb conn_auth_callbacks;
 static struct bt_conn_auth_info_cb conn_auth_info_callbacks;
-#endif /* defined(CONFIG_BT_HIDS_SECURITY_ENABLED) */
+#endif /* defined(CONFIG_SAMPLE_BT_HIDS_SECURITY) */
 
 
 static void num_comp_reply(bool accept)
@@ -672,7 +1124,9 @@ static void num_comp_reply(bool accept)
 	struct pairing_data_mitm pairing_data;
 	struct bt_conn *conn;
 
+	k_sched_lock();
 	if (k_msgq_get(&mitm_queue, &pairing_data, K_NO_WAIT) != 0) {
+		k_sched_unlock();
 		return;
 	}
 
@@ -691,8 +1145,8 @@ static void num_comp_reply(bool accept)
 	if (k_msgq_num_used_get(&mitm_queue)) {
 		k_work_submit(&pairing_work);
 	}
+	k_sched_unlock();
 }
-
 
 void button_changed(uint32_t button_state, uint32_t has_changed)
 {
@@ -702,7 +1156,7 @@ void button_changed(uint32_t button_state, uint32_t has_changed)
 
 	memset(&pos, 0, sizeof(struct mouse_pos));
 
-	if (IS_ENABLED(CONFIG_BT_HIDS_SECURITY_ENABLED)) {
+	if (IS_ENABLED(CONFIG_SAMPLE_BT_HIDS_SECURITY_MITM)) {
 		if (k_msgq_num_used_get(&mitm_queue)) {
 			if (buttons & KEY_PAIRING_ACCEPT) {
 				num_comp_reply(true);
@@ -738,6 +1192,18 @@ void button_changed(uint32_t button_state, uint32_t has_changed)
 		printk("%s(): down\n", __func__);
 		data_to_send = true;
 	}
+
+#if CONFIG_SAMPLE_BT_HIDS_CONTINUOUS_REPORT_SENDING
+	if (button_state != 0) {
+		if (atomic_get(&cont_report_tx_on) == 0) {
+			(void) k_work_schedule(&continuous_report_tx_start_work,
+					       K_MSEC(CONT_REPORT_ENTER_BUTTON_PRESS_TIME_MS));
+		}
+	} else {
+		(void) k_work_cancel_delayable(&continuous_report_tx_start_work);
+		continuous_report_tx_stop();
+	}
+#endif
 
 	if (data_to_send) {
 		int err;
@@ -785,11 +1251,13 @@ int main(void)
 
 	printk("Starting Bluetooth Peripheral HIDS mouse sample\n");
 
-	if (IS_ENABLED(CONFIG_BT_HIDS_SECURITY_ENABLED)) {
-		err = bt_conn_auth_cb_register(&conn_auth_callbacks);
-		if (err) {
-			printk("Failed to register authorization callbacks.\n");
-			return 0;
+	if (IS_ENABLED(CONFIG_SAMPLE_BT_HIDS_SECURITY)) {
+		if (IS_ENABLED(CONFIG_SAMPLE_BT_HIDS_SECURITY_MITM)) {
+			err = bt_conn_auth_cb_register(&conn_auth_callbacks);
+			if (err) {
+				printk("Failed to register authorization callbacks.\n");
+				return 0;
+			}
 		}
 
 		err = bt_conn_auth_info_cb_register(&conn_auth_info_callbacks);
@@ -808,11 +1276,27 @@ int main(void)
 		return 0;
 	}
 
+#if defined(CONFIG_SAMPLE_BT_HIDS_CONTINUOUS_REPORT_SENDING) && \
+	defined(CONFIG_BT_RADIO_NOTIFICATION_CONN_CB)
+	err = bt_radio_notification_conn_cb_register
+		(&radio_notification_conn_callbacks,
+		 CONFIG_SAMPLE_BT_HIDS_CONTINUOUS_REPORT_SENDING_PREPARE_DISTANCE_US);
+	if (err) {
+		printk("Failed registering radio notification callback (err %d)\n", err);
+		return 0;
+	}
+#endif
+
 	printk("Bluetooth initialized\n");
 
 	k_work_init(&hids_work, mouse_handler);
 	k_work_init(&adv_work, advertising_process);
-	if (IS_ENABLED(CONFIG_BT_HIDS_SECURITY_ENABLED)) {
+
+#if CONFIG_SAMPLE_BT_DIRECTED_ADVERTISING
+	k_work_init_delayable(&low_duty_directed_adv_timeout_work,
+			      low_duty_directed_adv_timeout_handler);
+#endif
+	if (IS_ENABLED(CONFIG_SAMPLE_BT_HIDS_SECURITY_MITM)) {
 		k_work_init(&pairing_work, pairing_process);
 	}
 

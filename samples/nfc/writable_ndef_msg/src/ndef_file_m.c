@@ -16,14 +16,13 @@
 #include <zephyr/kernel.h>
 #include <soc.h>
 #include <zephyr/device.h>
-#include <zephyr/fs/nvs.h>
 #include <nfc/t4t/ndef_file.h>
 #include <nfc/ndef/uri_msg.h>
 #include <zephyr/storage/flash_map.h>
 #if defined(CONFIG_NVS)
-#include <zephyr/fs/nvs.h>
+#include <zephyr/kvss/nvs.h>
 #elif defined(CONFIG_ZMS)
-#include <zephyr/fs/zms.h>
+#include <zephyr/kvss/zms.h>
 #endif /* defined(CONFIG_NVS) */
 #include "ndef_file_m.h"
 
@@ -33,12 +32,12 @@ static const uint8_t m_url[] = /**< Default NDEF message: URL "nordicsemi.com". 
 	{'n', 'o', 'r', 'd', 'i', 'c', 's', 'e', 'm', 'i', '.', 'c', 'o', 'm'};
 
 /* Flash partition for storage*/
-#define FLASH_DEVICE FIXED_PARTITION_DEVICE(storage_partition)
+#define FLASH_DEVICE PARTITION_DEVICE(storage_partition)
 /* Flash block size in bytes */
 #define SECTOR_SIZE  (DT_PROP(DT_CHOSEN(zephyr_flash), erase_block_size))
 #define SECTOR_COUNT 2
 /* Start address of the filesystem in flash */
-#define STORAGE_OFFSET FIXED_PARTITION_OFFSET(storage_partition)
+#define STORAGE_OFFSET PARTITION_OFFSET(storage_partition)
 
 #if defined(CONFIG_NVS)
 static struct nvs_fs fs = {

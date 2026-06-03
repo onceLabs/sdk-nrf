@@ -17,13 +17,26 @@ rsource "Kconfig.tfm.defconfig"
 
 source "$(ZEPHYR_BASE)/modules/trusted-firmware-m/Kconfig.tfm"
 
+if BUILD_WITH_TFM
+
 if !TFM_PROFILE_TYPE_MINIMAL
 # When enabling full TFM support, then partitions and crypto modules shall be available.
-source "$(ZEPHYR_BASE)/modules/trusted-firmware-m/Kconfig.tfm.partitions"
-source "$(ZEPHYR_BASE)/modules/trusted-firmware-m/Kconfig.tfm.crypto_modules"
+rsource "$(ZEPHYR_BASE)/modules/trusted-firmware-m/Kconfig.tfm.partitions"
+rsource "$(ZEPHYR_BASE)/modules/trusted-firmware-m/Kconfig.tfm.ps"
+rsource "Kconfig.tfm.crypto"
 endif
 
-if BUILD_WITH_TFM
+config TFM_MCUBOOT_HEADER_SIZE
+	hex "MCUboot header size for the TF-M combined slot"
+	default 0x800 if BOOTLOADER_MCUBOOT && SOC_SERIES_NRF54L
+	default 0x200 if BOOTLOADER_MCUBOOT
+	default 0
+	help
+	  Size of the MCUboot header at the start of the combined TF-M slot
+	  (slot0_s_partition). The secure image is shifted by this amount to
+	  leave room for the header. This is separate from ROM_START_OFFSET so
+	  that the NS image does not need to reserve an unused header gap in its
+	  own partition.
 
 # Copied from secure_fw/partitions/platform/Kconfig, appended the TFM prefix
 menu "Platform partition component configs"
@@ -39,6 +52,7 @@ config TFM_PLATFORM_SERVICE_OUTPUT_BUFFER_SIZE
 
 config TFM_PLATFORM_SP_STACK_SIZE
 	hex "Stack size"
+	default 0x400 if TFM_PROFILE_TYPE_MINIMAL
 	default 0x500
 
 config TFM_PLATFORM_NV_COUNTER_MODULE_DISABLED
@@ -101,8 +115,7 @@ config TFM_CRYPTO_CONC_OPER_NUM
 config TFM_CRYPTO_IOVEC_BUFFER_SIZE
 	int
 	prompt "TF-M Crypto - PSA FF IO vector buffer size" if !TFM_PROFILE_TYPE_MINIMAL
-	default 1024 if TFM_PROFILE_TYPE_MINIMAL
-	default 16384 if TFM_REGRESSION_S || TFM_REGRESSION_NS
+	default 512 if TFM_PROFILE_TYPE_MINIMAL
 	default 8192 if TFM_PARTITION_PROTECTED_STORAGE && TFM_PS_MAX_ASSET_SIZE > 2048
 	default 5120
 	help
@@ -115,7 +128,7 @@ config TFM_CRYPTO_IOVEC_BUFFER_SIZE
 config TFM_CRYPTO_PARTITION_STACK_SIZE
 	hex
 	prompt "TF-M Crypto Partition - Stack size" if !TFM_PROFILE_TYPE_MINIMAL
-	default 0x800 if TFM_PROFILE_TYPE_MINIMAL
+	default 0x600 if TFM_PROFILE_TYPE_MINIMAL
 	default 0x4000 if PSA_WANT_RSA_KEY_SIZE_4096 || PSA_WANT_RSA_KEY_SIZE_3072
 	default 0x2000
 	help
@@ -214,16 +227,15 @@ config TFM_ITS_BUF_SIZE
 
 config TFM_ITS_STACK_SIZE
 	hex "Stack size"
-	default 0x1000 if NRF_PLATFORM_LUMOS
-	default 0x720 if !NRF_PLATFORM_LUMOS
+	default 0x1000 if SOC_SERIES_NRF54L || SOC_SERIES_NRF71
+	default 0x720
 
 # Nordic additions to ITS Kconfig
 config TFM_ITS_ENCRYPTED
 	bool
 	prompt "PSA Internal Trusted Storage with encryption"
-	depends on !PSA_NEED_CRACEN_MULTIPART_WORKAROUNDS
-	default y if NRF_PLATFORM_LUMOS
-	select PSA_WANT_ALG_CHACHA20_POLY1305 if NRF_PLATFORM_LUMOS
+	default y if SOC_SERIES_NRF54L || SOC_SERIES_NRF71
+	select PSA_WANT_ALG_CHACHA20_POLY1305 if SOC_SERIES_NRF54L || SOC_SERIES_NRF71
 	select PSA_WANT_GENERATE_RANDOM
 	help
 	  Enables authenticated encryption for PSA Internal Trusted Storage files
@@ -245,12 +257,6 @@ config TFM_PS_RAM_FS
 	help
 	  Enable emulated RAM FS for platforms that don't have flash for
 	  Protected Storage partition
-
-config TFM_PS_ROLLBACK_PROTECTION
-	bool "Rollback protection"
-	default y
-	help
-	  Enable rollback protection for Protected Storage partition
 
 config TFM_PS_VALIDATE_METADATA_FROM_FLASH
 	bool "Validate filesystem metadata"
@@ -318,9 +324,9 @@ rsource "Kconfig.tfm.pm"
 rsource "Kconfig.peripheral_secure"
 
 choice TFM_PROFILE_TYPE
+
 config TFM_PROFILE_TYPE_MINIMAL
 	bool "TF-M build profile: minimal"
-	select PSA_DEFAULT_OFF
 	select PSA_WANT_GENERATE_RANDOM
 	select PSA_WANT_ALG_HMAC_DRBG
 	help
@@ -329,12 +335,13 @@ config TFM_PROFILE_TYPE_MINIMAL
 	  TF-M image can be done when this option is selected. If your application
 	  needs a different TF-M configuration you have to disable this option
 	  and reproduce the desired configuration through kconfig fragments.
-endchoice
+
+endchoice # TFM_PROFILE_TYPE
 
 config TFM_CPU_FREQ_MHZ
 	int
 	default $(div, $(dt_node_int_prop_int,/clocks/hfpll,clock-frequency), 1000000) \
-		if NRF_PLATFORM_LUMOS
+		if SOC_SERIES_NRF54L || SOC_SERIES_NRF71
 	default $(div, $(dt_node_int_prop_int,/cpus/cpu@0,clock-frequency), 1000000) \
 		if $(dt_node_has_prop,/cpus/cpu@0,clock-frequency)
 	default $(div, $(dt_node_int_prop_int,/cpus/cpu@1,clock-frequency), 1000000) \
@@ -347,7 +354,7 @@ config TFM_CPU_FREQ_MHZ
 config TFM_NFCT_PINS_AS_GPIOS
 	bool
 	default y if !DT_HAS_NORDIC_NRF_NFCT_ENABLED
-	depends on SOC_NRF5340_CPUAPP || SOC_SERIES_NRF54LX
+	depends on SOC_NRF5340_CPUAPP || SOC_SERIES_NRF54L
 	help
 	  Two pins are usually reserved for NFC in SoCs that implement the
 	  NFCT peripheral. This option switches them to normal GPIO mode.
@@ -386,8 +393,8 @@ config TFM_SECURE_UART_SHARE_INSTANCE
 
 choice TFM_SECURE_UART_INSTANCE
 	prompt "TF-M logging UART instance"
-	default TFM_SECURE_UART20 if SOC_NRF54LV10A_ENGA_CPUAPP
-	default TFM_SECURE_UART30 if NRF_PLATFORM_LUMOS
+	default TFM_SECURE_UART20 if SOC_NRF54LV10A_CPUAPP
+	default TFM_SECURE_UART30 if SOC_SERIES_NRF54L || SOC_SERIES_NRF71
 	default TFM_SECURE_UART1
 
 config TFM_SECURE_UART0
@@ -509,11 +516,11 @@ config TFM_ALLOW_NON_SECURE_FAULT_HANDLING
 
 config TFM_S_CODE_VECTOR_TABLE_SIZE
 	hex
-	default 0x144 if SOC_SERIES_NRF91X
+	default 0x144 if SOC_SERIES_NRF91
 	default 0x154 if SOC_NRF5340_CPUAPP
-	default 0x4cc if SOC_NRF54LM20A_ENGA_CPUAPP
-	default 0x47c if SOC_SERIES_NRF54LX
-	default 0x504 if SOC_SERIES_NRF71X
+	default 0x4cc if SOC_NRF54LM20A_CPUAPP || SOC_NRF54LM20B_CPUAPP
+	default 0x47c if SOC_SERIES_NRF54L
+	default 0x504 if SOC_SERIES_NRF71
 	default 0xffffffff # Invalid value to discover missing SOC support.
 	help
 	  The TF-M interrupt vector table size.
@@ -542,7 +549,7 @@ config TFM_NRF_SYSTEM_OFF_SERVICE
 	bool "TF-M System OFF service [EXPERIMENTAL]"
 	depends on TFM_ISOLATION_LEVEL = 1
 	depends on TFM_SFN
-	depends on SOC_SERIES_NRF54LX
+	depends on SOC_SERIES_NRF54L
 	depends on !RETAINED_MEM_NRF_RAM_CTRL
 	select EXPERIMENTAL
 	help
@@ -551,5 +558,18 @@ config TFM_NRF_SYSTEM_OFF_SERVICE
 	  the system to enter the System OFF mode using a secure service call.
 	  This service disables RAM retention for all RAM blocks
 	  before entering the System OFF mode.
+
+config TFM_HAS_B0N
+	bool "Network core bootloader present (informative only, do not change)"
+	depends on SOC_SERIES_NRF53
+
+config TFM_NRF_MRAMC_SERVICE
+	bool "TF-M MRAMC service"
+	default y if SOC_FLASH_NRF_MRAMC && BUILD_WITH_TFM
+	depends on SOC_NRF7120
+	help
+	  Provide a MRAMC service for the nRF7120 SoC.
+	  This service allows the non-secure application to request
+	  the system to configure MRAMC using a secure service call.
 
 endif # BUILD_WITH_TFM

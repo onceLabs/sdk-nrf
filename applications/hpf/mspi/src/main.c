@@ -37,6 +37,7 @@
 
 #define MAX_SHIFT_COUNT 63
 
+#define INVALID_VIO UINT8_MAX
 #define DATA_PIN_UNUSED UINT8_MAX
 #define CE_PIN_UNUSED   UINT8_MAX
 
@@ -47,15 +48,10 @@
 #define VEVIF_IRQN(vevif)   VEVIF_IRQN_1(vevif)
 #define VEVIF_IRQN_1(vevif) VPRCLIC_##vevif##_IRQn
 
-#ifndef CONFIG_SOC_NRF54L15
-#error "Unsupported SoC for HPF MSPI"
-#endif
+#if defined(CONFIG_SOC_NRF54L15) || defined(CONFIG_SOC_NRF54LM20A) || \
+	defined(CONFIG_SOC_NRF54LM20B)
 
-#define DATA_LINE_INDEX(pinctr_fun) (pinctr_fun - NRF_FUN_HPF_MSPI_DQ0)
-
-BUILD_ASSERT(CONFIG_HPF_MSPI_MAX_RESPONSE_SIZE > 0, "Response max size should be greater that 0");
-
-static const uint8_t pin_to_vio_map[HPF_MSPI_PINS_MAX] = {
+static const uint8_t pin_to_vio_map[HPF_MSPI_PIN_COUNT] = {
 	4,  /* Physical pin 0 */
 	0,  /* Physical pin 1 */
 	1,  /* Physical pin 2 */
@@ -68,6 +64,41 @@ static const uint8_t pin_to_vio_map[HPF_MSPI_PINS_MAX] = {
 	9,  /* Physical pin 9 */
 	10, /* Physical pin 10 */
 };
+#define VIO_PIN_OFFSET 0
+
+#elif defined(CONFIG_SOC_NRF54LV10A)
+static const uint8_t pin_to_vio_map[HPF_MSPI_PIN_COUNT] = {
+	4,  /* Physical pin 15 */
+	0,  /* Physical pin 16 */
+	1,  /* Physical pin 17 */
+	3,  /* Physical pin 18 */
+	2,  /* Physical pin 19 */
+	5,  /* Physical pin 20 */
+	6,  /* Physical pin 21 */
+	7,  /* Physical pin 22 */
+	8,  /* Physical pin 23 */
+	9,  /* Physical pin 24 */
+};
+#define VIO_PIN_OFFSET 15
+
+#else
+#error "Unsupported SoC for HPF MSPI"
+#endif
+
+#define DATA_LINE_INDEX(pinctr_fun) (pinctr_fun - NRF_FUN_HPF_MSPI_DQ0)
+
+#ifndef CONFIG_HPF_MSPI_IPC_NO_COPY
+BUILD_ASSERT(CONFIG_HPF_MSPI_MAX_RESPONSE_SIZE > 0, "Response max size should be greater that 0");
+#endif
+
+static uint8_t gpio_pin_to_vio_index(uint16_t pin)
+{
+	/* Check if the pin and the port can be accessed by VIO. */
+	if ((pin >= VIO_PIN_OFFSET) && (pin < (VIO_PIN_OFFSET + HPF_MSPI_PIN_COUNT))) {
+		return pin_to_vio_map[pin - VIO_PIN_OFFSET];
+	}
+	return INVALID_VIO;
+}
 
 static const hrt_xfer_bus_widths_t io_modes[SUPPORTED_IO_MODES_COUNT] = {
 	{1, 1, 1, 1}, /* MSPI_IO_MODE_SINGLE */
@@ -90,10 +121,15 @@ static volatile hpf_mspi_xfer_config_t *hpf_mspi_xfer_config_ptr = &hpf_mspi_xfe
 
 static volatile hrt_xfer_t xfer_params;
 
-static volatile uint8_t response_buffer[CONFIG_HPF_MSPI_MAX_RESPONSE_SIZE];
+static volatile struct {
+	hpf_mspi_opcode_t opcode;
+#ifndef CONFIG_HPF_MSPI_IPC_NO_COPY
+	uint8_t data[CONFIG_HPF_MSPI_MAX_RESPONSE_SIZE];
+#endif
+} response;
 
 static struct ipc_ept ep;
-static atomic_t ipc_atomic_sem = ATOMIC_INIT(0);
+static atomic_t endpoint_state = ATOMIC_INIT(0);
 #if defined(CONFIG_HPF_MSPI_FAULT_TIMER)
 static NRF_TIMER_Type *fault_timer;
 #endif
@@ -187,7 +223,12 @@ static void configure_clock(enum mspi_cpp_mode cpp_mode)
 {
 	nrf_vpr_csr_vio_config_t vio_config = {
 		.input_sel = false,
+#if defined(CONFIG_SOC_NRF54LM20A) || defined(CONFIG_SOC_NRF54LM20B) || \
+	defined(CONFIG_SOC_NRF54LV10A)
+		.stop_cnt = false,
+#else
 		.stop_cnt = true,
+#endif
 	};
 	uint16_t out = nrf_vpr_csr_vio_out_get();
 
@@ -345,8 +386,7 @@ static void config_pins(hpf_mspi_pinctrl_soc_pin_msg_t *pins_cfg)
 {
 	ce_vios_count = 0;
 	data_vios_count = 0;
-	xfer_params.tx_direction_mask = 0;
-	xfer_params.rx_direction_mask = 0;
+	xfer_params.used_pins_mask = 0;
 
 	for (uint8_t i = 0; i < DATA_PINS_MAX; i++) {
 		data_vios[i] = DATA_PIN_UNUSED;
@@ -361,16 +401,15 @@ static void config_pins(hpf_mspi_pinctrl_soc_pin_msg_t *pins_cfg)
 		}
 
 		uint8_t pin_number = NRF_PIN_NUMBER_TO_PIN(psel);
+		uint8_t vio_pin = gpio_pin_to_vio_index(pin_number);
 
-		NRFX_ASSERT(pin_number < HPF_MSPI_PINS_MAX);
+		NRFX_ASSERT(vio_pin != INVALID_VIO);
 
 		if ((fun >= NRF_FUN_HPF_MSPI_CS0) && (fun <= NRF_FUN_HPF_MSPI_CS4)) {
 
-			ce_vios[ce_vios_count] = pin_to_vio_map[pin_number];
-			WRITE_BIT(xfer_params.tx_direction_mask, ce_vios[ce_vios_count],
-				  VPRCSR_NORDIC_DIR_OUTPUT);
-			WRITE_BIT(xfer_params.rx_direction_mask, ce_vios[ce_vios_count],
-				  VPRCSR_NORDIC_DIR_OUTPUT);
+			ce_vios[ce_vios_count] = vio_pin;
+			WRITE_BIT(xfer_params.used_pins_mask, ce_vios[ce_vios_count],
+				  VPRCSR_NORDIC_PIN_USED);
 			ce_vios_count++;
 
 		} else if ((fun >= NRF_FUN_HPF_MSPI_DQ0) && (fun <= NRF_FUN_HPF_MSPI_DQ7)) {
@@ -378,19 +417,14 @@ static void config_pins(hpf_mspi_pinctrl_soc_pin_msg_t *pins_cfg)
 			NRFX_ASSERT(DATA_LINE_INDEX(fun) < DATA_PINS_MAX);
 			NRFX_ASSERT(data_vios[DATA_LINE_INDEX(fun)] == DATA_PIN_UNUSED);
 
-			data_vios[DATA_LINE_INDEX(fun)] = pin_to_vio_map[pin_number];
-			WRITE_BIT(xfer_params.tx_direction_mask, data_vios[DATA_LINE_INDEX(fun)],
-				  VPRCSR_NORDIC_DIR_OUTPUT);
-			WRITE_BIT(xfer_params.rx_direction_mask, data_vios[DATA_LINE_INDEX(fun)],
-				  VPRCSR_NORDIC_DIR_INPUT);
+			data_vios[DATA_LINE_INDEX(fun)] = vio_pin;
+			WRITE_BIT(xfer_params.used_pins_mask, data_vios[DATA_LINE_INDEX(fun)],
+				  VPRCSR_NORDIC_PIN_USED);
 			data_vios_count++;
 		} else if (fun == NRF_FUN_HPF_MSPI_SCK) {
-			clk_vio = pin_to_vio_map[pin_number];
-			WRITE_BIT(xfer_params.tx_direction_mask, clk_vio, VPRCSR_NORDIC_DIR_OUTPUT);
-			WRITE_BIT(xfer_params.rx_direction_mask, clk_vio, VPRCSR_NORDIC_DIR_OUTPUT);
+			WRITE_BIT(xfer_params.used_pins_mask, vio_pin, VPRCSR_NORDIC_PIN_USED);
 		}
 	}
-	nrf_vpr_csr_vio_dir_set(xfer_params.tx_direction_mask);
 
 	/* Set all devices as undefined. */
 	for (uint8_t i = 0; i < DEVICES_MAX; i++) {
@@ -400,7 +434,8 @@ static void config_pins(hpf_mspi_pinctrl_soc_pin_msg_t *pins_cfg)
 
 static void ep_bound(void *priv)
 {
-	atomic_set_bit(&ipc_atomic_sem, HPF_MSPI_EP_BOUNDED);
+	ARG_UNUSED(priv);
+	atomic_set_bit(&endpoint_state, HPF_MSPI_EP_BOUNDED);
 }
 
 static void ep_recv(const void *data, size_t len, void *priv)
@@ -411,8 +446,10 @@ static void ep_recv(const void *data, size_t len, void *priv)
 
 	(void)priv;
 	(void)len;
-	uint8_t opcode = *(uint8_t *)data;
+	hpf_mspi_opcode_t opcode = *(hpf_mspi_opcode_t *)data;
+#ifndef CONFIG_HPF_MSPI_IPC_NO_COPY
 	uint32_t num_bytes = 0;
+#endif
 
 #if defined(CONFIG_HPF_MSPI_FAULT_TIMER)
 	if (fault_timer != NULL) {
@@ -457,7 +494,20 @@ static void ep_recv(const void *data, size_t len, void *priv)
 				BIT(ce_vios[hpf_mspi_devices[dev_config->device_index].ce_index]));
 		}
 
+		/* Set unshifted parts of OUT to high state */
+#if defined(CONFIG_SOC_NRF54LM20A) || defined(CONFIG_SOC_NRF54LM20B) || \
+	defined(CONFIG_SOC_NRF54LV10A)
+		nrf_csr_write(VPRCSR_NORDIC_OUTUB,
+			      BIT(data_vios[DATA_LINE_INDEX(NRF_FUN_HPF_MSPI_DQ1)]) |
+			      BIT(data_vios[DATA_LINE_INDEX(NRF_FUN_HPF_MSPI_DQ2)]) |
+			      BIT(data_vios[DATA_LINE_INDEX(NRF_FUN_HPF_MSPI_DQ3)]));
+		nrf_csr_write(VPRCSR_NORDIC_OUTUBTRIG, 0);
+#endif
 		if (dev_config->dev_config.io_mode == MSPI_IO_MODE_SINGLE) {
+			if (data_vios[DATA_LINE_INDEX(NRF_FUN_HPF_MSPI_DQ1)] != DATA_PIN_UNUSED) {
+				nrf_vpr_csr_vio_out_or_set(
+					BIT(data_vios[DATA_LINE_INDEX(NRF_FUN_HPF_MSPI_DQ1)]));
+			}
 			if (data_vios[DATA_LINE_INDEX(NRF_FUN_HPF_MSPI_DQ2)] != DATA_PIN_UNUSED &&
 			    data_vios[DATA_LINE_INDEX(NRF_FUN_HPF_MSPI_DQ3)] != DATA_PIN_UNUSED) {
 				nrf_vpr_csr_vio_out_or_set(
@@ -465,13 +515,7 @@ static void ep_recv(const void *data, size_t len, void *priv)
 				nrf_vpr_csr_vio_out_or_set(
 					BIT(data_vios[DATA_LINE_INDEX(NRF_FUN_HPF_MSPI_DQ3)]));
 			}
-		} else {
-			nrf_vpr_csr_vio_out_clear_set(
-				BIT(data_vios[DATA_LINE_INDEX(NRF_FUN_HPF_MSPI_DQ2)]));
-			nrf_vpr_csr_vio_out_clear_set(
-				BIT(data_vios[DATA_LINE_INDEX(NRF_FUN_HPF_MSPI_DQ3)]));
 		}
-
 		break;
 	}
 	case HPF_MSPI_CONFIG_XFER: {
@@ -494,12 +538,13 @@ static void ep_recv(const void *data, size_t len, void *priv)
 #endif
 		configure_clock(hpf_mspi_devices[hpf_mspi_xfer_config_ptr->device_index].cpp);
 
+#if defined(NRF_GPIOHSPADCTRL)
 		/* Tune up pad bias for frequencies above 32MHz */
 		if (hpf_mspi_devices[hpf_mspi_xfer_config_ptr->device_index].cnt0_value <=
 		    STD_PAD_BIAS_CNT0_THRESHOLD) {
 			NRF_GPIOHSPADCTRL->BIAS = PAD_BIAS_VALUE;
 		}
-
+#endif
 		break;
 	}
 	case HPF_MSPI_TX:
@@ -516,7 +561,7 @@ static void ep_recv(const void *data, size_t len, void *priv)
 			NRFX_ASSERT(packet->num_bytes <=
 				    CONFIG_HPF_MSPI_MAX_RESPONSE_SIZE - sizeof(hpf_mspi_opcode_t));
 			num_bytes = packet->num_bytes;
-			xfer_execute(packet, response_buffer + sizeof(hpf_mspi_opcode_t));
+			xfer_execute(packet, response.data);
 #endif
 		}
 		break;
@@ -526,10 +571,14 @@ static void ep_recv(const void *data, size_t len, void *priv)
 		break;
 	}
 
-	response_buffer[0] = opcode;
-	ipc_service_send(&ep, (const void *)response_buffer,
-			 sizeof(hpf_mspi_opcode_t) + num_bytes);
-
+	response.opcode = opcode;
+	ipc_service_send(&ep, (const void *)&response,
+			 sizeof(hpf_mspi_opcode_t)
+#ifndef CONFIG_HPF_MSPI_IPC_NO_COPY
+			  + num_bytes);
+#else
+			);
+#endif
 #if defined(CONFIG_HPF_MSPI_FAULT_TIMER)
 	if (fault_timer != NULL) {
 		nrf_timer_task_trigger(fault_timer, NRF_TIMER_TASK_CLEAR);
@@ -562,15 +611,16 @@ static int backend_init(void)
 		return ret;
 	}
 
+	atomic_clear_bit(&endpoint_state, HPF_MSPI_EP_BOUNDED);
+
 	ret = ipc_service_register_endpoint(ipc0_instance, &ep, &ep_cfg);
 	if (ret < 0) {
 		return ret;
 	}
 
-	/* Wait for endpoint to be bound. */
-	while (!atomic_test_and_clear_bit(&ipc_atomic_sem, HPF_MSPI_EP_BOUNDED)) {
-	}
-
+	/* Do not block FLPR waiting for APP to bind.
+	 * The master image may come up later.
+	 */
 	return 0;
 }
 
@@ -697,11 +747,6 @@ int main(void)
 
 	init_trap_handler();
 
-	ret = backend_init();
-	if (ret < 0) {
-		return 0;
-	}
-
 	IRQ_DIRECT_CONNECT(HRT_VEVIF_IDX_READ, HRT_IRQ_PRIORITY, hrt_handler_read, 0);
 	nrf_vpr_clic_int_enable_set(NRF_VPRCLIC, VEVIF_IRQN(HRT_VEVIF_IDX_READ), true);
 
@@ -709,6 +754,11 @@ int main(void)
 	nrf_vpr_clic_int_enable_set(NRF_VPRCLIC, VEVIF_IRQN(HRT_VEVIF_IDX_WRITE), true);
 
 	nrf_vpr_csr_rtperiph_enable_set(true);
+
+	ret = backend_init();
+	if (ret < 0) {
+		return 0;
+	}
 
 	while (true) {
 		k_cpu_idle();

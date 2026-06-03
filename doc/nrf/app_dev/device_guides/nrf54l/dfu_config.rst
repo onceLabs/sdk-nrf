@@ -109,7 +109,8 @@ NSIB supports only the ed25519-pure signature, which is hardcoded.
 Signature keys
 **************
 
-The :ref:`Key Management Unit (KMU)<ug_nrf54l_developing_basics_kmu>` retains the keys necessary for image signature verification, which must be uploaded simultaneously with the application during the flashing process.
+The :ref:`Key Management Unit (KMU)<ug_kmu_guides_cracen_overview>` retains the keys necessary for image signature verification.
+These keys must be uploaded simultaneously with the application during the flashing process.
 Currently, encryption keys are not stored in the KMU.
 In the case of nRF54LM20A SoC, keys are compiled into the bootloader.
 
@@ -127,7 +128,7 @@ MCUboot can invalidate image verification keys through the ``CONFIG_BOOT_KMU_KEY
 Enable this option during the MCUboot build process if there is a risk that images signed with a compromised key might contain critical vulnerabilities.
 The revocation of keys is triggered during an update when a new image is signed with a newer key.
 
-.. warning::
+.. caution::
    You must enable the ``CONFIG_BOOT_KMU_KEYS_REVOCATION`` Kconfig option when creating your project.
    If this option is not activated initially, it will not be possible to enable it later, making this functionality unavailable and potentially exposing your project to security issues.
 

@@ -14,7 +14,7 @@ Prepare your PCB
 
 First, you need to create your PCB for the nRF54H20 SoC.
 
-It is highly recommended to use the PCB layouts and component values provided by Nordic Semiconductor, especially for clock and power sources, considering the following limitations:
+Use the PCB layouts and component values provided by Nordic Semiconductor, especially for clock and power sources, considering the following limitations:
 
 * The DC/DC inductor must be present on the PCB for any of the supported power schemes.
   Use one of the following power supply options:
@@ -75,10 +75,14 @@ When the BICR has not been programmed, all the registers contain ``0xFFFFFFFF``.
 
 The LFOSC.LFXOCAL register is used by the device to store the calibration of the LFXO.
 
-When LFOSC.LFXOCAL is ``0xFFFFFFFF`` at device boot, the firmware recalibrates the LFXO oscillator and writes the calibration data to the LFOSC.LFXOCAL register.
-This is useful when making a change on the PCB (for example, when changing the crystal).
-This initial calibration is only performed once.
-Each subsequent start will use this initial calibration as the starting point.
+When you use the LFXO oscillator as the LFCLK clock source and LFOSC.LFXOCAL is set to ``0xFFFFFFFF`` at device boot, the firmware calibrates the LFXO oscillator and writes the calibration data to the LFOSC.LFXOCAL register.
+This is useful when making a change on the PCB (for example, when changing the crystal), or after programming a new BICR configuration.
+
+In this case, LFXO calibration is performed during startup.
+This process is fully automated and typically takes 3 to 3.5 seconds.
+The SoC must remain powered during this time to complete the procedure.
+Until calibration is complete, the SoC uses the LFRC oscillator.
+If calibration does not succeed, it will be repeated during the next startup procedure.
 
 Configuring BICR in JSON for nRF54H20 SoC
 =========================================
@@ -230,9 +234,19 @@ The following parameters are used in the LFOSC configuration:
   The valid range is from 1 to 25 pF.
   This parameter is only applied if ``builtInLoadCapacitors`` is set to ``true``.
 * ``startupTimeMs`` - Defines the startup time for the LFXO oscillator in milliseconds.
-  The valid range is from 1 to 25 ms.
+  The valid range is from 1 to 4095 ms.
+
+  .. note::
+     This value is currently not used.
+
 * ``source`` - Specifies the low-frequency clock source.
   It can be ``LFXO`` when an external crystal oscillator is in place, or ``LFRC`` when an external crystal oscillator is not in place.
+
+.. note::
+   If you select ``LFXO`` as the low-frequency clock source, the SoC performs an automated LFXO calibration during startup when no calibration has been stored yet (for example, when ``LFOSC.LFXOCAL`` is set to ``0xFFFFFFFF`` after programming a new BICR configuration).
+   This process takes approximately 3 to 3.5 seconds, during which the SoC must remain powered.
+   Until calibration is complete, the SoC uses the LFRC oscillator.
+   For more information, see :ref:`ug_nrf54h20_custom_pcb_bicr`.
 
 ACCURACY
   The following are valid values for ``accuracyPPM``:
@@ -259,6 +273,9 @@ LOADCAP
 
 TIME
   The valid values for ``startupTimeMs`` are from 1 to 25 ms.
+
+  .. note::
+     This value is currently not used.
 
 See the following example:
 
@@ -424,43 +441,39 @@ After programming the BICR binary onto the device, validate whether the BICR wor
    * ``Error``: This indicates that the device is likely suffering from severe power issues after applying the BICR.
      This state is likely unrecoverable.
 
+.. _ug_nrf54h20_custom_pcb_bicr_read:
+
+Read the BICR from the device
+-----------------------------
+
+You can read the BICR from the nRF54H20 SoC to verify the configuration stored on the device.
+This can be useful for confirming that the BICR was programmed correctly, or for comparing the on-device configuration against your source :file:`bicr.json` file.
+
+To read the current BICR configuration from a device, complete the following steps:
+
+1. Read the BICR memory area using nRF Util::
+
+      nrfutil device read --address 0x0FFF87B0 --bytes 0x40 --to-file bicr_readout.hex
+
+#. Convert the HEX file to JSON format using the :file:`bicrgen.py` script::
+
+      python <NRF_CONNECT_SDK>/zephyr/soc/nordic/nrf54h/bicr/bicrgen.py --input bicr_readout.hex --output decoded_bicr.json --svd <NRF_CONNECT_SDK>/modules/hal/nordic/nrfx/bsp/stable/mdk/nrf54h20_application.svd
+
+The output file :file:`decoded_bicr.json` contains the BICR information stored on the device.
+
 .. _54h_soc_binaries_provision:
 
 Provision the nRF54H20 IronSide SE binaries
 *******************************************
 
-After programming the BICR, the nRF54H20 SoC requires the provisioning of the nRF54H20 IronSide SE binaries, a bundle containing the precompiled firmware for the Secure Domain and System Controller.
-To provision the nRF54H20 IronSide SE binaries to the nRF54H20 SoC, do the following:
-
-1. Download the right nRF54H20 IronSide SE binaries version for your |NCS| version.
-   You can find the SoC binaries versions listed in the :ref:`abi_compatibility` page.
-#. Move the :file:`ZIP` bundle to a folder of your choice.
-#. |open_terminal_window_with_environment|
-#. Run nRF Util to program the binaries using the following command::
-
-      nrfutil device x-provision-nrf54h --firmware <path-to_bundle_zip_file> --serial-number <serial_number>
-
-You can run the following command to confirm that the Secure Domain Firmware has loaded correctly:
-
-   nrfutil device x-adac-lcs-change
-
-If issues occur during bundle programming, the system will return an ``ADAC_FAILURE`` error.
+.. include:: /includes/nrf54h20_provision_ironside.txt
 
 .. _54h_soc_binaries_transition_rot:
 
 Transition the nRF54H20 SoC to RoT
 ==================================
 
-The nRF54H20 SoC comes with its lifecycle state (LCS) set to ``EMPTY``.
-To operate correctly, you must transition its lifecycle state to Root of Trust (``RoT``).
-
-.. note::
-   The forward transition to LCS ``RoT`` is permanent.
-   After the transition, it is impossible to transition backward to LCS ``EMPTY``.
-
-To transition the LCS to ``RoT``, set the LCS of the nRF54H20 SoC to Root of Trust using the following command::
-
-   nrfutil device x-adac-lcs-change --life-cycle rot --serial-number <serial_number>
+.. include:: /includes/nrf54h20_transition_rot.txt
 
 Create or modify your application for your custom board
 *******************************************************

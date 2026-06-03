@@ -9,20 +9,36 @@
 #include <zephyr/sys/hash_function.h>
 #include <net/fota_download.h>
 #include <net/downloader.h>
-#include <pm_config.h>
 #include <zephyr/net/socket.h>
 #include <zephyr/net/tls_credentials.h>
+#include <zephyr/devicetree.h>
 
 #include "fota_download_util.h"
 
-#if defined(PM_S1_ADDRESS) || defined(CONFIG_DFU_TARGET_MCUBOOT)
-/* MCUBoot support is required */
+#ifdef CONFIG_PARTITION_MANAGER_ENABLED
+#include <pm_config.h>
+#endif
+
+#if defined(CONFIG_DFU_TARGET_MCUBOOT)
 #include <fw_info.h>
 #if CONFIG_TRUSTED_EXECUTION_NONSECURE
 #include <tfm/tfm_ioctl_api.h>
 #endif
 #include <dfu/dfu_target_mcuboot.h>
+
+#if defined(PM_S0_ADDRESS) && defined(PM_S1_ADDRESS)
+#define S0_ADDRESS PM_S0_ADDRESS
+#define S1_ADDRESS PM_S1_ADDRESS
+#elif DT_NODE_EXISTS(DT_NODELABEL(s0_partition)) && DT_NODE_EXISTS(DT_NODELABEL(s1_partition))
+BUILD_ASSERT(DT_REG_SIZE(DT_NODELABEL(s0_partition)) != 0);
+BUILD_ASSERT(DT_REG_SIZE(DT_NODELABEL(s1_partition)) != 0);
+#define S0_ADDRESS DT_REG_ADDR(DT_NODELABEL(s0_partition))
+#define S1_ADDRESS DT_REG_ADDR(DT_NODELABEL(s1_partition))
 #endif
+#if defined(S0_ADDRESS) && defined(S1_ADDRESS)
+BUILD_ASSERT(S0_ADDRESS != S1_ADDRESS);
+#endif
+#endif /* CONFIG_DFU_TARGET_MCUBOOT */
 
 LOG_MODULE_REGISTER(fota_download, CONFIG_FOTA_DOWNLOAD_LOG_LEVEL);
 
@@ -31,6 +47,12 @@ static const char *dl_host;
 static const char *dl_file;
 static uint32_t dl_host_hash;
 static uint32_t dl_file_hash;
+static uint32_t dl_proxy_uri_hash;
+/* Set by fota_download_with_host_cfg() to signal that the caller populated the
+ * transport-specific fields of dl_host_cfg (proxy_uri, cid, auth_cb). Cleared after
+ * each download is started so that the next non-proxy entry point resets them.
+ */
+static bool dl_host_cfg_provided;
 
 static struct downloader dl;
 static int downloader_callback(const struct downloader_evt *event);
@@ -226,6 +248,15 @@ static int downloader_callback(const struct downloader_evt *event)
 						goto error_and_close;
 					}
 				} else {
+					/* Check if the cached offset is valid for this file. */
+					if (offset >= file_size) {
+						LOG_ERR("Cached offset %u exceeds file size %u, "
+							"resetting download", offset, file_size);
+						set_error_state(
+							FOTA_DOWNLOAD_ERROR_CAUSE_INVALID_UPDATE);
+						goto error_and_close;
+					}
+
 					/* Abort current download procedure, and
 					 * schedule new download from offset.
 					 */
@@ -283,6 +314,11 @@ static int downloader_callback(const struct downloader_evt *event)
 			goto error_and_close;
 		}
 
+		/* Download completed, clear hashes to prevent resuming on the next download */
+		dl_host_hash = 0;
+		dl_file_hash = 0;
+		dl_proxy_uri_hash = 0;
+
 		atomic_clear_bit(&flags, FLAG_DOWNLOADING);
 		atomic_set_bit(&flags, FLAG_STOPPED);
 		send_evt(FOTA_DOWNLOAD_EVT_FINISHED);
@@ -294,7 +330,9 @@ static int downloader_callback(const struct downloader_evt *event)
 		 * or non-zero to stop
 		 */
 		if ((socket_retries_left)
-		  && ((event->error == -ECONNRESET) || (event->error == -EAGAIN))) {
+		  && ((event->error == -ECONNRESET) ||
+		      (event->error == -EAGAIN) ||
+		      (event->error == -ENETDOWN))) {
 			LOG_WRN("Download socket error. %d retries left...",
 				socket_retries_left);
 			socket_retries_left--;
@@ -370,7 +408,7 @@ static int get_from_offset(const size_t offset)
 		return err;
 	}
 
-	LOG_INF("Downloading from offset: 0x%x", offset);
+	LOG_INF("Downloading from offset: %u", offset);
 	return 0;
 }
 
@@ -407,7 +445,7 @@ stop_and_clear_flags:
 
 int fota_download_b1_file_parse(char *s0_s1_files)
 {
-#if !defined(PM_S1_ADDRESS)
+#if !defined(S1_ADDRESS)
 	return -EOPNOTSUPP;
 #endif
 	/* B1 upgrade is supported, check what B1 slot is active,
@@ -443,7 +481,7 @@ int fota_download_b1_file_parse(char *s0_s1_files)
 	return 0;
 }
 
-#if !defined(CONFIG_TRUSTED_EXECUTION_NONSECURE) && defined(PM_S1_ADDRESS)
+#if !defined(CONFIG_TRUSTED_EXECUTION_NONSECURE) && defined(S1_ADDRESS)
 static int read_s0_active(uint32_t s0_address, uint32_t s1_address,
 			  bool *const s0_active)
 {
@@ -474,18 +512,18 @@ static int read_s0_active(uint32_t s0_address, uint32_t s1_address,
 
 int fota_download_s0_active_get(bool *const s0_active)
 {
-#ifdef PM_S1_ADDRESS
+#ifdef S1_ADDRESS
 	int err;
 
 #ifdef CONFIG_TRUSTED_EXECUTION_NONSECURE
-	err = tfm_platform_s0_active(PM_S0_ADDRESS, PM_S1_ADDRESS, s0_active);
+	err = tfm_platform_s0_active(S0_ADDRESS, S1_ADDRESS, s0_active);
 #else /* CONFIG_TRUSTED_EXECUTION_NONSECURE */
-	err = read_s0_active(PM_S0_ADDRESS, PM_S1_ADDRESS, s0_active);
+	err = read_s0_active(S0_ADDRESS, S1_ADDRESS, s0_active);
 #endif /* CONFIG_TRUSTED_EXECUTION_NONSECURE */
 	return err;
-#else /* PM_S1_ADDRESS */
+#else /* S1_ADDRESS */
 	return -ENOENT;
-#endif /* PM_S1_ADDRESS */
+#endif /* S1_ADDRESS */
 }
 
 int fota_download_any(const char *host, const char *file, const int *sec_tag_list,
@@ -499,14 +537,18 @@ static void set_host_and_file(char const *const host, char const *const file)
 {
 	uint32_t host_hash;
 	uint32_t file_hash;
+	uint32_t proxy_uri_hash = 0;
 
 	host_hash = sys_hash32(host, strlen(host));
 	file_hash = sys_hash32(file, strlen(file));
 
-	LOG_DBG("URI checksums %d,%d,%d,%d\r\n", host_hash, file_hash, dl_host_hash, dl_file_hash);
+	if (dl_host_cfg.proxy_uri != NULL) {
+		proxy_uri_hash = sys_hash32(dl_host_cfg.proxy_uri, strlen(dl_host_cfg.proxy_uri));
+	}
 
 	/* Verify if the URI is same as last time, if not, prevent resuming. */
-	if (dl_host_hash != host_hash || dl_file_hash != file_hash) {
+	if (dl_host_hash != host_hash || dl_file_hash != file_hash ||
+	    dl_proxy_uri_hash != proxy_uri_hash) {
 		atomic_set_bit(&flags, FLAG_NEW_URI);
 	} else {
 		atomic_clear_bit(&flags, FLAG_NEW_URI);
@@ -514,6 +556,7 @@ static void set_host_and_file(char const *const host, char const *const file)
 
 	dl_host_hash = host_hash;
 	dl_file_hash = file_hash;
+	dl_proxy_uri_hash = proxy_uri_hash;
 
 	dl_host = host;
 	dl_file = file;
@@ -525,6 +568,7 @@ int fota_download_with_host_cfg(const char *host, const char *file,
 				const struct downloader_host_cfg *host_cfg)
 {
 	dl_host_cfg = *host_cfg;
+	dl_host_cfg_provided = true;
 	LOG_DBG("Downloading %s/%s", host, file);
 	return fota_download_start_with_image_type(host, file, sec_tag,
 						   pdn_id, fragment_size, expected_type);
@@ -534,6 +578,13 @@ int fota_download(const char *host, const char *file,
 	const int *sec_tag_list, uint8_t sec_tag_count, uint8_t pdn_id, size_t fragment_size,
 	const enum dfu_target_image_type expected_type)
 {
+
+	/* Consume the flag unconditionally so a rejected call below can't leave it set for the
+	 * next download.
+	 */
+	bool host_cfg_provided = dl_host_cfg_provided;
+
+	dl_host_cfg_provided = false;
 
 	if (host == NULL || file == NULL || callback == NULL) {
 		return -EINVAL;
@@ -545,6 +596,19 @@ int fota_download(const char *host, const char *file,
 
 	int err;
 	static int sec_tag_list_copy[CONFIG_FOTA_DOWNLOAD_SEC_TAG_LIST_SIZE_MAX];
+
+	/* Non-proxy entry points don't populate the transport-specific fields of dl_host_cfg.
+	 * Reset them to a known baseline so a previous fota_download_with_host_cfg() call can't
+	 * leave a stale proxy_uri that corrupts the resume decision in set_host_and_file(), nor
+	 * leak CoAP-only state (proxy_uri/cid/auth_cb) into a subsequent non-proxy download.
+	 * Persisted fields set elsewhere (if_name, set_native_tls) are left untouched.
+	 */
+	if (!host_cfg_provided) {
+		dl_host_cfg.proxy_uri = NULL;
+		dl_host_cfg.cid = false;
+		dl_host_cfg.auth_cb = NULL;
+	}
+
 	dl_host_cfg.pdn_id = pdn_id;
 	dl_host_cfg.range_override = fragment_size;
 
@@ -567,7 +631,7 @@ int fota_download(const char *host, const char *file,
 
 	socket_retries_left = CONFIG_FOTA_SOCKET_RETRIES;
 
-#ifdef PM_S1_ADDRESS
+#ifdef S1_ADDRESS
 	/* Need a modifiable copy of the filename for splitting */
 	static char file_buf[CONFIG_FOTA_DOWNLOAD_RESOURCE_LOCATOR_LENGTH];
 
@@ -582,7 +646,7 @@ int fota_download(const char *host, const char *file,
 		atomic_clear_bit(&flags, FLAG_DOWNLOADING);
 		return err;
 	}
-#endif /* PM_S1_ADDRESS */
+#endif /* S1_ADDRESS */
 
 	img_type_expected = expected_type;
 
@@ -626,7 +690,7 @@ static int fota_download_object_init(void)
 	/* Enable native TLS for the download client socket
 	 * if configured.
 	 */
-	dl_host_cfg.native_tls = CONFIG_FOTA_DOWNLOAD_NATIVE_TLS;
+	dl_host_cfg.set_native_tls = CONFIG_FOTA_DOWNLOAD_NATIVE_TLS;
 #endif
 
 	k_work_init_delayable(&dl_with_offset_work, download_with_offset);
@@ -722,4 +786,9 @@ int fota_download_cancel(void)
 int fota_download_target(void)
 {
 	return img_type;
+}
+
+void fota_download_if_name_set(const char *if_name)
+{
+	dl_host_cfg.if_name = if_name;
 }

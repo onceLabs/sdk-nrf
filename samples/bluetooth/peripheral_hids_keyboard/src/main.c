@@ -131,6 +131,7 @@ static const struct bt_data sd[] = {
 static struct conn_mode {
 	struct bt_conn *conn;
 	bool in_boot_mode;
+	enum bt_hids_sci_mode_value requested_sci_mode;
 } conn_mode[CONFIG_BT_HIDS_MAX_CLIENT_COUNT];
 
 static const uint8_t hello_world_str[] = {
@@ -151,9 +152,9 @@ static struct keyboard_state {
 	uint8_t keys_state[KEY_PRESS_MAX];
 } hid_keyboard_state;
 
-#if CONFIG_NFC_OOB_PAIRING
+#if CONFIG_SAMPLE_NFC_OOB_PAIRING
 static struct k_work adv_work;
-#endif
+#endif /* CONFIG_SAMPLE_NFC_OOB_PAIRING */
 
 static struct k_work pairing_work;
 struct pairing_data_mitm {
@@ -192,7 +193,7 @@ static void advertising_start(void)
 }
 
 
-#if CONFIG_NFC_OOB_PAIRING
+#if CONFIG_SAMPLE_NFC_OOB_PAIRING
 static void delayed_advertising_start(struct k_work *work)
 {
 	advertising_start();
@@ -216,7 +217,7 @@ void nfc_field_lost(void)
 {
 	dk_set_led_off(NFC_LED);
 }
-#endif
+#endif /* CONFIG_SAMPLE_NFC_OOB_PAIRING */
 
 
 static void pairing_process(struct k_work *work)
@@ -236,7 +237,7 @@ static void pairing_process(struct k_work *work)
 
 	printk("Passkey for %s: %06u\n", addr, pairing_data.passkey);
 
-	if (IS_ENABLED(CONFIG_SOC_SERIES_NRF54HX) || IS_ENABLED(CONFIG_SOC_SERIES_NRF54LX)) {
+	if (IS_ENABLED(CONFIG_SOC_SERIES_NRF54H) || IS_ENABLED(CONFIG_SOC_SERIES_NRF54L)) {
 		printk("Press Button 0 to confirm, Button 1 to reject.\n");
 	} else {
 		printk("Press Button 1 to confirm, Button 2 to reject.\n");
@@ -269,18 +270,21 @@ static void connected(struct bt_conn *conn, uint8_t err)
 		if (!conn_mode[i].conn) {
 			conn_mode[i].conn = conn;
 			conn_mode[i].in_boot_mode = false;
+			if (IS_ENABLED(CONFIG_BT_HIDS_SCI)) {
+				conn_mode[i].requested_sci_mode = BT_HIDS_SCI_MODE_NONE;
+			}
 			break;
 		}
 	}
 
-#if CONFIG_NFC_OOB_PAIRING == 0
+#ifndef CONFIG_SAMPLE_NFC_OOB_PAIRING
 	for (size_t i = 0; i < CONFIG_BT_HIDS_MAX_CLIENT_COUNT; i++) {
 		if (!conn_mode[i].conn) {
 			advertising_start();
 			return;
 		}
 	}
-#endif
+#endif /* !CONFIG_SAMPLE_NFC_OOB_PAIRING */
 	is_adv = false;
 }
 
@@ -315,7 +319,7 @@ static void disconnected(struct bt_conn *conn, uint8_t reason)
 		dk_set_led_off(CON_STATUS_LED);
 	}
 
-#if CONFIG_NFC_OOB_PAIRING
+#if CONFIG_SAMPLE_NFC_OOB_PAIRING
 	if (is_adv) {
 		printk("Advertising stopped after disconnect\n");
 		bt_le_adv_stop();
@@ -323,7 +327,7 @@ static void disconnected(struct bt_conn *conn, uint8_t reason)
 	}
 #else
 	advertising_start();
-#endif
+#endif /* CONFIG_SAMPLE_NFC_OOB_PAIRING */
 }
 
 
@@ -342,10 +346,97 @@ static void security_changed(struct bt_conn *conn, bt_security_t level,
 	}
 }
 
+#ifdef CONFIG_BT_HIDS_SCI
+static const char *sci_mode_to_string(enum bt_hids_sci_mode_value mode)
+{
+	switch (mode) {
+	case BT_HIDS_SCI_MODE_NONE:
+		return "NONE";
+	case BT_HIDS_SCI_MODE_DEFAULT:
+		return "DEFAULT";
+	case BT_HIDS_SCI_MODE_FAST:
+		return "FAST";
+	case BT_HIDS_SCI_MODE_LOW_POWER:
+		return "LOW_POWER";
+	case BT_HIDS_SCI_MODE_FULL_RANGE:
+		return "FULL_RANGE";
+	}
+
+	return "UNKNOWN";
+}
+
+static void conn_rate_changed(struct bt_conn *conn, uint8_t status,
+			      const struct bt_conn_le_conn_rate_changed *params)
+{
+	size_t i;
+	enum bt_hids_sci_mode_value requested_sci_mode;
+
+	for (i = 0; i < ARRAY_SIZE(conn_mode); i++) {
+		if (conn_mode[i].conn == conn) {
+			break;
+		}
+	}
+
+	if (i >= ARRAY_SIZE(conn_mode)) {
+		return;
+	}
+
+	if (status != BT_HCI_ERR_SUCCESS) {
+		printk("Connection %zu: Connection rate change failed: %s\n", i,
+		       bt_hci_err_to_str(status));
+		return;
+	}
+
+	printk(
+		"\nConnection %zu: Connection rate changed:\n"
+		" interval us: %u\n"
+		" subrate factor: %u\n"
+		" peripheral latency: %u\n"
+		" continuation number: %u\n"
+		" supervision timeout (10ms units): %u\n",
+		i,
+		params->interval_us,
+		params->subrate_factor,
+		params->peripheral_latency,
+		params->continuation_number,
+		params->supervision_timeout_10ms
+	);
+
+	requested_sci_mode = conn_mode[i].requested_sci_mode;
+	conn_mode[i].requested_sci_mode = BT_HIDS_SCI_MODE_NONE;
+
+	/* In case a connection rate change is received without a prior HID SCI mode change request,
+	 * or if a HID SCI mode change was requested but the new connection rate parameters
+	 * are not valid for the requested mode,
+	 * this sample simply ignores the event and does not update the HID SCI mode.
+	 * In a real application a different approach might be chosen, e.g. cycling through the
+	 * available SCI modes to determine which mode the new parameters are compatible with,
+	 * or default to the FULL_RANGE mode.
+	 */
+	if (requested_sci_mode == BT_HIDS_SCI_MODE_NONE) {
+		printk("No pending HID SCI mode change request\n");
+	} else if (bt_hids_sci_mode_validate(requested_sci_mode, params)) {
+		int err = bt_hids_sci_mode_updated(conn, requested_sci_mode);
+
+		if (!err) {
+			printk("SCI mode updated to: %s for connection %zu\n",
+				   sci_mode_to_string(requested_sci_mode), i);
+		} else {
+			printk("Failed to update SCI mode: %d\n", err);
+		}
+	} else {
+		printk("Invalid SCI mode parameters for mode %d\n", requested_sci_mode);
+	}
+}
+#endif
+
 BT_CONN_CB_DEFINE(conn_callbacks) = {
 	.connected = connected,
 	.disconnected = disconnected,
 	.security_changed = security_changed,
+#ifdef CONFIG_BT_HIDS_SCI
+	.conn_rate_changed = conn_rate_changed,
+#endif /* CONFIG_BT_HIDS_SCI */
 };
 
 
@@ -426,6 +517,62 @@ static void hids_pm_evt_handler(enum bt_hids_pm_evt evt,
 	}
 }
 
+static void conn_cp_evt_handler(enum bt_hids_cp_evt evt, struct bt_conn *conn)
+{
+	const char *evt_str = "UNKNOWN";
+	enum bt_hids_sci_mode_value new_mode = BT_HIDS_SCI_MODE_NONE;
+	size_t i;
+
+	for (i = 0; i < ARRAY_SIZE(conn_mode); i++) {
+		if (conn_mode[i].conn == conn) {
+			break;
+		}
+	}
+
+	if (i >= ARRAY_SIZE(conn_mode)) {
+		return;
+	}
+
+	switch (evt) {
+	case BT_HIDS_CP_EVT_HOST_SUSP:
+		evt_str = "SUSP";
+		break;
+	case BT_HIDS_CP_EVT_HOST_EXIT_SUSP:
+		evt_str = "EXIT_SUSP";
+		break;
+	case BT_HIDS_CP_EVT_HOST_SCI_DEFAULT_REQ:
+		evt_str = "SCI_DEFAULT_REQ";
+		new_mode = BT_HIDS_SCI_MODE_DEFAULT;
+		break;
+	case BT_HIDS_CP_EVT_HOST_SCI_FAST_REQ:
+		evt_str = "SCI_FAST_REQ";
+		new_mode = BT_HIDS_SCI_MODE_FAST;
+		break;
+	case BT_HIDS_CP_EVT_HOST_SCI_LOW_POWER_REQ:
+		evt_str = "SCI_LOW_POWER_REQ";
+		new_mode = BT_HIDS_SCI_MODE_LOW_POWER;
+		break;
+	case BT_HIDS_CP_EVT_HOST_SCI_FULL_RANGE_REQ:
+		evt_str = "SCI_FULL_RANGE_REQ";
+		new_mode = BT_HIDS_SCI_MODE_FULL_RANGE;
+		break;
+	default:
+		evt_str = "UNKNOWN";
+		break;
+	}
+
+	printk("Control point event received for connection %u: %s\n", i, evt_str);
+
+	if (new_mode != BT_HIDS_SCI_MODE_NONE) {
+		int err = bt_hids_sci_mode_change_request(conn, new_mode);
+
+		if (!err) {
+			conn_mode[i].requested_sci_mode = new_mode;
+		} else {
+			printk("Failed to request SCI mode change: %d\n", err);
+		}
+	}
+}
 
 static void hid_init(void)
 {
@@ -508,6 +655,9 @@ static void hid_init(void)
 	hids_init_obj.is_kb = true;
 	hids_init_obj.boot_kb_outp_rep_handler = hids_boot_kb_outp_rep_handler;
 	hids_init_obj.pm_evt_handler = hids_pm_evt_handler;
+	if (IS_ENABLED(CONFIG_BT_HIDS_SCI)) {
+		hids_init_obj.conn_cp_evt_handler = conn_cp_evt_handler;
+	}
 
 	err = bt_hids_init(&hids_obj, &hids_init_obj);
 	__ASSERT(err == 0, "HIDS initialization failed\n");
@@ -558,7 +708,7 @@ static void auth_cancel(struct bt_conn *conn)
 }
 
 
-#if CONFIG_NFC_OOB_PAIRING
+#if CONFIG_SAMPLE_NFC_OOB_PAIRING
 static void auth_oob_data_request(struct bt_conn *conn,
 				  struct bt_conn_oob_info *info)
 {
@@ -585,7 +735,7 @@ static void auth_oob_data_request(struct bt_conn *conn,
 		printk("Successfully provided LESC OOB data\n");
 	}
 }
-#endif
+#endif /* CONFIG_SAMPLE_NFC_OOB_PAIRING */
 
 
 static void pairing_complete(struct bt_conn *conn, bool bonded)
@@ -622,9 +772,9 @@ static struct bt_conn_auth_cb conn_auth_callbacks = {
 	.passkey_display = auth_passkey_display,
 	.passkey_confirm = auth_passkey_confirm,
 	.cancel = auth_cancel,
-#if CONFIG_NFC_OOB_PAIRING
+#if CONFIG_SAMPLE_NFC_OOB_PAIRING
 	.oob_data_request = auth_oob_data_request,
-#endif
+#endif /* CONFIG_SAMPLE_NFC_OOB_PAIRING */
 };
 
 static struct bt_conn_auth_info_cb conn_auth_info_callbacks = {
@@ -886,7 +1036,7 @@ static void button_changed(uint32_t button_state, uint32_t has_changed)
 	if (has_changed & KEY_SHIFT_MASK) {
 		button_shift_changed((button_state & KEY_SHIFT_MASK) != 0);
 	}
-#if CONFIG_NFC_OOB_PAIRING
+#if CONFIG_SAMPLE_NFC_OOB_PAIRING
 	if (has_changed & KEY_ADV_MASK) {
 		size_t i;
 
@@ -900,7 +1050,7 @@ static void button_changed(uint32_t button_state, uint32_t has_changed)
 		printk("Cannot start advertising, all connections slots are"
 		       " taken\n");
 	}
-#endif
+#endif /* CONFIG_SAMPLE_NFC_OOB_PAIRING */
 }
 
 
@@ -969,12 +1119,12 @@ int main(void)
 		settings_load();
 	}
 
-#if CONFIG_NFC_OOB_PAIRING
+#if CONFIG_SAMPLE_NFC_OOB_PAIRING
 	k_work_init(&adv_work, delayed_advertising_start);
 	app_nfc_init();
 #else
 	advertising_start();
-#endif
+#endif /* CONFIG_SAMPLE_NFC_OOB_PAIRING */
 
 	k_work_init(&pairing_work, pairing_process);
 

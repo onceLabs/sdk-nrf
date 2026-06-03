@@ -1,3 +1,11 @@
+/*
+ * Copyright (c) 2021-2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
+#include "memory_map_b0.dtsi"
+
 / {
 	/* Configure DTS nodes used for USB next HID support. */
 	hid_dev_0: hid_dev_0 {
@@ -7,6 +15,7 @@
 		in-polling-period-us = <1000>;
 		in-report-size = <64>;
 	};
+
 	hid_dev_1: hid_dev_1 {
 		compatible = "zephyr,hid-device";
 		label = "HID1";
@@ -85,5 +94,4 @@
 			low-power-enable;
 		};
 	};
-
 };

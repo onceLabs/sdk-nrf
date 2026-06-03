@@ -1,0 +1,153 @@
+common:
+  tags:
+    - tfm
+    - ci_tests_tfm
+    - sysbuild
+  modules:
+    - tf-m-tests
+  harness: console
+  harness_config:
+    type: multi_line
+    ordered: true
+    regex:
+      # There's an ANSI escape code between has and  PASSED: \x1b[32m (green color). The log file
+      # strips ANSI sequences, which is why it looks clean there. But harness.handle() receives
+      # the raw line with ANSI codes — so has PASSED never matches as a literal string.
+      - "Test suite 'PSA protected storage NS interface tests.*' has.*PASSED"
+      - "Test suite 'PSA internal trusted storage NS interface tests.*' has.*PASSED"
+      - "Test suite 'Crypto non-secure interface test.*' has.*PASSED"
+      - "Test suite 'Platform Service Non-Secure interface tests.*' has.*PASSED"
+  extra_args:
+    - EXTRA_CONF_FILE=${ZEPHYR_BASE}/tests/modules/tf-m/regression/prj.conf
+
+tests:
+  nrf.extended.tf-m.regression.ipc.lvl1:
+    tags:
+      - tfm_lvl1
+    extra_args:
+      - CONFIG_TFM_IPC=y
+      - CONFIG_TFM_ISOLATION_LEVEL=1
+    timeout: 200
+    platform_allow:
+      - nrf5340dk/nrf5340/cpuapp/ns
+      - nrf54l15dk/nrf54l15/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20a/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20b/cpuapp/ns
+      - nrf7120dk/nrf7120/cpuapp/ns
+      - nrf9151dk/nrf9151/ns
+      - nrf9160dk/nrf9160/ns
+      - nrf9161dk/nrf9161/ns
+    integration_platforms:
+      - nrf5340dk/nrf5340/cpuapp/ns
+      - nrf54l15dk/nrf54l15/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20a/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20b/cpuapp/ns
+      - nrf7120dk/nrf7120/cpuapp/ns
+      - nrf9151dk/nrf9151/ns
+  nrf.extended.tf-m.regression.ipc.lvl2.cc3xx:
+    tags:
+      - tfm_lvl2
+    extra_args:
+      - CONFIG_PSA_CRYPTO_DRIVER_CC3XX=y
+      - CONFIG_PSA_CRYPTO_DRIVER_OBERON=n
+    timeout: 200
+    platform_allow:
+      - nrf5340dk/nrf5340/cpuapp/ns
+      - nrf9151dk/nrf9151/ns
+      - nrf9160dk/nrf9160/ns
+      - nrf9161dk/nrf9161/ns
+    integration_platforms:
+      - nrf5340dk/nrf5340/cpuapp/ns
+      - nrf9151dk/nrf9151/ns
+  nrf.extended.tf-m.regression.ipc.lvl2.oberon:
+    tags:
+      - tfm_lvl2
+    extra_args:
+      - CONFIG_PSA_CRYPTO_DRIVER_CC3XX=n
+      - CONFIG_PSA_CRYPTO_DRIVER_OBERON=y
+    timeout: 200
+    platform_allow:
+      - nrf5340dk/nrf5340/cpuapp/ns
+      - nrf9151dk/nrf9151/ns
+      - nrf9160dk/nrf9160/ns
+      - nrf9161dk/nrf9161/ns
+    integration_platforms:
+      - nrf5340dk/nrf5340/cpuapp/ns
+      - nrf9151dk/nrf9151/ns
+  nrf.extended.tf-m.regression.ipc.lvl2.cc3xx.oberon:
+    tags:
+      - tfm_lvl2
+    extra_args:
+      - CONFIG_PSA_CRYPTO_DRIVER_CC3XX=y
+      - CONFIG_PSA_CRYPTO_DRIVER_OBERON=y
+    timeout: 200
+    platform_allow:
+      - nrf5340dk/nrf5340/cpuapp/ns
+      - nrf9151dk/nrf9151/ns
+      - nrf9160dk/nrf9160/ns
+      - nrf9161dk/nrf9161/ns
+    integration_platforms:
+      - nrf5340dk/nrf5340/cpuapp/ns
+      - nrf9151dk/nrf9151/ns
+  nrf.extended.tf-m.regression.ipc.lvl2.cracen:
+    tags:
+      - tfm_lvl2
+    extra_args:
+      - CONFIG_PSA_CRYPTO_DRIVER_CRACEN=y
+      - CONFIG_PSA_CRYPTO_DRIVER_OBERON=n
+    timeout: 200
+    platform_allow:
+      - nrf54l15dk/nrf54l15/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20a/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20b/cpuapp/ns
+      - nrf7120dk/nrf7120/cpuapp/ns
+    integration_platforms:
+      - nrf54l15dk/nrf54l15/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20a/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20b/cpuapp/ns
+      - nrf7120dk/nrf7120/cpuapp/ns
+  nrf.extended.tf-m.regression.sfn:
+    tags:
+      - tfm_lvl1
+    extra_args:
+      - CONFIG_TFM_SFN=y
+      - CONFIG_TFM_ISOLATION_LEVEL=1
+    timeout: 200
+    platform_allow:
+      - nrf5340dk/nrf5340/cpuapp/ns
+      - nrf54l15dk/nrf54l15/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20a/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20b/cpuapp/ns
+      - nrf7120dk/nrf7120/cpuapp/ns
+      - nrf9151dk/nrf9151/ns
+      - nrf9160dk/nrf9160/ns
+      - nrf9161dk/nrf9161/ns
+    integration_platforms:
+      - nrf5340dk/nrf5340/cpuapp/ns
+      - nrf54l15dk/nrf54l15/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20a/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20b/cpuapp/ns
+      - nrf7120dk/nrf7120/cpuapp/ns
+      - nrf9151dk/nrf9151/ns
+  nrf.extended.tf-m.regression.fp.hardabi:
+    tags:
+      - tfm_fp
+    extra_args:
+      - CONFIG_FPU=y
+      - CONFIG_FP_HARDABI=y
+    platform_allow:
+      - nrf5340dk/nrf5340/cpuapp/ns
+      - nrf54l15dk/nrf54l15/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20a/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20b/cpuapp/ns
+      - nrf7120dk/nrf7120/cpuapp/ns
+      - nrf9151dk/nrf9151/ns
+      - nrf9160dk/nrf9160/ns
+      - nrf9161dk/nrf9161/ns
+    integration_platforms:
+      - nrf5340dk/nrf5340/cpuapp/ns
+      - nrf54l15dk/nrf54l15/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20a/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20b/cpuapp/ns
+      - nrf7120dk/nrf7120/cpuapp/ns
+      - nrf9151dk/nrf9151/ns

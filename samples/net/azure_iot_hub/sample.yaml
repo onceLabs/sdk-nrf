@@ -5,17 +5,16 @@ tests:
     sysbuild: true
     build_only: true
     integration_platforms:
-      - nrf9160dk/nrf9160/ns
-      - nrf9161dk/nrf9161/ns
       - nrf9151dk/nrf9151/ns
-      - nrf7002dk/nrf5340/cpuapp/ns
       - native_sim
+      - nrf7120dk/nrf7120/cpuapp/ns
     platform_allow:
       - nrf9160dk/nrf9160/ns
       - nrf9161dk/nrf9161/ns
       - nrf9151dk/nrf9151/ns
       - nrf7002dk/nrf5340/cpuapp/ns
       - native_sim
+      - nrf7120dk/nrf7120/cpuapp/ns
     tags:
       - ci_build
       - sysbuild
@@ -24,16 +23,52 @@ tests:
     sysbuild: true
     build_only: true
     integration_platforms:
-      - nrf9160dk/nrf9160/ns
       - nrf9161dk/nrf9161/ns
       - nrf9151dk/nrf9151/ns
       - nrf7002dk/nrf5340/cpuapp/ns
+      - nrf7120dk/nrf7120/cpuapp/ns
     platform_allow:
       - nrf9160dk/nrf9160/ns
       - nrf9161dk/nrf9161/ns
       - nrf9151dk/nrf9151/ns
       - nrf7002dk/nrf5340/cpuapp/ns
-    extra_args: OVERLAY_CONFIG=overlay-dps.conf
+      - nrf7120dk/nrf7120/cpuapp/ns
+    extra_args: EXTRA_CONF_FILE=dps.conf
+    extra_configs:
+      - CONFIG_AZURE_IOT_HUB_DPS_ID_SCOPE="test-scope"
+    tags:
+      - ci_build
+      - sysbuild
+      - ci_samples_net
+  sample.net.azure_iot_hub.nrf54lm20_nrf7002eb2.wifi:
+    sysbuild: true
+    build_only: true
+    build_on_all: true
+    integration_platforms:
+      - nrf54lm20dk/nrf54lm20a/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20b/cpuapp/ns
+    platform_allow:
+      - nrf54lm20dk/nrf54lm20a/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20b/cpuapp/ns
+    extra_args:
+      - azure_iot_hub_SHIELD="nrf7002eb2"
+    tags:
+      - ci_build
+      - sysbuild
+      - ci_samples_net
+  sample.net.azure_iot_hub.dps.nrf54lm20_nrf7002eb2.wifi:
+    sysbuild: true
+    build_only: true
+    build_on_all: true
+    integration_platforms:
+      - nrf54lm20dk/nrf54lm20a/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20b/cpuapp/ns
+    platform_allow:
+      - nrf54lm20dk/nrf54lm20a/cpuapp/ns
+      - nrf54lm20dk/nrf54lm20b/cpuapp/ns
+    extra_args:
+      - azure_iot_hub_SHIELD="nrf7002eb2"
+      - EXTRA_CONF_FILE=dps.conf
     extra_configs:
       - CONFIG_AZURE_IOT_HUB_DPS_ID_SCOPE="test-scope"
     tags:

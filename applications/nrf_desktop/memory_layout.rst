@@ -30,6 +30,11 @@ If enabled, the :ref:`partition_manager` defines a new memory layout that is use
 You can use the :kconfig:option:`CONFIG_PARTITION_MANAGER_ENABLED` Kconfig option value to check whether the Partition Manager is enabled in the current build.
 The option is automatically enabled when using Zephyr's :ref:`zephyr:sysbuild` (unless your board uses nRF54H SoC Series).
 
+.. note::
+   The nRF Desktop application configurations are being migrated from Partition Manager to DTS memory layout because of Partition Manager deprecation.
+   Some of the configurations already explicitly disable the Partition Manager through the related sysbuild configuration option (:kconfig:option:`SB_CONFIG_PARTITION_MANAGER`).
+   See the following documentation sections for details.
+
 Memory layout in DTS
 ********************
 
@@ -40,6 +45,19 @@ Make sure to also update the DTS chosen nodes, which represent the code partitio
 If you wish to change the default memory layout of the board without editing the board-specific files, edit the DTS overlay file.
 The nRF Desktop application automatically adds the :file:`app.overlay` file if it is present in the project's board configuration directory.
 For more details, see the :ref:`nrf_desktop_board_configuration` section.
+
+Some of the nRF Desktop application configurations define the non-volatile memory layout in :file:`memory_map.dtsi` files (for example, :file:`memory_map.dtsi` or :file:`memory_map_release.dtsi`).
+These files are placed in the project's board configuration directory and are included by the DTS overlay file of the given build type (for example, :file:`app.overlay` or :file:`app_release.overlay`).
+See the nRF Desktop board configuration directories for examples of the DTS-based memory layout definitions.
+The following board targets use the DTS-based memory layout:
+
+* ``nrf52833dk/nrf52833``
+* ``nrf54h20dk/nrf54h20/cpuapp``
+* ``nrf54l15dk/nrf54l15/cpuapp``
+* ``nrf54l15dk/nrf54l05/cpuapp``
+* ``nrf54lm20dk/nrf54lm20a/cpuapp`` (only for the ``ram_load`` and ``release_ram_load`` build types)
+* ``nrf54lm20dk/nrf54lm20b/cpuapp`` (only for the ``ram_load`` and ``release_ram_load`` build types)
+* ``nrf54ls05dk/nrf54ls05b/cpuapp``
 
 .. important::
    By default, Zephyr does not use the code partition defined in the DTS files.
@@ -52,6 +70,8 @@ For more information about how to configure the non-volatile memory layout in th
 
 Memory layout in Partition Manager
 **********************************
+
+.. include:: /includes/pm_deprecation.txt
 
 When the :kconfig:option:`CONFIG_PARTITION_MANAGER_ENABLED` Kconfig option is enabled, the nRF Desktop application uses the Partition Manager for the memory layout configuration.
 The nRF Desktop configurations use static configurations of partitions to ensure that the partition layout does not change between builds.
@@ -71,19 +91,21 @@ Take into account the following points:
 For an example of configuration, see the static partition maps defined for the existing configuration that uses a given DFU method.
 For more information about how to configure the non-volatile memory layout using the Partition Manager, see :ref:`partition_manager`.
 
-.. _nrf_desktop_pm_external_flash:
+.. _nrf_desktop_external_flash:
 
 External flash configuration
 ============================
 
-The Partition Manager supports partitions in external flash.
-
 Enabling external flash can be useful especially for memory-limited devices.
 For example, the MCUboot can use it as a secondary image partition for the :ref:`background firmware upgrade <nrf_desktop_bootloader_background_dfu>`.
 The MCUboot moves the image data from the secondary image partition to the primary image partition before booting the new firmware.
-To use external flash for the secondary image partition, in addition to defining the proper static Partition Manager configuration, you must enable the :kconfig:option:`SB_CONFIG_PM_EXTERNAL_FLASH_MCUBOOT_SECONDARY` Kconfig option in the sysbuild configuration.
 
 For an example of the nRF Desktop application configuration that uses an external flash, see the ``mcuboot_qspi`` configuration of the nRF52840 DK.
 This configuration uses the ``MX25R64`` external flash that is part of the development kit.
 
-For detailed information, see the :ref:`partition_manager` documentation.
+The memory map is defined in DTS (see :file:`memory_map_mcuboot_qspi.dtsi`), with the ``slot1_partition`` placed under the ``mx25r64`` node.
+
+.. note::
+   In previous |NCS| releases, Partition Manager was used to control the memory partition layout.
+   The :kconfig:option:`SB_CONFIG_PM_EXTERNAL_FLASH_MCUBOOT_SECONDARY` sysbuild Kconfig option was used next to the proper static Partition Manager configuration to place the MCUboot secondary image slot in external flash.
+   For detailed information, see the :ref:`partition_manager` documentation.

@@ -534,12 +534,25 @@ void location_core_event_cb_cloud_location_request(struct location_data_cloud *r
 	location_utils_event_dispatch(&cloud_location_request_event_data);
 }
 
+static bool location_core_is_cloud_method(int method)
+{
+	if (method == LOCATION_METHOD_CELLULAR ||
+	    method == LOCATION_METHOD_WIFI ||
+	    method == LOCATION_METHOD_WIFI_CELLULAR) {
+		return true;
+	}
+
+	return false;
+}
+
 void location_core_cloud_location_ext_result_set(
 	enum location_ext_result result,
 	struct location_data *location)
 {
-	if (k_sem_count_get(&location_core_sem) > 0) {
-		LOG_WRN("Cloud positioning result set called but no location request pending");
+	if (k_sem_count_get(&location_core_sem) > 0 ||
+	    !location_core_is_cloud_method(loc_req_info.current_method)) {
+		LOG_WRN("Cloud positioning result set called but no "
+			"cloud location request pending");
 		return;
 	}
 
@@ -614,12 +627,14 @@ static void location_core_event_cb_fn(struct k_work *work)
 		/* Logging v1 doesn't support double and float logging. Logging v2 would support
 		 * but that's up to application to configure.
 		 */
-		sprintf(latitude_str, "%.06f", loc_req_info.current_event_data.location.latitude);
+		snprintf(latitude_str, sizeof(latitude_str), "%.06f",
+			 loc_req_info.current_event_data.location.latitude);
 		LOG_DBG("  latitude: %s", latitude_str);
-		sprintf(longitude_str, "%.06f", loc_req_info.current_event_data.location.longitude);
+		snprintf(longitude_str, sizeof(longitude_str), "%.06f",
+			 loc_req_info.current_event_data.location.longitude);
 		LOG_DBG("  longitude: %s", longitude_str);
-		sprintf(accuracy_str, "%.01f",
-			(double)loc_req_info.current_event_data.location.accuracy);
+		snprintf(accuracy_str, sizeof(accuracy_str), "%.01f",
+			 (double)loc_req_info.current_event_data.location.accuracy);
 		LOG_DBG("  accuracy: %s m", accuracy_str);
 		if (loc_req_info.current_event_data.location.datetime.valid) {
 			LOG_DBG("  date: %04d-%02d-%02d",
@@ -825,6 +840,16 @@ int location_core_cancel(void)
 		if (err == -EPERM) {
 			err = 0;
 		}
+
+		if (IS_ENABLED(CONFIG_LOCATION_DATA_DETAILS)) {
+			struct location_event_data event = {
+				.id = LOCATION_EVT_CANCELLED,
+				.method = current_method,
+			};
+
+			location_utils_event_dispatch(&event);
+		}
+
 	} else {
 		LOG_DBG("No location request pending so not cancelling anything");
 	}

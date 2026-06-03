@@ -4,6 +4,9 @@
 # SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 #
 
+config PSA_PROMPTLESS
+	bool
+
 comment "Nordic-added meta types"
 
 config PSA_HAS_AEAD_SUPPORT
@@ -11,9 +14,11 @@ config PSA_HAS_AEAD_SUPPORT
 	default y
 	depends on PSA_WANT_ALG_CCM || \
 		   PSA_WANT_ALG_GCM || \
-		   PSA_WANT_ALG_CHACHA20_POLY1305
+		   PSA_WANT_ALG_CHACHA20_POLY1305 || \
+		   PSA_WANT_ALG_XCHACHA20_POLY1305 || \
+		   PSA_WANT_ALG_ASCON_AEAD128
 	help
-	  Prompt-less configuration that states that AEAD is supported.
+	  Promptless configuration stating that AEAD is supported.
 
 config PSA_HAS_ASYM_ENCRYPT_SUPPORT
 	bool
@@ -21,7 +26,7 @@ config PSA_HAS_ASYM_ENCRYPT_SUPPORT
 	depends on PSA_WANT_ALG_RSA_OAEP || \
 		   PSA_WANT_ALG_RSA_PKCS1V15_CRYPT
 	help
-	  Prompt-less configuration that states that asymmetric encryption
+	  Promptless configuration stating that asymmetric encryption
 	  is supported.
 
 config PSA_HAS_ASYM_SIGN_SUPPORT
@@ -34,11 +39,14 @@ config PSA_HAS_ASYM_SIGN_SUPPORT
 		   PSA_WANT_ALG_ED448PH                 || \
 		   PSA_WANT_ALG_PURE_EDDSA              || \
 		   PSA_WANT_ALG_RSA_PKCS1V15_SIGN	|| \
-		   PSA_WANT_ALG_RSA_PKCS1V15_SIGN_RAW   || \
 		   PSA_WANT_ALG_RSA_PSS                 || \
-		   PSA_WANT_ALG_RSA_PSS_ANY_SALT
+		   PSA_WANT_ALG_HSS                     || \
+		   PSA_WANT_ALG_LMS                     || \
+		   PSA_WANT_ALG_XMSS                    || \
+		   PSA_WANT_ALG_XMSS_MT                 || \
+		   PSA_WANT_ALG_ML_DSA
 	help
-	  Prompt-less configuration that states that asymmetric signing
+	  Promptless configuration stating that asymmetric signing
 	  is supported.
 
 config PSA_HAS_CIPHER_SUPPORT
@@ -52,7 +60,7 @@ config PSA_HAS_CIPHER_SUPPORT
 		   PSA_WANT_ALG_XTS			|| \
 		   PSA_WANT_ALG_STREAM_CIPHER
 	help
-	  Prompt-less configuration that states that cipher is supported.
+	  Promptless configuration stating that cipher is supported.
 
 config PSA_HAS_HASH_SUPPORT
 	bool
@@ -68,16 +76,21 @@ config PSA_HAS_HASH_SUPPORT
 		   PSA_WANT_ALG_SHA3_224	|| \
 		   PSA_WANT_ALG_SHA3_256	|| \
 		   PSA_WANT_ALG_SHA3_384	|| \
-		   PSA_WANT_ALG_SHA3_512
+		   PSA_WANT_ALG_SHA3_512    || \
+		   PSA_WANT_ALG_ASCON_HASH256 || \
+		   PSA_WANT_ALG_SHAKE128_256  || \
+		   PSA_WANT_ALG_SHAKE256_192  || \
+		   PSA_WANT_ALG_SHAKE256_256  || \
+		   PSA_WANT_ALG_SHAKE256_512
 	help
-	  Prompt-less configuration that states that hash is supported.
+	  Promptless configuration stating that hash is supported.
 
 config PSA_HAS_KEY_AGREEMENT
 	bool
 	default y
 	depends on PSA_WANT_ALG_ECDH
 	help
-	  Promt-less configuration that states that key agreement is supported.
+	  Promptless configuration stating that key agreement is supported.
 
 config PSA_HAS_KEY_DERIVATION
 	bool
@@ -91,9 +104,11 @@ config PSA_HAS_KEY_DERIVATION
 		   PSA_WANT_ALG_TLS12_PSK_TO_MS		|| \
 		   PSA_WANT_ALG_TLS12_ECJPAKE_TO_PMS	|| \
 		   PSA_WANT_ALG_SP800_108_COUNTER_CMAC 	|| \
-		   PSA_WANT_ALG_SP800_108_COUNTER_HMAC
+		   PSA_WANT_ALG_SP800_108_COUNTER_HMAC  || \
+		   PSA_WANT_ALG_SRP_PASSWORD_HASH       || \
+		   PSA_WANT_ALG_WPA3_SAE_H2E
 	help
-	  Prompt-less configuration that states that key derivation is supported.
+	  Promptless configuration stating that key derivation is supported.
 
 config PSA_HAS_KEY_SUPPORT
 	bool
@@ -127,9 +142,28 @@ config PSA_HAS_KEY_SUPPORT
 		   PSA_WANT_KEY_TYPE_SRP_KEY_PAIR_GENERATE	|| \
 		   PSA_WANT_KEY_TYPE_SRP_KEY_PAIR_DERIVE	|| \
 		   PSA_WANT_KEY_TYPE_SRP_PUBLIC_KEY		|| \
-		   PSA_WANT_KEY_TYPE_WPA3_SAE_PT
+		   PSA_WANT_KEY_TYPE_WPA3_SAE                 || \
+		   PSA_WANT_KEY_TYPE_XCHACHA20                || \
+		   PSA_WANT_KEY_TYPE_HSS_PUBLIC_KEY           || \
+		   PSA_WANT_KEY_TYPE_LMS_PUBLIC_KEY           || \
+		   PSA_WANT_KEY_TYPE_XMSS_PUBLIC_KEY          || \
+		   PSA_WANT_KEY_TYPE_XMSS_MT_PUBLIC_KEY       || \
+		   PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_BASIC    || \
+		   PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_IMPORT   || \
+		   PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_EXPORT   || \
+		   PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_GENERATE || \
+		   PSA_WANT_KEY_TYPE_ML_DSA_KEY_PAIR_DERIVE   || \
+		   PSA_WANT_KEY_TYPE_ML_DSA_PUBLIC_KEY        || \
+		   PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_BASIC    || \
+		   PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_IMPORT   || \
+		   PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_EXPORT   || \
+		   PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_GENERATE || \
+		   PSA_WANT_KEY_TYPE_ML_KEM_KEY_PAIR_DERIVE   || \
+		   PSA_WANT_KEY_TYPE_ML_KEM_PUBLIC_KEY        || \
+		   PSA_WANT_KEY_TYPE_ASCON
+
 	help
-	  Prompt-less configuration that states that key types are supported.
+	  Promptless configuration stating that key types are supported.
 
 config PSA_HAS_MAC_SUPPORT
 	bool
@@ -137,7 +171,7 @@ config PSA_HAS_MAC_SUPPORT
 	depends on PSA_WANT_ALG_CMAC	|| \
 		   PSA_WANT_ALG_HMAC
 	help
-	  Prompt-less configuration that states that MAC is supported.
+	  Promptless configuration stating that MAC is supported.
 
 config PSA_HAS_PAKE_SUPPORT
 	bool
@@ -148,9 +182,17 @@ config PSA_HAS_PAKE_SUPPORT
 		   PSA_WANT_ALG_SPAKE2P_MATTER 		|| \
 		   PSA_WANT_ALG_SRP_6 			|| \
 		   PSA_WANT_ALG_SRP_PASSWORD_HASH	|| \
-		   PSA_WANT_ALG_WPA3_SAE
+		   PSA_WANT_ALG_WPA3_SAE_FIXED 		|| \
+		   PSA_WANT_ALG_WPA3_SAE_GDH
 	help
-	  Prompt-less configuration that states that PAKE is supported.
+	  Promptless configuration stating that PAKE is supported.
+
+config PSA_HAS_KEY_WRAP_SUPPORT
+	bool
+	default y
+	depends on PSA_WANT_ALG_AES_KW || PSA_WANT_ALG_AES_KWP
+	help
+	  Promptless configuration stating that key wrapping is supported.
 
 comment "Nordic added alg types"
 
@@ -181,6 +223,18 @@ config PSA_WANT_ALG_ML_DSA
 	default y if PSA_CRYPTO_ENABLE_ALL
 	select EXPERIMENTAL
 
+config PSA_WANT_ALG_DETERMINISTIC_ML_DSA
+	bool "PSA ML_DSA deterministic support [EXPERIMENTAL]" if !PSA_PROMPTLESS
+	select EXPERIMENTAL
+
+config PSA_WANT_ALG_HASH_ML_DSA
+	bool "PSA ML_DSA hash support [EXPERIMENTAL]" if !PSA_PROMPTLESS
+	select EXPERIMENTAL
+
+config PSA_WANT_ALG_DETERMINISTIC_HASH_ML_DSA
+	bool "PSA ML_DSA deterministic hash support [EXPERIMENTAL]" if !PSA_PROMPTLESS
+	select EXPERIMENTAL
+
 config PSA_WANT_ALG_XMSS
 	bool "PSA XMSS support [EXPERIMENTAL]" if !PSA_PROMPTLESS
 	default y if PSA_CRYPTO_ENABLE_ALL
@@ -199,14 +253,6 @@ config PSA_WANT_ALG_ML_KEM
 config PSA_WANT_ALG_PURE_EDDSA
 	bool "PSA PURE_EDDSA support" if !PSA_PROMPTLESS
 
-config PSA_WANT_ALG_RSA_PKCS1V15_SIGN_RAW
-	bool "PSA RSA raw PKCS#1 v1.5 message signature support, without hashing)" if !PSA_PROMPTLESS
-	default y if PSA_CRYPTO_ENABLE_ALL
-
-config PSA_WANT_ALG_RSA_PSS_ANY_SALT
-	bool "PSA RSA PSS message signature support, any salt length" if !PSA_PROMPTLESS
-	default y if PSA_CRYPTO_ENABLE_ALL
-
 config PSA_WANT_ALG_SHA_256_192
 	bool "PSA SHA-256/192 support" if !PSA_PROMPTLESS
 	default y if PSA_CRYPTO_ENABLE_ALL
@@ -218,6 +264,10 @@ config PSA_WANT_ALG_SHA_512_224
 config PSA_WANT_ALG_SHA_512_256
 	bool "PSA SHA-512/256 support" if !PSA_PROMPTLESS
 	default y if PSA_CRYPTO_ENABLE_ALL
+
+config PSA_WANT_ALG_ASCON_HASH256
+	bool "PSA ASCON HASH256 support [EXPERIMENTAL]" if !PSA_PROMPTLESS
+	select EXPERIMENTAL
 
 config PSA_WANT_ALG_SPAKE2P_HMAC
 	bool "PSA SPAKE2+ HMAC support" if !PSA_PROMPTLESS
@@ -258,7 +308,7 @@ config PSA_WANT_ALG_XTS
 config PSA_WANT_ALG_ECB_NO_PADDING
 	bool "PSA ECB support" if !PSA_PROMPTLESS
 	default y if PSA_CRYPTO_ENABLE_ALL
-	default y if MBEDTLS_BUILTIN && !MBEDTLS_FORCE_LEGACY_CIPHER && \
+	default y if TF_PSA_CRYPTO_BUILTIN && \
 		     PSA_WANT_KEY_TYPE_AES && (PSA_WANT_ALG_GCM || PSA_WANT_ALG_CCM)
 
 config PSA_WANT_ALG_CHACHA20
@@ -288,19 +338,43 @@ config PSA_WANT_ALG_SHAKE256_512
 	default y if PSA_CRYPTO_ENABLE_ALL
 
 config PSA_WANT_ALG_AES_KW
-	bool "AES Key Wrap support (NIST-SP-800-38F and RFC3394) [EXPERIMENTAL]" if !MBEDTLS_PROMPTLESS
+	bool "AES Key Wrap support (NIST-SP-800-38F and RFC3394) [EXPERIMENTAL]" if !PSA_PROMPTLESS
 	select EXPERIMENTAL
 
 config PSA_WANT_ALG_AES_KWP
-	bool "AES Key Wrap with padding support (NIST-SP-800-38F and RFC5649) [EXPERIMENTAL]" if !MBEDTLS_PROMPTLESS
+	bool "AES Key Wrap with padding support (NIST-SP-800-38F and RFC5649) [EXPERIMENTAL]" if !PSA_PROMPTLESS
 	select EXPERIMENTAL
 
 config PSA_WANT_ALG_WPA3_SAE_H2E
 	bool "WPA3-SAE-H2E support [EXPERIMENTAL]" if !PSA_PROMPTLESS
 	select EXPERIMENTAL
 
-config PSA_WANT_ALG_WPA3_SAE
-	bool "WPA3-SAE support [EXPERIMENTAL]" if !MBEDTLS_PROMPTLESS
+config PSA_WANT_ALG_WPA3_SAE_FIXED
+	bool "WPA3-SAE-FIXED support [EXPERIMENTAL]" if !PSA_PROMPTLESS
+	select EXPERIMENTAL
+
+config PSA_WANT_ALG_WPA3_SAE_GDH
+	bool "WPA3-SAE-GDH support [EXPERIMENTAL]" if !PSA_PROMPTLESS
+	select EXPERIMENTAL
+
+config PSA_WANT_ALG_SHAKE128
+	bool "SHAKE128 support [EXPERIMENTAL]" if !PSA_PROMPTLESS
+	select EXPERIMENTAL
+
+config PSA_WANT_ALG_SHAKE256
+	bool "SHAKE256 support [EXPERIMENTAL]" if !PSA_PROMPTLESS
+	select EXPERIMENTAL
+
+config PSA_WANT_ALG_ASCON_XOF128
+	bool "ASCON XOF128 support [EXPERIMENTAL]" if !PSA_PROMPTLESS
+	select EXPERIMENTAL
+
+config PSA_WANT_ALG_ASCON_CXOF128
+	bool "ASCON CXOF128 support [EXPERIMENTAL]" if !PSA_PROMPTLESS
+	select EXPERIMENTAL
+
+config PSA_WANT_ALG_ASCON_AEAD128
+	bool "ASCON AEAD128 support [EXPERIMENTAL]" if !PSA_PROMPTLESS
 	select EXPERIMENTAL
 
 comment "Nordic added ECC curve types"
@@ -317,9 +391,12 @@ config PSA_WANT_ECC_TWISTED_EDWARDS_255
 config PSA_WANT_ECC_TWISTED_EDWARDS_448
 	bool "PSA ECC Edwards448 (Ed448) support" if !PSA_PROMPTLESS
 
+config PSA_WANT_ECC_SECP_R1_224
+	bool "PSA ECC secp224r1 support [DEPRECATED]" if !PSA_PROMPTLESS
+	select DEPRECATED
+
 config PSA_WANT_ECC_SECP_K1_224
 	bool "PSA ECC secp224k1 support" if !PSA_PROMPTLESS
-
 
 config PSA_WANT_ECC_SECT_R1_233
 	bool "PSA ECC sect233r1 support" if !PSA_PROMPTLESS
@@ -337,7 +414,7 @@ comment "Nordic addded RNG configuration"
 
 config PSA_WANT_GENERATE_RANDOM
 	bool "PSA RNG support" if !PSA_PROMPTLESS
-	default y if PSA_CRYPTO_ENABLE_ALL
+	default y if PSA_CRYPTO_ENABLE_ALL || ENTROPY_PSA_CRYPTO_RNG
 
 comment "Nordic added key types"
 
@@ -436,8 +513,8 @@ config PSA_WANT_KEY_TYPE_SRP_PUBLIC_KEY
 	help
 	  SRP public key support.
 
-config PSA_WANT_KEY_TYPE_WPA3_SAE_PT
-	bool "WPA3-SAE-PT key support" if !PSA_PROMPTLESS
+config PSA_WANT_KEY_TYPE_WPA3_SAE
+	bool "WPA3-SAE password token support" if !PSA_PROMPTLESS
 	select PSA_WANT_KEY_TYPE_ECC_PUBLIC_KEY
 
 config PSA_WANT_KEY_TYPE_XCHACHA20
@@ -565,3 +642,37 @@ config PSA_WANT_KEY_TYPE_ML_KEM_PUBLIC_KEY
 	bool "ML_KEM public key support" if !PSA_PROMPTLESS
 	help
 	  ML_KEM public key support.
+
+config PSA_WANT_KEY_TYPE_ASCON
+	bool "ASCON key support" if !PSA_PROMPTLESS
+	help
+	  ASCON key support.
+
+config PSA_WANT_ALG_STREAM_CIPHER
+	select PSA_WANT_KEY_TYPE_CHACHA20
+
+config PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_IMPORT
+	select PSA_WANT_KEY_TYPE_ECC_PUBLIC_KEY
+
+config PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_EXPORT
+	select PSA_WANT_KEY_TYPE_ECC_PUBLIC_KEY
+
+config PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_GENERATE
+	select PSA_WANT_KEY_TYPE_ECC_PUBLIC_KEY
+
+config PSA_WANT_KEY_TYPE_ECC_KEY_PAIR_DERIVE
+	select PSA_WANT_KEY_TYPE_ECC_PUBLIC_KEY
+
+config PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_IMPORT
+	select PSA_WANT_KEY_TYPE_RSA_PUBLIC_KEY
+
+config PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_EXPORT
+	select PSA_WANT_KEY_TYPE_RSA_PUBLIC_KEY
+
+config PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_GENERATE
+	select PSA_WANT_KEY_TYPE_RSA_PUBLIC_KEY
+
+config PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_DERIVE
+	bool "PSA_WANT_KEY_TYPE_RSA_KEY_PAIR_DERIVE" if !MBEDTLS_PROMPTLESS
+	select PSA_WANT_KEY_TYPE_RSA_PUBLIC_KEY
+	default y if PSA_CRYPTO_ENABLE_ALL

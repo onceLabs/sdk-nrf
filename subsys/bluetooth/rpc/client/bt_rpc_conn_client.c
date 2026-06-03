@@ -13,12 +13,6 @@
 #include <nrf_rpc/nrf_rpc_cbkproxy.h>
 #include <nrf_rpc_cbor.h>
 
-static void report_decoding_error(uint8_t cmd_evt_id, void *data)
-{
-	nrf_rpc_err(-EBADMSG, NRF_RPC_ERR_SRC_RECV, &bt_rpc_grp, cmd_evt_id,
-		    NRF_RPC_PACKET_TYPE_CMD);
-}
-
 #define LOCK_CONN_INFO() k_mutex_lock(&bt_rpc_conn_mutex, K_FOREVER)
 #define UNLOCK_CONN_INFO() k_mutex_unlock(&bt_rpc_conn_mutex)
 
@@ -141,7 +135,7 @@ static void bt_conn_foreach_cb_callback_rpc_handler(const struct nrf_rpc_group *
 
 	return;
 decoding_error:
-	report_decoding_error(BT_CONN_FOREACH_CB_CALLBACK_RPC_CMD, handler_data);
+	bt_rpc_report_decoding_error(BT_CONN_FOREACH_CB_CALLBACK_RPC_CMD);
 }
 
 NRF_RPC_CBOR_CMD_DECODER(bt_rpc_grp, bt_conn_foreach_cb_callback,
@@ -245,6 +239,28 @@ const bt_addr_le_t *bt_conn_get_dst(const struct bt_conn *conn)
 	} else {
 		return NULL;
 	}
+}
+
+/* Note: The Zephyr implementation of `bt_conn_dst_tmp_str()` supports multiple connection types
+ * (BR/EDR, SCO, LE, ISO). Currently, the RPC implementation is LE-only, so the function
+ * definition is simplified. The `bt_conn` struct as defined here and in `conn_internal.h` are not
+ * identical, so an identical definition of `bt_conn_dst_tmp_str()` cannot be used.
+ */
+struct bt_conn_tmp_str bt_conn_dst_tmp_str(const struct bt_conn *conn)
+{
+	struct bt_conn_tmp_str val = {0};
+	const bt_addr_le_t *dst;
+
+	if (conn == NULL) {
+		return val;
+	}
+
+	dst = bt_conn_get_dst(conn);
+	if (dst != NULL) {
+		(void)bt_addr_le_to_str(dst, val.str, sizeof(val.str));
+	}
+
+	return val;
 }
 
 uint8_t bt_conn_index(const struct bt_conn *conn)
@@ -720,7 +736,7 @@ static void bt_conn_cb_connected_call_rpc_handler(const struct nrf_rpc_group *gr
 
 	return;
 decoding_error:
-	report_decoding_error(BT_CONN_CB_CONNECTED_CALL_RPC_CMD, handler_data);
+	bt_rpc_report_decoding_error(BT_CONN_CB_CONNECTED_CALL_RPC_CMD);
 }
 
 NRF_RPC_CBOR_CMD_DECODER(bt_rpc_grp, bt_conn_cb_connected_call, BT_CONN_CB_CONNECTED_CALL_RPC_CMD,
@@ -763,12 +779,44 @@ static void bt_conn_cb_disconnected_call_rpc_handler(const struct nrf_rpc_group 
 
 	return;
 decoding_error:
-	report_decoding_error(BT_CONN_CB_DISCONNECTED_CALL_RPC_CMD, handler_data);
+	bt_rpc_report_decoding_error(BT_CONN_CB_DISCONNECTED_CALL_RPC_CMD);
 }
 
 NRF_RPC_CBOR_CMD_DECODER(bt_rpc_grp, bt_conn_cb_disconnected_call,
 			 BT_CONN_CB_DISCONNECTED_CALL_RPC_CMD,
 			 bt_conn_cb_disconnected_call_rpc_handler, NULL);
+
+static void bt_conn_cb_recycled_call(void)
+{
+	struct bt_conn_cb *cb;
+
+	SYS_SLIST_FOR_EACH_CONTAINER(&conn_cbs, cb, _node) {
+		if (cb->recycled) {
+			cb->recycled();
+		}
+	}
+
+	STRUCT_SECTION_FOREACH(bt_conn_cb, cb) {
+		if (cb->recycled) {
+			cb->recycled();
+		}
+	}
+}
+
+static void bt_conn_cb_recycled_call_rpc_handler(const struct nrf_rpc_group *group,
+						 struct nrf_rpc_cbor_ctx *ctx,
+						 void *handler_data)
+{
+	nrf_rpc_cbor_decoding_done(group, ctx);
+
+	bt_conn_cb_recycled_call();
+
+	nrf_rpc_rsp_send_void(group);
+}
+
+NRF_RPC_CBOR_CMD_DECODER(bt_rpc_grp, bt_conn_cb_recycled_call,
+			 BT_CONN_CB_RECYCLED_CALL_RPC_CMD,
+			 bt_conn_cb_recycled_call_rpc_handler, NULL);
 
 static bool bt_conn_cb_le_param_req_call(struct bt_conn *conn, struct bt_le_conn_param *param)
 {
@@ -814,7 +862,7 @@ static void bt_conn_cb_le_param_req_call_rpc_handler(const struct nrf_rpc_group 
 
 	return;
 decoding_error:
-	report_decoding_error(BT_CONN_CB_LE_PARAM_REQ_CALL_RPC_CMD, handler_data);
+	bt_rpc_report_decoding_error(BT_CONN_CB_LE_PARAM_REQ_CALL_RPC_CMD);
 }
 
 NRF_RPC_CBOR_CMD_DECODER(bt_rpc_grp, bt_conn_cb_le_param_req_call,
@@ -863,7 +911,7 @@ static void bt_conn_cb_le_param_updated_call_rpc_handler(const struct nrf_rpc_gr
 
 	return;
 decoding_error:
-	report_decoding_error(BT_CONN_CB_LE_PARAM_UPDATED_CALL_RPC_CMD, handler_data);
+	bt_rpc_report_decoding_error(BT_CONN_CB_LE_PARAM_UPDATED_CALL_RPC_CMD);
 }
 
 NRF_RPC_CBOR_CMD_DECODER(bt_rpc_grp, bt_conn_cb_le_param_updated_call,
@@ -913,7 +961,7 @@ static void bt_conn_cb_identity_resolved_call_rpc_handler(const struct nrf_rpc_g
 
 	return;
 decoding_error:
-	report_decoding_error(BT_CONN_CB_IDENTITY_RESOLVED_CALL_RPC_CMD, handler_data);
+	bt_rpc_report_decoding_error(BT_CONN_CB_IDENTITY_RESOLVED_CALL_RPC_CMD);
 }
 
 NRF_RPC_CBOR_CMD_DECODER(bt_rpc_grp, bt_conn_cb_identity_resolved_call,
@@ -962,7 +1010,7 @@ static void bt_conn_cb_security_changed_call_rpc_handler(const struct nrf_rpc_gr
 
 	return;
 decoding_error:
-	report_decoding_error(BT_CONN_CB_SECURITY_CHANGED_CALL_RPC_CMD, handler_data);
+	bt_rpc_report_decoding_error(BT_CONN_CB_SECURITY_CHANGED_CALL_RPC_CMD);
 }
 
 NRF_RPC_CBOR_CMD_DECODER(bt_rpc_grp, bt_conn_cb_security_changed_call,
@@ -1011,7 +1059,7 @@ static void bt_conn_cb_remote_info_available_call_rpc_handler(const struct nrf_r
 
 	return;
 decoding_error:
-	report_decoding_error(BT_CONN_CB_REMOTE_INFO_AVAILABLE_CALL_RPC_CMD, handler_data);
+	bt_rpc_report_decoding_error(BT_CONN_CB_REMOTE_INFO_AVAILABLE_CALL_RPC_CMD);
 }
 
 NRF_RPC_CBOR_CMD_DECODER(bt_rpc_grp, bt_conn_cb_remote_info_available_call,
@@ -1057,7 +1105,7 @@ static void bt_conn_cb_le_phy_updated_call_rpc_handler(const struct nrf_rpc_grou
 
 	return;
 decoding_error:
-	report_decoding_error(BT_CONN_CB_LE_PHY_UPDATED_CALL_RPC_CMD, handler_data);
+	bt_rpc_report_decoding_error(BT_CONN_CB_LE_PHY_UPDATED_CALL_RPC_CMD);
 }
 
 NRF_RPC_CBOR_CMD_DECODER(bt_rpc_grp, bt_conn_cb_le_phy_updated_call,
@@ -1104,7 +1152,7 @@ static void bt_conn_cb_le_data_len_updated_call_rpc_handler(const struct nrf_rpc
 
 	return;
 decoding_error:
-	report_decoding_error(BT_CONN_CB_LE_DATA_LEN_UPDATED_CALL_RPC_CMD, handler_data);
+	bt_rpc_report_decoding_error(BT_CONN_CB_LE_DATA_LEN_UPDATED_CALL_RPC_CMD);
 }
 
 NRF_RPC_CBOR_CMD_DECODER(bt_rpc_grp, bt_conn_cb_le_data_len_updated_call,
@@ -1416,7 +1464,7 @@ static void bt_rpc_auth_cb_pairing_accept_rpc_handler(const struct nrf_rpc_group
 
 	return;
 decoding_error:
-	report_decoding_error(BT_RPC_AUTH_CB_PAIRING_ACCEPT_RPC_CMD, handler_data);
+	bt_rpc_report_decoding_error(BT_RPC_AUTH_CB_PAIRING_ACCEPT_RPC_CMD);
 }
 
 NRF_RPC_CBOR_CMD_DECODER(bt_rpc_grp, bt_rpc_auth_cb_pairing_accept,
@@ -1446,7 +1494,7 @@ static void bt_rpc_auth_cb_passkey_display_rpc_handler(const struct nrf_rpc_grou
 
 	return;
 decoding_error:
-	report_decoding_error(BT_RPC_AUTH_CB_PASSKEY_DISPLAY_RPC_CMD, handler_data);
+	bt_rpc_report_decoding_error(BT_RPC_AUTH_CB_PASSKEY_DISPLAY_RPC_CMD);
 }
 
 NRF_RPC_CBOR_CMD_DECODER(bt_rpc_grp, bt_rpc_auth_cb_passkey_display,
@@ -1473,7 +1521,7 @@ static void bt_rpc_auth_cb_passkey_entry_rpc_handler(const struct nrf_rpc_group 
 
 	return;
 decoding_error:
-	report_decoding_error(BT_RPC_AUTH_CB_PASSKEY_ENTRY_RPC_CMD, handler_data);
+	bt_rpc_report_decoding_error(BT_RPC_AUTH_CB_PASSKEY_ENTRY_RPC_CMD);
 }
 
 NRF_RPC_CBOR_CMD_DECODER(bt_rpc_grp, bt_rpc_auth_cb_passkey_entry,
@@ -1502,7 +1550,7 @@ static void bt_rpc_auth_cb_passkey_confirm_rpc_handler(const struct nrf_rpc_grou
 
 	return;
 decoding_error:
-	report_decoding_error(BT_RPC_AUTH_CB_PASSKEY_CONFIRM_RPC_CMD, handler_data);
+	bt_rpc_report_decoding_error(BT_RPC_AUTH_CB_PASSKEY_CONFIRM_RPC_CMD);
 }
 
 NRF_RPC_CBOR_CMD_DECODER(bt_rpc_grp, bt_rpc_auth_cb_passkey_confirm,
@@ -1532,7 +1580,7 @@ static void bt_rpc_auth_cb_oob_data_request_rpc_handler(const struct nrf_rpc_gro
 
 	return;
 decoding_error:
-	report_decoding_error(BT_RPC_AUTH_CB_OOB_DATA_REQUEST_RPC_CMD, handler_data);
+	bt_rpc_report_decoding_error(BT_RPC_AUTH_CB_OOB_DATA_REQUEST_RPC_CMD);
 }
 
 NRF_RPC_CBOR_CMD_DECODER(bt_rpc_grp, bt_rpc_auth_cb_oob_data_request,
@@ -1558,7 +1606,7 @@ static void bt_rpc_auth_cb_cancel_rpc_handler(const struct nrf_rpc_group *group,
 
 	return;
 decoding_error:
-	report_decoding_error(BT_RPC_AUTH_CB_CANCEL_RPC_CMD, handler_data);
+	bt_rpc_report_decoding_error(BT_RPC_AUTH_CB_CANCEL_RPC_CMD);
 }
 
 NRF_RPC_CBOR_CMD_DECODER(bt_rpc_grp, bt_rpc_auth_cb_cancel, BT_RPC_AUTH_CB_CANCEL_RPC_CMD,
@@ -1584,7 +1632,7 @@ static void bt_rpc_auth_cb_pairing_confirm_rpc_handler(const struct nrf_rpc_grou
 
 	return;
 decoding_error:
-	report_decoding_error(BT_RPC_AUTH_CB_PAIRING_CONFIRM_RPC_CMD, handler_data);
+	bt_rpc_report_decoding_error(BT_RPC_AUTH_CB_PAIRING_CONFIRM_RPC_CMD);
 }
 
 NRF_RPC_CBOR_CMD_DECODER(bt_rpc_grp, bt_rpc_auth_cb_pairing_confirm,
@@ -1662,7 +1710,7 @@ static void bt_rpc_auth_info_cb_bond_deleted_rpc_handler(const struct nrf_rpc_gr
 	nrf_rpc_rsp_send_void(group);
 
 decoding_error:
-	report_decoding_error(BT_RPC_AUTH_INFO_CB_BOND_DELETED_RPC_CMD, handler_data);
+	bt_rpc_report_decoding_error(BT_RPC_AUTH_INFO_CB_BOND_DELETED_RPC_CMD);
 }
 
 NRF_RPC_CBOR_CMD_DECODER(bt_rpc_grp, bt_rpc_auth_info_cb_bond_deleted,
@@ -1694,7 +1742,7 @@ static void bt_rpc_auth_info_cb_pairing_complete_rpc_handler(const struct nrf_rp
 
 	return;
 decoding_error:
-	report_decoding_error(BT_RPC_AUTH_INFO_CB_PAIRING_COMPLETE_RPC_CMD, handler_data);
+	bt_rpc_report_decoding_error(BT_RPC_AUTH_INFO_CB_PAIRING_COMPLETE_RPC_CMD);
 }
 
 NRF_RPC_CBOR_CMD_DECODER(bt_rpc_grp, bt_rpc_auth_info_cb_pairing_complete,
@@ -1726,7 +1774,7 @@ static void bt_rpc_auth_info_cb_pairing_failed_rpc_handler(const struct nrf_rpc_
 
 	return;
 decoding_error:
-	report_decoding_error(BT_RPC_AUTH_INFO_CB_PAIRING_FAILED_RPC_CMD, handler_data);
+	bt_rpc_report_decoding_error(BT_RPC_AUTH_INFO_CB_PAIRING_FAILED_RPC_CMD);
 }
 
 NRF_RPC_CBOR_CMD_DECODER(bt_rpc_grp, bt_rpc_auth_info_cb_pairing_failed,

@@ -73,7 +73,7 @@ Developing with nRF70 Series
 Developing with nRF54L Series
 =============================
 
-* Added HMAC SHA-256 with a 128-bit key type to KMU, as detailed in the :ref:`ug_nrf54l_crypto_kmu_supported_key_types` documentation section.
+* Added HMAC SHA-256 with a 128-bit key type to KMU, as detailed in the :ref:`ug_kmu_guides_supported_key_types` documentation section.
 
 Developing with nRF54H Series
 =============================
@@ -523,15 +523,15 @@ Cellular samples
   * :ref:`lwm2m_carrier`
   * :ref:`lwm2m_client`
   * :ref:`modem_shell_application`
-  * :ref:`nrf_cloud_multi_service`
-  * :ref:`nrf_cloud_rest_fota`
+  * nRF Cloud multi-service
+  * nRF Cloud REST FOTA sample
 
 * :ref:`modem_shell_application` sample:
 
   * Removed the ``CONFIG_MOSH_LINK`` Kconfig option.
     The link control functionality is now always enabled and cannot be disabled.
 
-* :ref:`nrf_cloud_multi_service` sample:
+* nRF Cloud multi-service sample:
 
   * Fixed:
 
@@ -779,7 +779,7 @@ Bluetooth libraries and services
       For details, see the ``NCSDK-32268`` issue in the :ref:`known_issues` page.
     * A new function :c:func:`bt_fast_pair_fmdn_is_provisioned` for the FMDN extension API.
       This function can be used to synchronously check the current FMDN provisioning state.
-      For more details, see the :ref:`ug_bt_fast_pair_gatt_service_fmdn_info_callbacks_provisioning_state` section in the Fast Pair integration guide.
+      For more details, see the :ref:`ug_bt_fast_pair_gatt_service_fhn_info_callbacks_provisioning_state` section in the Fast Pair integration guide.
 
   * Updated:
 
@@ -791,7 +791,7 @@ Bluetooth libraries and services
     * The automatically generated ``bt_fast_pair`` partition definition (in the :file:`subsys/partition_manager/pm.yml.bt_fast_pair` file) to work correctly when building with TF-M.
     * The behavior of the :c:member:`bt_fast_pair_fmdn_info_cb.provisioning_state_changed` callback.
       The callback no longer reports the initial provisioning state after the Fast Pair subsystem is enabled with the :c:func:`bt_fast_pair_enable` function call.
-      See the :ref:`migration guide <migration_3.0_recommended>` for mandatory changes and the :ref:`ug_bt_fast_pair_gatt_service_fmdn_info_callbacks_provisioning_state` section in the Fast Pair integration guide for the description on how to track the FMDN provisioning state with the new approach.
+      See the :ref:`migration guide <migration_3.0_recommended>` for mandatory changes and the :ref:`ug_bt_fast_pair_gatt_service_fhn_info_callbacks_provisioning_state` section in the Fast Pair integration guide for the description on how to track the FMDN provisioning state with the new approach.
 
   * Removed the sysbuild control over the :kconfig:option:`CONFIG_BT_FAST_PAIR` Kconfig option that is defined in the main (default) image.
     Sysbuild no longer sets the value of this Kconfig option.
@@ -849,7 +849,7 @@ Modem libraries
 
 * Deprecated the AT parameters library.
 
-* :ref:`pdn_readme` library:
+* PDN library:
 
   * Deprecated the :c:func:`pdn_dynamic_params_get` function.
     Use the new function :c:func:`pdn_dynamic_info_get` instead.
@@ -1015,7 +1015,7 @@ Google Fast Pair integration
 
   * The :ref:`ug_bt_fast_pair_provisioning_register_hex_generation` section that describes how to generate the hex file with the Fast Pair provisioning data.
   * The :ref:`ug_bt_fast_pair_prerequisite_ops_kconfig` section to align it with recent changes in the sysbuild configuration for Fast Pair.
-  * The :ref:`ug_bt_fast_pair_gatt_service_fmdn_info_callbacks_provisioning_state` section with changes to the FMDN API elements that are used for tracking of the FMDN provisioning state.
+  * The :ref:`ug_bt_fast_pair_gatt_service_fhn_info_callbacks_provisioning_state` section with changes to the FMDN API elements that are used for tracking of the FMDN provisioning state.
 
 Edge Impulse integration
 ------------------------
@@ -1139,4 +1139,4 @@ Documentation
     The part about connecting the prototyping platform to nRF Cloud is now a standalone :ref:`thingy91_connect_to_cloud` page in the :ref:`thingy91_ug_intro` section.
   * The standalone page for getting started with the nRF9160 DK.
     This page has been replaced by the `Quick Start app`_ that supports the nRF9160 DK.
-    The content about connecting the DK to nRF Cloud is now a standalone :ref:`nrf9160_gs_connecting_dk_to_cloud` page in the :ref:`ug_nrf9160` section.
+    The content about connecting the DK to nRF Cloud is now a standalone :ref:`nrf91_gs_connecting_dk_to_cloud` page in the :ref:`ug_nrf9160` section.

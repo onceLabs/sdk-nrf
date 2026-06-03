@@ -13,7 +13,7 @@ Audio streaming
 ***************
 
 The |NCS| supports the Bluetooth LE Audio standard, including `Auracast™`_ (broadcast) audio.
-See :ref:`nrf53_audio_app` to get started.
+See :ref:`nrf_audio_app` to get started.
 
 Note that Nordic Semiconductor SoCs do not support Bluetooth Classic Audio, which is based on the Bluetooth BR/EDR radio.
 
@@ -64,7 +64,7 @@ These kinds of solutions are known as Bluetooth beacons and work as a foundation
 
 Nordic Semiconductor offers full implementation of two solutions for item finding:
 
-* Google Find My Device Network: See the :ref:`fast_pair_locator_tag` sample for an implementation of a tag device.
+* Google Find Hub Network: See the :ref:`fast_pair_locator_tag` sample for an implementation of a tag device.
 * Apple Find My Network: See :ref:`integrations` page on how to apply for access.
 
 Direction

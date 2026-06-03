@@ -35,7 +35,7 @@ The firmware can choose to keep each clock domains enabled even when all its sin
 
 Clock domain sources are selected by ``clock_control`` drivers based on the clock parameter requirements reported by the software modules using the ``clock_control`` functions.
 These requirements can include clock frequency, accuracy, or precision.
-Some clock domains are configured by ``clock_control`` drivers using ``LRCCONF`` peripherals, while others are configured with the assistance of the System Controller Firmware.
+Some clock domains are configured by ``clock_control`` drivers using ``LRCCONF`` peripherals, while others are configured with the assistance of the System Controller Firmware (SCFW).
 
 The application-facing APIs expose only the domain that directly clocks the component used by the application.
 The management of the clocks on which this domain depends is handled internally by the associated clock driver.
@@ -48,6 +48,7 @@ LFCLK
 =====
 
 The Low-Frequency Clock domain is responsible for generating a 32768 Hz clock signal for ultra-low-power peripherals like ``GRTC`` or ``RTC``.
+The LFCLK source is selected by the clock control drivers based on system configuration (including BICR), and when ``LFXO`` is used, the SoC performs an automated LFXO calibration during startup; see :ref:`ug_nrf54h20_custom_pcb_bicr`.
 
 HFXO
 ====
@@ -106,7 +107,7 @@ Global HSFLL
 ============
 
 The firmware can request this clock to run at a lower frequency than its default of 320 MHz.
-It is recommended to leave this clock at its default frequency.
+Leave this clock at its default frequency.
 Note the following if the frequency is lowered:
 
 * The MRAM access latency will be increased, thus lowering overall CPU performance when running code from MRAM.
@@ -122,7 +123,7 @@ Local HSFLL
 ===========
 
 The firmware can request this clock to run at a lower frequency than its default.
-It is recommended to leave this clock at its default frequency.
+Leave this clock at its default frequency.
 If the frequency is lowered, the CPU performance will decrease.
 This results in the CPU running for longer, thus increasing power consumption.
 Furthermore, the ISR handling latency will be increased.
@@ -186,7 +187,7 @@ In such cases, developers must:
 
 1. Initialize the IPC backend.
 
-   GDFS relies on :ref:`interprocessor communication (IPC) <ug_nrf54h20_architecture_ipc>` to exchange configuration requests and responses between the application core and the System Controller Firmware (SCFW) component of the IronSide Secure Element (IronSide SE).
+   GDFS relies on :ref:`interprocessor communication (IPC) <ug_nrf54h20_architecture_ipc>` to exchange configuration requests and responses between the application core and the System Controller Firmware (SCFW) component of the IronSide Secure Enclave (IronSide SE).
    Before invoking GDFS functions, the application must properly initialize the underlying IPC backend.
 
 #. Initialize GDFS and configure handlers.

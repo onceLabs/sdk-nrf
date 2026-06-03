@@ -11,6 +11,7 @@
 # function to avoid polluting the top-level scope.
 
 include(${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/bootloader_dts_utils.cmake)
+include(${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/ironside_se_tlv.cmake)
 
 function(zephyr_runner_file type path)
   # Property magic which makes west flash choose the signed build
@@ -87,13 +88,71 @@ function(zephyr_mcuboot_tasks)
     set(imgtool_sign ${PYTHON_EXECUTABLE} ${IMGTOOL} sign --version ${CONFIG_MCUBOOT_IMGTOOL_SIGN_VERSION} --align ${write_block_size} ${imgtool_sign_sysbuild})
   else()
     set(imgtool_rom_command)
-    if(CONFIG_MCUBOOT_BOOTLOADER_MODE_DIRECT_XIP_WITH_REVERT OR CONFIG_MCUBOOT_BOOTLOADER_MODE_DIRECT_XIP)
+    if(CONFIG_MCUBOOT_IMGTOOL_OVERWRITE_ONLY)
+      # Use overwrite-only instead of swap upgrades.
+      set(imgtool_rom_command --overwrite-only --align 1)
+    elseif(CONFIG_MCUBOOT_BOOTLOADER_MODE_RAM_LOAD OR
+           CONFIG_MCUBOOT_BOOTLOADER_MODE_RAM_LOAD_WITH_REVERT)
+      # RAM load requires setting the location of where to load the image to
+      dt_chosen(chosen_ram PROPERTY "zephyr,sram")
+      dt_reg_addr(chosen_ram_address PATH ${chosen_ram})
+      dt_nodelabel(slot0_partition NODELABEL "slot0_partition" REQUIRED)
+      dt_reg_addr(slot0_partition_address PATH ${slot0_partition})
+      dt_nodelabel(slot1_partition NODELABEL "slot1_partition" REQUIRED)
+      dt_reg_addr(slot1_partition_address PATH ${slot1_partition})
+
+      if(CONFIG_MCUBOOT_BOOTLOADER_MODE_RAM_LOAD)
+        set(imgtool_rom_command --align 1 --load-addr ${chosen_ram_address})
+      else() # CONFIG_MCUBOOT_BOOTLOADER_MODE_RAM_LOAD_WITH_REVERT
+        set(imgtool_rom_command --align ${write_block_size} --load-addr ${chosen_ram_address})
+      endif()
+      set(imgtool_rom_command ${imgtool_rom_command} --hex-addr ${slot0_partition_address})
+      set(imgtool_rom_alt_slot_command ${imgtool_rom_command} --hex-addr ${slot1_partition_address})
+    elseif(CONFIG_MCUBOOT_BOOTLOADER_MODE_SINGLE_APP_RAM_LOAD)
+      dt_chosen(ram_load_dev PROPERTY "mcuboot,ram-load-dev")
+      if(DEFINED ram_load_dev)
+        dt_reg_addr(load_address PATH ${ram_load_dev})
+      else()
+        dt_chosen(chosen_ram PROPERTY "zephyr,sram")
+        dt_reg_addr(load_address PATH ${chosen_ram})
+      endif()
+      set(imgtool_rom_command --align 1 --load-addr ${load_address})
+    elseif(CONFIG_MCUBOOT_BOOTLOADER_MODE_DIRECT_XIP_WITH_REVERT OR
+           CONFIG_MCUBOOT_BOOTLOADER_MODE_DIRECT_XIP)
       dt_chosen(code_partition PROPERTY "zephyr,code-partition")
       dt_partition_addr(code_partition_offset PATH "${code_partition}" REQUIRED)
       dt_reg_size(slot_size PATH "${code_partition}" REQUIRED)
-      set(imgtool_rom_command --rom-fixed ${code_partition_offset})
+      set(imgtool_rom_command --rom-fixed ${code_partition_offset} --align ${write_block_size})
+    else()
+      set(imgtool_rom_command --align ${write_block_size})
     endif()
-    set(imgtool_sign ${PYTHON_EXECUTABLE} ${IMGTOOL} sign --version ${CONFIG_MCUBOOT_IMGTOOL_SIGN_VERSION} --align ${write_block_size} --slot-size ${slot_size} --header-size ${CONFIG_ROM_START_OFFSET} ${imgtool_rom_command})
+
+    # TF-M combined images need --pad-header because the MCUboot header gap is
+    # at the combined slot start (in tfm_s.hex), not at the NS partition start.
+    set(imgtool_pad_header_arg)
+    if(CONFIG_BUILD_WITH_TFM)
+      set(imgtool_pad_header_arg --pad-header)
+    endif()
+
+    # For TF-M builds the MCUboot header lives at the start of the combined slot
+    # (slot0_s_partition). Use TFM_MCUBOOT_HEADER_SIZE so the correct 0x200 value
+    # is used even when ROM_START_OFFSET is 0 for TF-M NS builds.
+    if(CONFIG_BUILD_WITH_TFM)
+      set(imgtool_header_size ${CONFIG_TFM_MCUBOOT_HEADER_SIZE})
+    else()
+      set(imgtool_header_size ${CONFIG_ROM_START_OFFSET})
+    endif()
+    set(imgtool_sign ${PYTHON_EXECUTABLE} ${IMGTOOL} sign --version
+      ${CONFIG_MCUBOOT_IMGTOOL_SIGN_VERSION} --slot-size ${slot_size} --header-size
+      ${imgtool_header_size} ${imgtool_pad_header_arg} ${imgtool_rom_command})
+    # In case of RAM load - the second variant is generated automatically by signing logic,
+    # because there is no need to link the code differently.
+    if(CONFIG_MCUBOOT_BOOTLOADER_MODE_RAM_LOAD OR
+       CONFIG_MCUBOOT_BOOTLOADER_MODE_RAM_LOAD_WITH_REVERT)
+      set(imgtool_alt_slot_sign ${PYTHON_EXECUTABLE} ${IMGTOOL} sign --version
+        ${CONFIG_MCUBOOT_IMGTOOL_SIGN_VERSION} --slot-size ${slot_size} --header-size
+        ${imgtool_header_size} ${imgtool_rom_alt_slot_command})
+    endif()
   endif()
 
   # Arguments to imgtool.
@@ -145,13 +204,49 @@ function(zephyr_mcuboot_tasks)
   endif()
 
   if(CONFIG_NCS_MCUBOOT_IMGTOOL_APPEND_MANIFEST)
-    set(imgtool_extra ${imgtool_extra} --manifest "manifest.yaml")
+    cmake_path(GET CMAKE_BINARY_DIR PARENT_PATH sysbuild_binary_dir)
+    if(CONFIG_NCS_IS_VARIANT_IMAGE)
+      cmake_path(APPEND APPLICATION_CONFIG_DIR "mcuboot_manifest_secondary.yaml" OUTPUT_VARIABLE manifest_path)
+      if(NOT EXISTS "${manifest_path}")
+        cmake_path(APPEND sysbuild_binary_dir "mcuboot_manifest_secondary.yaml" OUTPUT_VARIABLE manifest_path)
+      endif()
+    else()
+      cmake_path(APPEND APPLICATION_CONFIG_DIR "mcuboot_manifest.yaml" OUTPUT_VARIABLE manifest_path)
+      if(NOT EXISTS "${manifest_path}")
+        cmake_path(APPEND sysbuild_binary_dir "mcuboot_manifest.yaml" OUTPUT_VARIABLE manifest_path)
+      endif()
+    endif()
+    set(imgtool_extra ${imgtool_extra} --manifest "${manifest_path}")
+  endif()
+
+  if(CONFIG_HAS_IRONSIDE_SE)
+    generate_ironside_se_tlvs(imgtool_extra_tlv)
+    list(APPEND imgtool_extra ${imgtool_extra_tlv})
   endif()
 
   set(imgtool_args ${imgtool_extra})
 
+  # Check if there is a bootloader configuration in the main image devicetree.
+  dt_comp_path(mcuboot_configs COMPATIBLE "nordic,mcuboot")
+  if(mcuboot_configs)
+    cmake_path(APPEND APPLICATION_BINARY_DIR "zephyr" "edt.pickle" OUTPUT_VARIABLE edt_pickle)
+    message(STATUS "Passing DTS-based MCUboot configuration: ${mcuboot_configs}")
+    set(imgtool_args ${imgtool_args} --edt-config "${edt_pickle}")
+  endif()
+
+  if(CONFIG_MCUBOOT_COMPRESSED_IMAGE_SUPPORT_ENABLED)
+    set(imgtool_args ${imgtool_args} --compression-lzma-dictsize=${CONFIG_NRF_COMPRESS_LZMA_MAX_DICT_SIZE})
+    set(imgtool_args ${imgtool_args} --compression-lzma-pb=${CONFIG_NRF_COMPRESS_LZMA_PB})
+    set(imgtool_args ${imgtool_args} --compression-lzma-lc=${CONFIG_NRF_COMPRESS_LZMA_LC})
+    set(imgtool_args ${imgtool_args} --compression-lzma-lp=${CONFIG_NRF_COMPRESS_LZMA_LP})
+    set(imgtool_args ${imgtool_args} --compression-lzma-preset=${CONFIG_NRF_COMPRESS_LZMA_COMPRESSION_PRESET})
+  endif()
+
   # Extensionless prefix of any output file.
   set(output ${ZEPHYR_BINARY_DIR}/${KERNEL_NAME}.signed)
+  if(CONFIG_MCUBOOT_BOOTLOADER_MODE_RAM_LOAD OR CONFIG_MCUBOOT_BOOTLOADER_MODE_RAM_LOAD_WITH_REVERT)
+    set(alt_output ${ZEPHYR_BINARY_DIR}/${KERNEL_NAME}.slot1.signed)
+  endif()
 
   if(CONFIG_BUILD_WITH_TFM)
     set(input ${APPLICATION_BINARY_DIR}/zephyr/tfm_merged)
@@ -178,7 +273,7 @@ function(zephyr_mcuboot_tasks)
     # just signed one does not.
     # Only NRF54L gets the HMAC-SHA512, other remain with previously used
     # SHA256.
-    if(CONFIG_SOC_SERIES_NRF54LX AND CONFIG_MCUBOOT_BOOTLOADER_SIGNATURE_TYPE_ED25519)
+    if(CONFIG_SOC_SERIES_NRF54L AND CONFIG_MCUBOOT_BOOTLOADER_SIGNATURE_TYPE_ED25519)
       set(imgtool_encrypt_extra_args --hmac-sha 512)
     endif()
   endif()
@@ -207,6 +302,13 @@ function(zephyr_mcuboot_tasks)
     # after the commands which generate the unsigned versions.
     set_property(GLOBAL APPEND PROPERTY extra_post_build_commands COMMAND
       ${imgtool_sign} ${imgtool_args} ${imgtool_bin_extra} ${input_arg} ${output}.bin)
+    if(CONFIG_MCUBOOT_BOOTLOADER_MODE_RAM_LOAD OR
+       CONFIG_MCUBOOT_BOOTLOADER_MODE_RAM_LOAD_WITH_REVERT)
+      list(APPEND byproducts ${alt_output}.bin)
+      set_property(GLOBAL APPEND PROPERTY extra_post_build_commands COMMAND
+        ${imgtool_alt_slot_sign} ${imgtool_args} ${imgtool_bin_extra} ${input_arg}
+        ${alt_output}.bin)
+    endif()
 
     if(NOT "${keyfile_enc}" STREQUAL "")
       list(APPEND byproducts ${output}.encrypted.bin)
@@ -216,6 +318,13 @@ function(zephyr_mcuboot_tasks)
       set_property(GLOBAL APPEND PROPERTY extra_post_build_commands COMMAND
         ${imgtool_sign} ${imgtool_args} ${imgtool_bin_extra} ${imgtool_encrypt_extra_args} --encrypt
         "${keyfile_enc}" ${input_arg} ${output}.encrypted.bin)
+      if(CONFIG_MCUBOOT_BOOTLOADER_MODE_RAM_LOAD OR
+         CONFIG_MCUBOOT_BOOTLOADER_MODE_RAM_LOAD_WITH_REVERT)
+        list(APPEND byproducts ${alt_output}.encrypted.bin)
+        set_property(GLOBAL APPEND PROPERTY extra_post_build_commands COMMAND
+          ${imgtool_alt_slot_sign} ${imgtool_args} ${imgtool_bin_extra} ${imgtool_encrypt_extra_args} --encrypt
+          "${keyfile_enc}" ${input_arg} ${alt_output}.encrypted.bin)
+      endif()
     endif()
 
     # Generate and use the confirmed image in Direct XIP with revert, so the
@@ -234,6 +343,18 @@ function(zephyr_mcuboot_tasks)
         set_property(GLOBAL APPEND PROPERTY extra_post_build_commands COMMAND
           ${imgtool_sign} ${imgtool_args} ${imgtool_bin_extra} ${imgtool_encrypt_extra_args}
           --encrypt "${keyfile_enc}" --clear --pad --confirm ${input_arg} ${output}.confirmed.bin)
+      endif()
+      if(CONFIG_MCUBOOT_BOOTLOADER_MODE_RAM_LOAD_WITH_REVERT)
+        list(APPEND byproducts ${alt_output}.confirmed.bin)
+        if("${keyfile_enc}" STREQUAL "")
+          set_property(GLOBAL APPEND PROPERTY extra_post_build_commands COMMAND
+            ${imgtool_alt_slot_sign} ${imgtool_args} ${imgtool_bin_extra} --pad --confirm ${input_arg}
+            ${alt_output}.confirmed.bin)
+        else()
+          set_property(GLOBAL APPEND PROPERTY extra_post_build_commands COMMAND
+            ${imgtool_alt_slot_sign} ${imgtool_args} ${imgtool_bin_extra} ${imgtool_encrypt_extra_args}
+            --encrypt "${keyfile_enc}" --clear --pad --confirm ${input_arg} ${alt_output}.confirmed.bin)
+        endif()
       endif()
     endif()
   endif()
@@ -279,6 +400,26 @@ function(zephyr_mcuboot_tasks)
         ${imgtool_sign} ${imgtool_args} ${imgtool_hex_extra} ${imgtool_encrypt_extra_args} --encrypt
         "${keyfile_enc}" ${input_arg} ${output}.encrypted.hex)
     endif()
+    if(CONFIG_MCUBOOT_BOOTLOADER_MODE_RAM_LOAD OR
+       CONFIG_MCUBOOT_BOOTLOADER_MODE_RAM_LOAD_WITH_REVERT)
+      list(APPEND byproducts ${alt_output}.hex)
+      if("${keyfile_enc}" STREQUAL "")
+        set_property(GLOBAL APPEND PROPERTY extra_post_build_commands COMMAND
+          ${imgtool_alt_slot_sign} ${imgtool_args} ${imgtool_hex_extra} ${input_arg}
+          ${alt_output}.hex)
+      else()
+        set_property(GLOBAL APPEND PROPERTY extra_post_build_commands COMMAND
+          ${imgtool_alt_slot_sign} ${imgtool_args} ${imgtool_hex_extra}
+          ${imgtool_encrypt_extra_args} --encrypt "${keyfile_enc}" --clear ${input_arg}
+          ${alt_output}.hex)
+
+        list(APPEND byproducts ${alt_output}.encrypted.hex)
+        set_property(GLOBAL APPEND PROPERTY extra_post_build_commands COMMAND
+          ${imgtool_alt_slot_sign} ${imgtool_args} ${imgtool_hex_extra}
+          ${imgtool_encrypt_extra_args} --encrypt "${keyfile_enc}" ${input_arg}
+          ${alt_output}.encrypted.hex)
+      endif()
+    endif()
 
     # Generate and use the confirmed image in Direct XIP with revert, so the
     # default application will boot after flashing.
@@ -299,10 +440,24 @@ function(zephyr_mcuboot_tasks)
           ${imgtool_sign} ${imgtool_args} ${imgtool_hex_extra} ${imgtool_encrypt_extra_args}
           --encrypt "${keyfile_enc}" --clear --pad --confirm ${input_arg} ${output}.confirmed.hex)
       endif()
+      if(CONFIG_MCUBOOT_BOOTLOADER_MODE_RAM_LOAD_WITH_REVERT)
+        list(APPEND byproducts ${alt_output}.confirmed.hex)
+        if("${keyfile_enc}" STREQUAL "")
+          set_property(GLOBAL APPEND PROPERTY extra_post_build_commands COMMAND
+            ${imgtool_alt_slot_sign} ${imgtool_args} ${imgtool_hex_extra} --pad --confirm
+            ${input_arg} ${alt_output}.confirmed.hex)
+        else()
+          set_property(GLOBAL APPEND PROPERTY extra_post_build_commands COMMAND
+            ${imgtool_alt_slot_sign} ${imgtool_args} ${imgtool_hex_extra}
+            ${imgtool_encrypt_extra_args} --encrypt "${keyfile_enc}" --clear --pad --confirm
+            ${input_arg} ${alt_output}.confirmed.hex)
+        endif()
+      endif()
     endif()
   endif()
 
   set_property(GLOBAL APPEND PROPERTY extra_post_build_byproducts ${byproducts})
+  include(${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/image_signing_b0.cmake)
 endfunction()
 
 zephyr_mcuboot_tasks()

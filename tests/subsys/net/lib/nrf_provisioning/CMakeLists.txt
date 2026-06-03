@@ -17,7 +17,6 @@ set(options
   -DCONFIG_MODEM_JWT_MAX_LEN=850
 )
 
-cmock_handle(${ZEPHYR_NRF_MODULE_DIR}/include/date_time.h)
 cmock_handle(${ZEPHYR_NRF_MODULE_DIR}/include/modem/lte_lc.h
   FUNC_EXCLUDE ".*(lte_lc_rai_req|lte_lc_rai_param_set)"
   WORD_EXCLUDE "__deprecated"
@@ -33,8 +32,6 @@ cmock_handle(${ZEPHYR_NRF_MODULE_DIR}/subsys/net/lib/nrf_provisioning/include/nr
 cmock_handle(${ZEPHYR_NRF_MODULE_DIR}/include/net/rest_client.h)
 cmock_handle(include/nrf_modem_at.h)
 
-list(APPEND app_sources src/net_mgmt_mock.c)
-
 if(CONFIG_SETTINGS_CUSTOM)
   test_runner_generate(src/http_jwt.c)
   list(APPEND app_sources src/http_jwt.c)
@@ -42,7 +39,6 @@ if(CONFIG_SETTINGS_CUSTOM)
 elseif(CONFIG_NRF_PROVISIONING_COAP)
   test_runner_generate(src/coap.c)
   list(APPEND app_sources src/coap.c)
-  list(APPEND app_sources src/net_mgmt_mock.c)
   list (APPEND options
     -DCONFIG_COAP_CLIENT_MESSAGE_HEADER_SIZE=48
     -DCONFIG_COAP_CLIENT_MESSAGE_SIZE=512
@@ -50,6 +46,8 @@ elseif(CONFIG_NRF_PROVISIONING_COAP)
     -DCONFIG_MODEM_INFO_BUFFER_SIZE=128
     -DCONFIG_COAP_CLIENT_MAX_REQUESTS=2
     -DCONFIG_COAP_CLIENT_BLOCK_SIZE=256
+    -DCONFIG_COAP_CLIENT_MAX_PATH_LENGTH=96
+    -DCONFIG_COAP_CLIENT_MAX_EXTRA_OPTIONS=2
   )
   cmock_handle(${ZEPHYR_BASE}/include/zephyr/net/coap_client.h)
   cmock_handle(${ZEPHYR_NRF_MODULE_DIR}/subsys/net/lib/nrf_provisioning/include/nrf_provisioning_jwt.h)
@@ -82,7 +80,7 @@ set(includes
   "include/" # Must be included first to redefine functions as non-static-inline
   "${ZEPHYR_NRF_MODULE_DIR}/include/"
   "${ZEPHYR_NRF_MODULE_DIR}/subsys/net/lib/nrf_provisioning/include/"
-  "${NRFXLIB_DIR}/nrf_modem/include/"
+  "${ZEPHYR_NRFXLIB_MODULE_DIR}/nrf_modem/include/"
   "${ZEPHYR_BASE}/include/"
   "src/"
 )

@@ -32,7 +32,7 @@ Applications that are outside the SDK are not built with sysbuild by default.
 
 The deprecated methods are scheduled for removal after the next release.
 We recommend transitioning to the alternatives as soon as possible.
-Consult migration guides for `Migrating to the current hardware model`_ and `Migrating from multi-image builds to sysbuild`_.
+Consult migration guides for Migrating to the current hardware model and `Migrating from multi-image builds to sysbuild`_.
 Exercise caution when migrating production environments to the latest SDK.
 
 Added the following features as supported:
@@ -51,11 +51,11 @@ Added the following features as supported:
 
 * Other:
 
-  * Google Find My Device that allows the creation of a locator device that is compatible with the Android `Find My Device app`_.
+  * Google Find My Device that allows the creation of a locator device that is compatible with the Android Find My Device app.
     This feature is showcased in the :ref:`fast_pair_locator_tag` sample.
   * Hardware model v2 (HWMv2), an improved extensible system for defining boards.
     This is the default boards definition system from this |NCS| release and onwards.
-    See `Migrating to the current hardware model`_.
+    See Migrating to the current hardware model.
   * :ref:`zephyr:sysbuild`, an improved and extensible system for multi-image build, replacing parent/child images.
     See `Migrating from multi-image builds to sysbuild`_.
   * Samples and applications that use short-range radio and run on multi-core SoCs were migrated to use the :ref:`ipc_radio` as the default image for the network/radio core.
@@ -125,7 +125,7 @@ See the following documentation for an overview of which modem firmware versions
 * `Modem firmware compatibility matrix for the nRF9161 SoC`_
 
 Use the latest version of the nRF Programmer app of `nRF Connect for Desktop`_ to update the modem firmware.
-See the `Programming nRF91 Series DK firmware` page for instructions.
+See the `Programming nRF91 Series DK firmware`_ page for instructions.
 
 Modem-related libraries and versions
 ====================================
@@ -439,18 +439,18 @@ nRF5340 Audio
 
 * Added:
 
-  * CAP initiator for the :ref:`unicast client <nrf53_audio_unicast_client_app>`, including Coordinated Set Identification Profile (CSIP).
+  * CAP initiator for the :ref:`unicast client <nrf_audio_unicast_client_app>`, including Coordinated Set Identification Profile (CSIP).
   * Support for any context type, not just media.
-  * Rejection of connection if :ref:`unicast client <nrf53_audio_unicast_client_app>` or :ref:`broadcast source <nrf53_audio_broadcast_source_app>` (or both) tries to use an unsupported sample rate.
+  * Rejection of connection if :ref:`unicast client <nrf_audio_unicast_client_app>` or :ref:`broadcast source <nrf_audio_broadcast_source_app>` (or both) tries to use an unsupported sample rate.
   * Debug prints of discovered endpoints.
-  * Support for multiple :ref:`unicast servers <nrf53_audio_unicast_server_app>` in :ref:`unicast client <nrf53_audio_unicast_client_app>`, regardless of location.
+  * Support for multiple :ref:`unicast servers <nrf_audio_unicast_server_app>` in :ref:`unicast client <nrf_audio_unicast_client_app>`, regardless of location.
 
 * Updated:
 
-  * Low latency configuration to be used as default setting for the nRF5340 Audio application.
+  * Low latency configuration to be used as default setting for the nRF Audio application.
   * ACL interval for service discovery to reduce setup time.
   * Default settings to be lower latency end-to-end.
-  * API for creating a :ref:`broadcast source <nrf53_audio_broadcast_source_app>`, to be more flexible.
+  * API for creating a :ref:`broadcast source <nrf_audio_broadcast_source_app>`, to be more flexible.
   * Migrated build system to support :ref:`configuration_system_overview_sysbuild`.
     This means that the old Kconfig used to enable FOTA updates no longer exists, and the :ref:`file suffix <app_build_file_suffixes>` ``fota`` must be used instead.
 
@@ -458,8 +458,8 @@ nRF5340 Audio
 
   * Missing data in the advertising packet after the directed advertising has timed out.
   * Connection procedure so that a central does not try to connect to the same device twice.
-  * PAC record creation in :ref:`unicast server <nrf53_audio_unicast_server_app>` so that it does not expose source records if only the sink direction is supported.
-  * Presentation delay calculation so that it is railed between min and max values of the :ref:`unicast server <nrf53_audio_unicast_server_app>`.
+  * PAC record creation in :ref:`unicast server <nrf_audio_unicast_server_app>` so that it does not expose source records if only the sink direction is supported.
+  * Presentation delay calculation so that it is railed between min and max values of the :ref:`unicast server <nrf_audio_unicast_server_app>`.
 
 * Removed the LE Audio controller for nRF5340 library.
   The only supported controller for LE Audio is :ref:`ug_ble_controller_softdevice`.
@@ -476,7 +476,7 @@ nRF Machine Learning (Edge Impulse)
 * Updated:
 
   * The ``ml_runner`` application module to allow running a machine learning model without anomaly support.
-  * The :ref:`application documentation <nrf_machine_learning_app>` by splitting it into several pages.
+  * The application documentation by splitting it into several pages.
 
 nRF Desktop
 -----------
@@ -554,8 +554,8 @@ Matter Bridge
 
 * Added:
 
-  * The :ref:`CONFIG_BRIDGE_BT_MAX_SCANNED_DEVICES <CONFIG_BRIDGE_BT_MAX_SCANNED_DEVICES>` Kconfig option to set the maximum number of scanned Bluetooth LE devices.
-  * The :ref:`CONFIG_BRIDGE_BT_SCAN_TIMEOUT_MS <CONFIG_BRIDGE_BT_SCAN_TIMEOUT_MS>` Kconfig option to set the scan timeout.
+  * The :option:`CONFIG_BRIDGE_BT_MAX_SCANNED_DEVICES` Kconfig option to set the maximum number of scanned Bluetooth LE devices.
+  * The :option:`CONFIG_BRIDGE_BT_SCAN_TIMEOUT_MS` Kconfig option to set the scan timeout.
 
 * Updated the implementation of the persistent storage to leverage ``NonSecure``-prefixed methods from the common Persistent Storage module.
 * Changed data structure of information stored in the persistent storage to use fewer settings keys.
@@ -707,7 +707,7 @@ Cellular samples
 
   * Removed ESP8266 Wi-Fi DTC and Kconfig overlay files.
 
-* :ref:`nrf_cloud_rest_cell_location` sample:
+* Cellular: nRF Cloud REST cellular location sample:
 
   * Added the ``CONFIG_REST_CELL_SEND_DEVICE_STATUS`` Kconfig option to control sending device status on initial connection.
 
@@ -719,7 +719,7 @@ Cellular samples
   * Removed sending GNSS UI service info to nRF Cloud.
     This is no longer required by the cloud.
 
-* :ref:`nrf_cloud_multi_service` sample:
+* nRF Cloud multi-service sample:
 
   * Added:
 
@@ -746,7 +746,7 @@ Cryptography samples
     * Support for the nRF54L15 PDK board for all crypto samples.
     * Support for the :zephyr:board:`nrf54h20dk` board in all crypto samples, except :ref:`crypto_persistent_key` and :ref:`crypto_tls`.
     * Support for the :zephyr:board:`nrf9151dk` board for all crypto samples.
-    * Support for the :ref:`nRF9161 DK <ug_nrf9161>` board for the :ref:`crypto_test`.
+    * Support for the :ref:`nRF9161 DK <ug_nrf9161>` board for the Cryptography tests.
 
 Common samples
 --------------
@@ -828,7 +828,7 @@ Matter samples
     * Support for emulation of the nRF7001 Wi-Fi companion IC on the nRF7002 DK.
     * Door lock access manager module.
       The module is used to implement support for refined handling and persistent storage of PIN codes.
-    * The :ref:`matter_lock_scheduled_timed_access` feature.
+    * The Scheduled timed access feature.
 
 * :ref:`matter_template_sample` sample:
 
@@ -882,7 +882,7 @@ Peripheral samples
   * Added support for the :zephyr:board:`nrf54h20dk` and nRF54L15 PDK boards.
 
   * The CLI command ``fem tx_power_control <tx_power_control>`` replaces ``fem tx_gain <tx_gain>`` .
-    This change applies to the sample built with the :ref:`CONFIG_RADIO_TEST_POWER_CONTROL_AUTOMATIC <CONFIG_RADIO_TEST_POWER_CONTROL_AUTOMATIC>` set to ``n``.
+    This change applies to the sample built with the :option:`CONFIG_RADIO_TEST_POWER_CONTROL_AUTOMATIC` set to ``n``.
 
 * :ref:`802154_phy_test` sample:
 
@@ -1085,7 +1085,7 @@ Modem libraries
     * Location data details for event :c:enum:`LOCATION_EVT_RESULT_UNKNOWN`.
     * Sending GNSS coordinates to nRF Cloud when the :kconfig:option:`CONFIG_LOCATION_SERVICE_NRF_CLOUD_GNSS_POS_SEND` Kconfig option is set.
 
-* :ref:`pdn_readme` library:
+* PDN library:
 
   * Updated the ``dns4_pri``, ``dns4_sec``, and ``ipv4_mtu`` parameters of the :c:func:`pdn_dynamic_params_get` function to be optional.
     If the MTU is not reported by the SIM card, the ``ipv4_mtu`` parameter is set to zero.

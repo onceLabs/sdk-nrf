@@ -27,6 +27,7 @@
 .. _`Zephyr Wi-Fi NM API`: https://docs.zephyrproject.org/apidoc/latest/wifi__nm_8h.html
 .. _`Zephyr Wi-Fi management`: https://docs.zephyrproject.org/latest/connectivity/networking/api/wifi.html
 .. _`Zephyr PR #83028`: https://github.com/zephyrproject-rtos/zephyr/pull/83028
+.. _`Zephyr PR #104259`: https://github.com/zephyrproject-rtos/zephyr/pull/104259
 
 .. ### Source: github.com
 
@@ -128,12 +129,12 @@
 
 .. _`nrfx`: https://github.com/NordicSemiconductor/nrfx/
 .. _`nrfx API documentation`: https://docs.nordicsemi.com/bundle/nrfx-apis-latest/page/index.html
+.. _`nrfx 4.0 migration note`: https://docs.nordicsemi.com/bundle/nrfx_4.0.1/page/md_doc_nrfx_4_0_migration_guide.html
 .. _`nrfx NVMC driver`: https://docs.nordicsemi.com/bundle/nrfx-apis-latest/page/group_nrfx_nvmc.html
 .. _`Changelog for nrfx 2.2.0`: https://github.com/NordicSemiconductor/nrfx/blob/master/CHANGELOG.md#user-content-220---2020-04-28
 .. _`Changelog for nrfx 2.3.0`: https://github.com/NordicSemiconductor/nrfx/blob/master/CHANGELOG.md#user-content-230---2020-08-19
 .. _`Changelog for nrfx 2.4.0`: https://github.com/NordicSemiconductor/nrfx/blob/master/CHANGELOG.md#user-content-240---2020-11-13
 .. _`Changelog for nrfx 2.5.0`: https://github.com/NordicSemiconductor/nrfx/blob/master/CHANGELOG.md#250---2021-05-05
-.. _`nrfx 4.0 migration note`: https://github.com/NordicSemiconductor/nrfx/wiki/nrfx-3.14.0-to-4.0.0
 
 .. _`HIDAPI library`: https://github.com/libusb/hidapi
 .. _`HIDAPI releases`: https://github.com/libusb/hidapi/releases
@@ -176,8 +177,9 @@
 .. _`Matter nRF Connect releases`: https://github.com/nrfconnect/sdk-connectedhomeip/releases
 .. _`Matter SDK tagged as v1.0.0`: https://github.com/project-chip/connectedhomeip/releases/tag/v1.0.0
 .. _`Testing with Apple Devices`: https://github.com/project-chip/connectedhomeip/blob/master/docs/guides/darwin.md
-.. _`chip-tool`: https://docs.nordicsemi.com/bundle/ncs-latest/page/matter/chip_tool_guide.html
-.. _`Matter nRF Connect SDK Platform Certificate`: https://csa-iot.org/csa_product/nrf-connect-sdk/
+.. _`chip-tool`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/matter/chip_tool_guide.html
+.. _`Matter nRF Connect SDK Platform Certificate_1_4_2`: https://csa-iot.org/csa_product/nrf-connect-sdk/
+.. _`Matter nRF Connect SDK Platform Certificate_1_5_0`: https://csa-iot.org/csa_product/nrf-connect-sdk-with-nrf52-nrf53-and-nrf54l-series-socs/
 
 .. _`CoreMark GitHub`: https://github.com/eembc/coremark
 
@@ -189,24 +191,24 @@
 .. _`ISO 8601 date format`: https://www.iso.org/iso-8601-date-and-time-format.html
 .. _`X.509`: https://www.itu.int/rec/T-REC-X.509-201910-I/en
 
+.. _`ncs-door-lock-and-access-control`: https://github.com/nrfconnect/ncs-door-lock-and-access-control
+
 .. ### Matter links that need updated SHA per release
 
-.. _`other controller setups`: https://github.com/nrfconnect/sdk-connectedhomeip/tree/bf45da8a28/src/controller
-.. _`CHIP Certificate Tool source files`: https://github.com/nrfconnect/sdk-connectedhomeip/tree/bf45da8a28/src/tools
-.. _`Bluetooth LE Arbiter's header file`: https://github.com/nrfconnect/sdk-connectedhomeip/blob/bf45da8a28/src/platform/Zephyr/BLEAdvertisingArbiter.h
-.. _`LogModule enumeration`: https://github.com/nrfconnect/sdk-connectedhomeip/blob/bf45da8a28/src/lib/support/logging/Constants.h
-.. _`Matter SDK's Logging header`: https://github.com/nrfconnect/sdk-connectedhomeip/blob/bf45da8a28/src/lib/support/logging/CHIPLogging.h
-.. _`Factory Data Provider`: https://github.com/nrfconnect/sdk-connectedhomeip/blob/bf45da8a28/src/platform/nrfconnect/FactoryDataProvider.h
-.. _`Matter nRF Connect platform source files`: https://github.com/nrfconnect/sdk-connectedhomeip/tree/bf45da8a28/src/platform/nrfconnect
-.. _`Generate factory data script`: https://github.com/nrfconnect/sdk-connectedhomeip/blob/bf45da8a28/scripts/tools/nrfconnect/generate_nrfconnect_chip_factory_data.py
-.. _`Factory data schema`: https://github.com/nrfconnect/sdk-connectedhomeip/blob/bf45da8a28/scripts/tools/nrfconnect/nrfconnect_factory_data.schema
-.. _`Generate partition script`: https://github.com/nrfconnect/sdk-connectedhomeip/blob/bf45da8a28/scripts/tools/nrfconnect/nrfconnect_generate_partition.py
-.. _`Matter nRF Connect scripts`: https://github.com/nrfconnect/sdk-connectedhomeip/tree/bf45da8a28/scripts/tools/nrfconnect
-.. _`Matter nRF Connect Kconfig`: https://github.com/nrfconnect/sdk-connectedhomeip/blob/bf45da8a28/config/nrfconnect/chip-module/Kconfig
-.. _`Matter Clusters Code-Driven support`: https://github.com/nrfconnect/sdk-connectedhomeip/blob/bf45da8a28/src/app/common/templates/config-data.yaml
+.. _`other controller setups`: https://github.com/nrfconnect/sdk-connectedhomeip/tree/5e2e5a02d6/src/controller
+.. _`CHIP Certificate Tool source files`: https://github.com/nrfconnect/sdk-connectedhomeip/tree/5e2e5a02d6/src/tools
+.. _`Bluetooth LE Arbiter's header file`: https://github.com/nrfconnect/sdk-connectedhomeip/blob/5e2e5a02d6/src/platform/Zephyr/BLEAdvertisingArbiter.h
+.. _`LogModule enumeration`: https://github.com/nrfconnect/sdk-connectedhomeip/blob/5e2e5a02d6/src/lib/support/logging/Constants.h
+.. _`Matter SDK's Logging header`: https://github.com/nrfconnect/sdk-connectedhomeip/blob/5e2e5a02d6/src/lib/support/logging/CHIPLogging.h
+.. _`Factory Data Provider`: https://github.com/nrfconnect/sdk-connectedhomeip/blob/5e2e5a02d6/src/platform/nrfconnect/FactoryDataProvider.h
+.. _`Matter nRF Connect platform source files`: https://github.com/nrfconnect/sdk-connectedhomeip/tree/5e2e5a02d6/src/platform/nrfconnect
+.. _`Generate factory data script`: https://github.com/nrfconnect/sdk-connectedhomeip/blob/5e2e5a02d6/scripts/tools/nrfconnect/generate_nrfconnect_chip_factory_data.py
+.. _`Factory data schema`: https://github.com/nrfconnect/sdk-connectedhomeip/blob/5e2e5a02d6/scripts/tools/nrfconnect/nrfconnect_factory_data.schema
+.. _`Generate partition script`: https://github.com/nrfconnect/sdk-connectedhomeip/blob/5e2e5a02d6/scripts/tools/nrfconnect/nrfconnect_generate_partition.py
+.. _`Matter nRF Connect scripts`: https://github.com/nrfconnect/sdk-connectedhomeip/tree/5e2e5a02d6/scripts/tools/nrfconnect
+.. _`Matter nRF Connect Kconfig`: https://github.com/nrfconnect/sdk-connectedhomeip/blob/5e2e5a02d6/config/nrfconnect/chip-module/Kconfig
+.. _`Matter Clusters Code-Driven support`: https://github.com/nrfconnect/sdk-connectedhomeip/blob/5e2e5a02d6/src/app/common/templates/config-data.yaml
 
-.. _`bt_nus_service.cpp`: https://github.com/nrfconnect/sdk-nrf/blob/main/samples/matter/common/src/bt_nus/bt_nus_service.cpp
-.. _`bt_nus_service.h`: https://github.com/nrfconnect/sdk-nrf/blob/main/samples/matter/common/src/bt_nus/bt_nus_service.h
 .. _`DCL Quick Start Guide`: https://github.com/zigbee-alliance/distributed-compliance-ledger/blob/master/docs/quickStartGuide.adoc
 .. _`nRF Cloud JSON protocol schemas`: https://github.com/nRFCloud/application-protocols
 .. _`device_credentials_installer.py`: https://github.com/nRFCloud/utils/blob/main/src/nrfcloud_utils/device_credentials_installer.py
@@ -245,6 +247,7 @@
 
 .. _`Memfault-SDK`:
 .. _`Memfault firmware SDK`: https://github.com/memfault/memfault-firmware-sdk
+.. _`Memfault firmware SDK changelog`: https://github.com/memfault/memfault-firmware-sdk/blob/master/CHANGELOG.md
 .. _`Memfault WebBluetooth Client source code`: https://github.com/memfault/web-ble-example/blob/main/mds.js
 
 
@@ -288,6 +291,7 @@
 .. _`PSA functions for key management`: https://arm-software.github.io/psa-api/crypto/1.1/api/keys/management.html
 .. _`PSA_KEY_USAGE_EXPORT policy`: https://arm-software.github.io/psa-api/crypto/1.3/api/keys/policy.html#c.PSA_KEY_USAGE_EXPORT
 
+.. _`PSA Certified Crypto API 1.4.0`: https://arm-software.github.io/psa-api/crypto/1.4/
 .. _`PSA Certified Crypto API 1.3.1`: https://arm-software.github.io/psa-api/crypto/1.3/
 
 .. _`PSA Certified Secure Storage API`: https://arm-software.github.io/psa-api/storage/
@@ -356,7 +360,11 @@
 .. _`nRF54LV10 DK`: https://www.nordicsemi.com/Products/Development-hardware/nRF54LV10-DK
 .. _`nRF54LV10A System-on-Chip`: https://www.nordicsemi.com/Products/nRF54LV10A
 
+.. _`nRF54LS05 DK`: https://www.nordicsemi.com/Products/Development-hardware/nRF54LS05-DK
+.. _`nRF54LS05B System-on-Chip`: https://www.nordicsemi.com/Products/nRF54LS05B
+
 .. _`nRF54LM20A System-on-Chip`: https://www.nordicsemi.com/Products/nRF54LM20A
+.. _`nRF54LM20B System-on-Chip`: https://www.nordicsemi.com/Products/nRF54LM20B
 .. _`nRF54LM20 DK`: https://www.nordicsemi.com/Products/Development-hardware/nRF54LM20-DK
 
 .. _`nRF52840 DK Downloads`: https://www.nordicsemi.com/Products/Development-hardware/nRF52840-DK/Download#infotabs
@@ -410,6 +418,8 @@
 .. _`contact our sales`: https://www.nordicsemi.com/About-us/Contact-Us#Sales_related_questions
 
 .. _`PSA Certified Nordic Products`: https://www.nordicsemi.com/Products/Technologies/Security/Certifications?lang=en#infotabs
+
+.. _`Nordic Semiconductor quality management`: https://www.nordicsemi.com/Quality-Management
 
 .. #### Source: www.nordicsemi.com/Events/, https://www.nordicsemi.com/Resources/, https://webinars.nordicsemi.com/events
 
@@ -468,38 +478,6 @@
 
 .. _`Nordic Semiconductor TechDocs`: https://docs.nordicsemi.com
 
-.. _`nRF Connect SDK v1.4.0 documentation`: https://docs.nordicsemi.com/bundle/ncs-1.4.0/page/nrf/index.html
-.. _`nRF Connect SDK v1.3.0 documentation`: https://docs.nordicsemi.com/bundle/ncs-1.3.0/page/nrf/index.html
-.. _`nRF Connect SDK v1.2.1 documentation`: https://docs.nordicsemi.com/bundle/ncs-1.2.1/page/nrf/index.html
-.. _`nRF Connect SDK v1.2.0 documentation`: https://docs.nordicsemi.com/bundle/ncs-1.2.0/page/nrf/index.html
-.. _`nRF Connect SDK v1.1.0 documentation`: https://docs.nordicsemi.com/bundle/ncs-1.1.0/page/nrf/index.html
-.. _`nRF Connect SDK v1.0.0 documentation`: https://docs.nordicsemi.com/bundle/ncs-1.0.0/page/nrf/index.html
-.. _`nRF Connect SDK v0.4.0 documentation`: https://docs.nordicsemi.com/bundle/ncs-0.4.0/page/nrf/index.html
-.. _`nRF Connect SDK v0.3.0 documentation`: https://docs.nordicsemi.com/bundle/ncs-0.3.0/page/nrf/index.html
-.. _`nRF Connect SDK latest documentation`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/index.html
-
-.. _`connecting to nRF Cloud`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/libraries/networking/nrf_cloud.html#connecting
-
-.. _`TF-M documentation`: https://docs.nordicsemi.com/bundle/ncs-latest/page/tfm/index.html
-.. _`TF-M secure partition integration guide`: https://docs.nordicsemi.com/bundle/ncs-latest/page/tfm/integration_guide/services/tfm_secure_partition_addition.html
-.. _`TF-M Platform`: https://docs.nordicsemi.com/bundle/ncs-latest/page/tfm/integration_guide/services/tfm_platform_integration_guide.html
-.. _`TF-M ITS`: https://docs.nordicsemi.com/bundle/ncs-latest/page/tfm/integration_guide/services/tfm_its_integration_guide.html
-.. _`TF-M Crypto`: https://docs.nordicsemi.com/bundle/ncs-latest/page/tfm/integration_guide/services/tfm_crypto_integration_guide.html
-.. _`TF-M PS`: https://docs.nordicsemi.com/bundle/ncs-latest/page/tfm/integration_guide/services/tfm_ps_integration_guide.html
-.. _`TF-M Attestation`: https://docs.nordicsemi.com/bundle/ncs-latest/page/tfm/integration_guide/services/tfm_attestation_integration_guide.html
-.. _`TF-M Secure Interrupt Integration`: https://docs.nordicsemi.com/bundle/ncs-latest/page/tfm/integration_guide/tfm_secure_irq_integration_guide.html
-.. _`TF-M Secure Partition Manager`: https://docs.nordicsemi.com/bundle/ncs-latest/page/tfm/design_docs/services/secure_partition_manager.html
-.. _`TF-M Inter-Process Communication`: https://docs.nordicsemi.com/bundle/ncs-latest/page/tfm/design_docs/services/tfm_psa_inter_process_communication.html
-.. _`FF-M Isolation Rules`: https://docs.nordicsemi.com/bundle/ncs-latest/page/tfm/design_docs/ff_isolation.html
-
-.. _`Fprotect`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/libraries/security/bootloader/fprotect.html
-
-.. _`HCI Events`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrfxlib/softdevice_controller/doc/api.html#hci_events
-
-.. _`nRF socket options`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrfxlib/nrf_modem/doc/sockets.html
-
-.. _`Managing keys`: https://docs.nordicsemi.com/bundle/ncs-latest/page/mcuboot/imgtool.html#managing_keys
-
 .. _`nPM2100 Datasheet`: https://docs.nordicsemi.com/bundle/ps_npm2100/page/keyfeatures_html5.html
 .. _`nPM2100 EK product page`: https://docs.nordicsemi.com/bundle/ug_npm2100_ek/page/UG/nPM2100_EK/intro/intro.html
 .. _`nPM2100 EK User Guide`: https://docs.nordicsemi.com/bundle/ug_npm2100_ek/page/UG/nPM2100_EK/intro/intro.html
@@ -509,259 +487,34 @@
 .. _`Zigbee R22`: https://docs.nordicsemi.com/bundle/addon-zigbee-r22-latest/page/index.html
 .. _`Zigbee R23`: https://docs.nordicsemi.com/bundle/addon-zigbee-r23-latest/page/index.html
 
-.. _`Asset Tracker Template`: https://docs.nordicsemi.com/bundle/asset-tracker-template-latest/page/index.html
-.. _`Serial Modem`: https://docs.nordicsemi.com/bundle/addon-serial_modem-latest/page/index.html
+.. _`Asset Tracker Template`: https://nordic-semiconductor.fluidtopics.net/r/bundle/Asset-Tracker-Template/page/Asset-Tracker-Template
+.. _`Serial Modem`: https://nrfconnectdocs.nordicsemi.com/addons/addon-serial_modem/latest/index.html
 
-.. _`known issues page on the main branch`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html
-.. _`known issues for nRF Connect SDK v3.2.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v3-2-0
-.. _`known issues for nRF Connect SDK v3.1.1`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v3-1-1
-.. _`known issues for nRF Connect SDK v3.1.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v3-1-0
-.. _`known issues for nRF Connect SDK v3.0.2`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v3-0-2
-.. _`known issues for nRF Connect SDK v3.0.1`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v3-0-1
-.. _`known issues for nRF Connect SDK v3.0.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v3-0-0
-.. _`known issues for nRF Connect SDK v2.9.2`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-9-2
-.. _`known issues for nRF Connect SDK v2.9.1`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-9-1
-.. _`known issues for nRF Connect SDK v2.9.0-nRF54H20-1`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-9-0-nRF54H20-1
-.. _`known issues for nRF Connect SDK v2.9.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-9-0
-.. _`known issues for nRF Connect SDK v2.8.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-8-0
-.. _`known issues for nRF Connect SDK v2.7.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-7-0
-.. _`known issues for nRF Connect SDK v2.6.4`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-6-4
-.. _`known issues for nRF Connect SDK v2.6.3`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-6-3
-.. _`known issues for nRF Connect SDK v2.6.2`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-6-2
-.. _`known issues for nRF Connect SDK v2.6.1`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-6-1
-.. _`known issues for nRF Connect SDK v2.6.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-6-0
-.. _`known issues for nRF Connect SDK v2.5.3`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-5-3
-.. _`known issues for nRF Connect SDK v2.5.2`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-5-2
-.. _`known issues for nRF Connect SDK v2.5.1`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-5-1
-.. _`known issues for nRF Connect SDK v2.5.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-5-0
-.. _`known issues for nRF Connect SDK v2.4.4`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-4-4
-.. _`known issues for nRF Connect SDK v2.4.3`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-4-3
-.. _`known issues for nRF Connect SDK v2.4.2`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-4-2
-.. _`known issues for nRF Connect SDK v2.4.1`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-4-1
-.. _`known issues for nRF Connect SDK v2.4.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-4-0
-.. _`known issues for nRF Connect SDK v2.3.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-3-0
-.. _`known issues for nRF Connect SDK v2.2.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-2-0
-.. _`known issues for nRF Connect SDK v2.1.4`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-1-4
-.. _`known issues for nRF Connect SDK v2.1.3`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-1-3
-.. _`known issues for nRF Connect SDK v2.1.2`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-1-2
-.. _`known issues for nRF Connect SDK v2.1.1`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-1-1
-.. _`known issues for nRF Connect SDK v2.1.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-1-0
-.. _`known issues for nRF Connect SDK v2.0.2`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-0-2
-.. _`known issues for nRF Connect SDK v2.0.1`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-0-1
-.. _`known issues for nRF Connect SDK v2.0.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v2-0-0
-.. _`known issues for nRF Connect SDK v1.9.2`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v1-9-2
-.. _`known issues for nRF Connect SDK v1.9.1`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v1-9-1
-.. _`known issues for nRF Connect SDK v1.9.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v1-9-0
-.. _`known issues for nRF Connect SDK v1.8.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v1-8-0
-.. _`known issues for nRF Connect SDK v1.7.1`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v1-7-1
-.. _`known issues for nRF Connect SDK v1.7.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v1-7-0
-.. _`known issues for nRF Connect SDK v1.6.1`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v1-6-1
-.. _`known issues for nRF Connect SDK v1.6.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v1-6-0
-.. _`known issues for nRF Connect SDK v1.5.2`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v1-5-2
-.. _`known issues for nRF Connect SDK v1.5.1`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v1-5-1
-.. _`known issues for nRF Connect SDK v1.5.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v1-5-0
-.. _`known issues for nRF Connect SDK v1.4.2`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v1-4-2
-.. _`known issues for nRF Connect SDK v1.4.1`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v1-4-1
-.. _`known issues for nRF Connect SDK v1.4.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/known_issues.html?v=v1-4-0
+.. _`Board Configurator app`: https://docs.nordicsemi.com/bundle/swtools_docs/page/app/pc-nrfconnect-board-configurator/index.html
 
-.. _`Repositories and revisions for v3.2.0`: https://docs.nordicsemi.com/bundle/ncs-3.2.0/page/nrf/releases_and_maturity/repository_revisions.html
-.. _`Repositories and revisions for v3.1.1`: https://docs.nordicsemi.com/bundle/ncs-3.1.1/page/nrf/releases_and_maturity/repository_revisions.html
-.. _`Repositories and revisions for v3.1.0`: https://docs.nordicsemi.com/bundle/ncs-3.1.0/page/nrf/releases_and_maturity/repository_revisions.html
-.. _`Repositories and revisions for v3.0.2`: https://docs.nordicsemi.com/bundle/ncs-3.0.2/page/nrf/releases_and_maturity/repository_revisions.html
-.. _`Repositories and revisions for v3.0.1`: https://docs.nordicsemi.com/bundle/ncs-3.0.1/page/nrf/releases_and_maturity/repository_revisions.html
-.. _`Repositories and revisions for v3.0.0`: https://docs.nordicsemi.com/bundle/ncs-3.0.0/page/nrf/releases_and_maturity/repository_revisions.html
-.. _`Repositories and revisions for v2.9.2`: https://docs.nordicsemi.com/bundle/ncs-2.9.2/page/nrf/releases_and_maturity/repository_revisions.html
-.. _`Repositories and revisions for v2.9.1`: https://docs.nordicsemi.com/bundle/ncs-2.9.1/page/nrf/releases_and_maturity/repository_revisions.html
-.. _`Repositories and revisions for v2.9.0-nRF54H20-1`: https://docs.nordicsemi.com/bundle/ncs-2.9.0-nRF54H20-1/page/nrf/releases_and_maturity/repository_revisions.html
-.. _`Repositories and revisions for v2.9.0`: https://docs.nordicsemi.com/bundle/ncs-2.9.0/page/nrf/releases_and_maturity/repository_revisions.html
-.. _`Repositories and revisions for v2.8.0`: https://docs.nordicsemi.com/bundle/ncs-2.8.0/page/nrf/releases_and_maturity/repository_revisions.html
-.. _`Repositories and revisions for v2.7.0`: https://docs.nordicsemi.com/bundle/ncs-2.7.0/page/nrf/releases_and_maturity/repository_revisions.html
-.. _`Repositories and revisions for v2.6.4`: https://docs.nordicsemi.com/bundle/ncs-2.6.4/page/nrf/releases_and_maturity/repository_revisions.html
-.. _`Repositories and revisions for v2.6.3`: https://docs.nordicsemi.com/bundle/ncs-2.6.3/page/nrf/releases_and_maturity/repository_revisions.html
-.. _`Repositories and revisions for v2.6.2`: https://docs.nordicsemi.com/bundle/ncs-2.6.2/page/nrf/releases_and_maturity/repository_revisions.html
-.. _`Repositories and revisions for v2.6.1`: https://docs.nordicsemi.com/bundle/ncs-2.6.1/page/nrf/releases_and_maturity/repository_revisions.html
-.. _`Repositories and revisions for v2.6.0`: https://docs.nordicsemi.com/bundle/ncs-2.6.0/page/nrf/releases_and_maturity/repository_revisions.html
-.. _`Repositories and revisions for v2.5.3`: https://docs.nordicsemi.com/bundle/ncs-2.5.3/page/nrf/releases_and_maturity/repository_revisions.html
-.. _`Repositories and revisions for v2.5.2`: https://docs.nordicsemi.com/bundle/ncs-2.5.2/page/nrf/releases_and_maturity/repository_revisions.html
-.. _`Repositories and revisions for v2.5.1`: https://docs.nordicsemi.com/bundle/ncs-2.5.1/page/nrf/releases_and_maturity/repository_revisions.html
-.. _`Repositories and revisions for v2.5.0`: https://docs.nordicsemi.com/bundle/ncs-2.5.0/page/nrf/releases_and_maturity/repository_revisions.html
-.. _`Repositories and revisions for v2.4.4`: https://docs.nordicsemi.com/bundle/ncs-2.4.4/page/nrf/introduction.html#nrf_connect_sdk_repository_revisions
-.. _`Repositories and revisions for v2.4.3`: https://docs.nordicsemi.com/bundle/ncs-2.4.3/page/nrf/introduction.html#nrf_connect_sdk_repository_revisions
-.. _`Repositories and revisions for v2.4.2`: https://docs.nordicsemi.com/bundle/ncs-2.4.2/page/nrf/introduction.html#nrf_connect_sdk_repository_revisions
-.. _`Repositories and revisions for v2.4.1`: https://docs.nordicsemi.com/bundle/ncs-2.4.1/page/nrf/introduction.html#nrf_connect_sdk_repository_revisions
-.. _`Repositories and revisions for v2.4.0`: https://docs.nordicsemi.com/bundle/ncs-2.4.0/page/nrf/introduction.html#nrf_connect_sdk_repository_revisions
-.. _`Repositories and revisions for v2.3.0`: https://docs.nordicsemi.com/bundle/ncs-2.3.0/page/nrf/introduction.html#nrf_connect_sdk_repository_revisions
-.. _`Repositories and revisions for v2.2.0`: https://docs.nordicsemi.com/bundle/ncs-2.2.0/page/nrf/introduction.html#nrf_connect_sdk_repository_revisions
-.. _`Repositories and revisions for v2.1.4`: https://docs.nordicsemi.com/bundle/ncs-2.1.4/page/nrf/introduction.html#repositories_and_revisions
-.. _`Repositories and revisions for v2.1.3`: https://docs.nordicsemi.com/bundle/ncs-2.1.3/page/nrf/introduction.html#repositories_and_revisions
-.. _`Repositories and revisions for v2.1.2`: https://docs.nordicsemi.com/bundle/ncs-2.1.2/page/nrf/introduction.html#repositories_and_revisions
-.. _`Repositories and revisions for v2.1.1`: https://docs.nordicsemi.com/bundle/ncs-2.1.1/page/nrf/introduction.html#repositories_and_revisions
-.. _`Repositories and revisions for v2.1.0`: https://docs.nordicsemi.com/bundle/ncs-2.1.0/page/nrf/introduction.html#repositories_and_revisions
-.. _`Repositories and revisions for v2.0.2`: https://docs.nordicsemi.com/bundle/ncs-2.0.2/page/nrf/introduction.html#repositories_and_revisions
-.. _`Repositories and revisions for v2.0.1`: https://docs.nordicsemi.com/bundle/ncs-2.0.1/page/nrf/introduction.html#repositories_and_revisions
-.. _`Repositories and revisions for v2.0.0`: https://docs.nordicsemi.com/bundle/ncs-2.0.0/page/nrf/introduction.html#repositories_and_revisions
-.. _`Repositories and revisions for v1.9.2`: https://docs.nordicsemi.com/bundle/ncs-1.9.2/page/nrf/introduction.html#repositories_and_revisions
-.. _`Repositories and revisions for v1.9.1`: https://docs.nordicsemi.com/bundle/ncs-1.9.1/page/nrf/introduction.html#repositories_and_revisions
-.. _`Repositories and revisions`: https://docs.nordicsemi.com/bundle/ncs-1.9.0/page/nrf/introduction.html#repositories_and_revisions
+.. _`Bluetooth Low Energy app`: https://docs.nordicsemi.com/bundle/swtools_docs/page/app/pc-nrfconnect-ble/index.html
 
-.. _`Modem library changelog for v3.2.0`: https://docs.nordicsemi.com/bundle/ncs-3.2.0/page/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
-.. _`Modem library changelog for v3.1.1`: https://docs.nordicsemi.com/bundle/ncs-3.1.1/page/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
-.. _`Modem library changelog for v3.1.0`: https://docs.nordicsemi.com/bundle/ncs-3.1.0/page/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
-.. _`Modem library changelog for v3.0.2`: https://docs.nordicsemi.com/bundle/ncs-3.0.2/page/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
-.. _`Modem library changelog for v3.0.1`: https://docs.nordicsemi.com/bundle/ncs-3.0.1/page/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
-.. _`Modem library changelog for v3.0.0`: https://docs.nordicsemi.com/bundle/ncs-3.0.0/page/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
-.. _`Modem library changelog for v2.9.2`: https://docs.nordicsemi.com/bundle/ncs-2.9.2/page/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
-.. _`Modem library changelog for v2.9.1`: https://docs.nordicsemi.com/bundle/ncs-2.9.1/page/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
-.. _`Modem library changelog for v2.9.0`: https://docs.nordicsemi.com/bundle/ncs-2.9.0/page/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
-.. _`Modem library changelog for v2.8.0`: https://docs.nordicsemi.com/bundle/ncs-2.8.0/page/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
-.. _`Modem library changelog for v2.7.0`: https://docs.nordicsemi.com/bundle/ncs-2.7.0/page/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
-.. _`Modem library changelog for v2.6.4`: https://docs.nordicsemi.com/bundle/ncs-2.6.4/page/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
-.. _`Modem library changelog for v2.6.3`: https://docs.nordicsemi.com/bundle/ncs-2.6.3/page/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
-.. _`Modem library changelog for v2.6.2`: https://docs.nordicsemi.com/bundle/ncs-2.6.2/page/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
-.. _`Modem library changelog for v2.6.1`: https://docs.nordicsemi.com/bundle/ncs-2.6.1/page/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
-.. _`Modem library changelog for v2.6.0`: https://docs.nordicsemi.com/bundle/ncs-2.6.0/page/nrfxlib/nrf_modem/doc/CHANGELOG.html
-.. _`Modem library changelog for v2.5.3`: https://docs.nordicsemi.com/bundle/ncs-2.5.3/page/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
-.. _`Modem library changelog for v2.5.2`: https://docs.nordicsemi.com/bundle/ncs-2.5.2/page/nrfxlib/nrf_modem/doc/CHANGELOG.html
-.. _`Modem library changelog for v2.5.1`: https://docs.nordicsemi.com/bundle/ncs-2.5.1/page/nrfxlib/nrf_modem/doc/CHANGELOG.html
-.. _`Modem library changelog for v2.5.0`: https://docs.nordicsemi.com/bundle/ncs-2.5.0/page/nrfxlib/nrf_modem/doc/CHANGELOG.html
-.. _`Modem library changelog for v2.4.4`: https://docs.nordicsemi.com/bundle/ncs-2.4.4/page/nrfxlib/nrf_modem/doc/CHANGELOG.html
-.. _`Modem library changelog for v2.4.3`: https://docs.nordicsemi.com/bundle/ncs-2.4.3/page/nrfxlib/nrf_modem/doc/CHANGELOG.html
-.. _`Modem library changelog for v2.4.2`: https://docs.nordicsemi.com/bundle/ncs-2.4.2/page/nrfxlib/nrf_modem/doc/CHANGELOG.html
-.. _`Modem library changelog for v2.4.1`: https://docs.nordicsemi.com/bundle/ncs-2.4.1/page/nrfxlib/nrf_modem/doc/CHANGELOG.html
-.. _`Modem library changelog for v2.4.0`: https://docs.nordicsemi.com/bundle/ncs-2.4.0/page/nrfxlib/nrf_modem/doc/CHANGELOG.html
-.. _`Modem library changelog for v2.3.0`: https://docs.nordicsemi.com/bundle/ncs-2.3.0/page/nrfxlib/nrf_modem/doc/CHANGELOG.html
-.. _`Modem library changelog for v2.2.0`: https://docs.nordicsemi.com/bundle/ncs-2.2.0/page/nrfxlib/nrf_modem/doc/CHANGELOG.html
-.. _`Modem library changelog for v2.1.4`: https://docs.nordicsemi.com/bundle/ncs-2.1.4/page/nrfxlib/nrf_modem/doc/CHANGELOG.html
-.. _`Modem library changelog for v2.1.3`: https://docs.nordicsemi.com/bundle/ncs-2.1.3/page/nrfxlib/nrf_modem/doc/CHANGELOG.html
-.. _`Modem library changelog for v2.1.2`: https://docs.nordicsemi.com/bundle/ncs-2.1.2/page/nrfxlib/nrf_modem/doc/CHANGELOG.html
-.. _`Modem library changelog for v2.1.1`: https://docs.nordicsemi.com/bundle/ncs-2.1.1/page/nrfxlib/nrf_modem/doc/CHANGELOG.html
-.. _`Modem library changelog for v2.1.0`: https://docs.nordicsemi.com/bundle/ncs-2.1.0/page/nrfxlib/nrf_modem/doc/CHANGELOG.html
-.. _`Modem library changelog for v2.0.2`: https://docs.nordicsemi.com/bundle/ncs-2.0.2/page/nrfxlib/nrf_modem/doc/CHANGELOG.html
-.. _`Modem library changelog for v2.0.1`: https://docs.nordicsemi.com/bundle/ncs-2.0.1/page/nrfxlib/nrf_modem/doc/CHANGELOG.html
-.. _`Modem library changelog for v2.0.0`: https://docs.nordicsemi.com/bundle/ncs-2.0.0/page/nrfxlib/nrf_modem/doc/CHANGELOG.html
-.. _`Modem library changelog for v1.9.2`: https://docs.nordicsemi.com/bundle/ncs-1.9.2/page/nrfxlib/nrf_modem/doc/CHANGELOG.html
-.. _`Modem library changelog for v1.9.1`: https://docs.nordicsemi.com/bundle/ncs-1.9.1/page/nrfxlib/nrf_modem/doc/CHANGELOG.html
-.. _`Modem library changelog for v1.9.0`: https://docs.nordicsemi.com/bundle/ncs-1.9.0/page/nrfxlib/nrf_modem/doc/CHANGELOG.html
+.. _`Cellular Monitor app`: https://docs.nordicsemi.com/bundle/swtools_docs/page/app/pc-nrfconnect-cellularmonitor/index.html
+.. _`Managing credentials`: https://docs.nordicsemi.com/bundle/swtools_docs/page/app/pc-nrfconnect-cellularmonitor/managing_credentials.html
+.. _`Programming Nordic Thingy:91 firmware`: https://docs.nordicsemi.com/bundle/swtools_docs/page/app/pc-nrfconnect-cellularmonitor/programming_thingy91.html
 
-.. _`LwM2M carrier library changelog for v3.2.0`: https://docs.nordicsemi.com/bundle/ncs-3.2.0/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
-.. _`LwM2M carrier library changelog for v3.1.1`: https://docs.nordicsemi.com/bundle/ncs-3.1.1/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
-.. _`LwM2M carrier library changelog for v3.1.0`: https://docs.nordicsemi.com/bundle/ncs-3.1.0/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
-.. _`LwM2M carrier library changelog for v3.0.2`: https://docs.nordicsemi.com/bundle/ncs-3.0.2/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
-.. _`LwM2M carrier library changelog for v3.0.1`: https://docs.nordicsemi.com/bundle/ncs-3.0.1/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
-.. _`LwM2M carrier library changelog for v3.0.0`: https://docs.nordicsemi.com/bundle/ncs-3.0.0/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
-.. _`LwM2M carrier library changelog for v2.9.2`: https://docs.nordicsemi.com/bundle/ncs-2.9.2/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
-.. _`LwM2M carrier library changelog for v2.9.1`: https://docs.nordicsemi.com/bundle/ncs-2.9.1/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
-.. _`LwM2M carrier library changelog for v2.9.0`: https://docs.nordicsemi.com/bundle/ncs-2.9.0/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
-.. _`LwM2M carrier library changelog for v2.8.0`: https://docs.nordicsemi.com/bundle/ncs-2.8.0/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
-.. _`LwM2M carrier library changelog for v2.7.0`: https://docs.nordicsemi.com/bundle/ncs-2.7.0/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
-.. _`LwM2M carrier library changelog for v2.6.4`: https://docs.nordicsemi.com/bundle/ncs-2.6.4/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
-.. _`LwM2M carrier library changelog for v2.6.3`: https://docs.nordicsemi.com/bundle/ncs-2.6.3/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
-.. _`LwM2M carrier library changelog for v2.6.2`: https://docs.nordicsemi.com/bundle/ncs-2.6.2/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
-.. _`LwM2M carrier library changelog for v2.6.1`: https://docs.nordicsemi.com/bundle/ncs-2.6.1/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
-.. _`LwM2M carrier library changelog for v2.6.0`: https://docs.nordicsemi.com/bundle/ncs-2.6.0/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
-.. _`LwM2M carrier library changelog for v2.5.3`: https://docs.nordicsemi.com/bundle/ncs-2.5.3/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
-.. _`LwM2M carrier library changelog for v2.5.2`: https://docs.nordicsemi.com/bundle/ncs-2.5.2/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
-.. _`LwM2M carrier library changelog for v2.5.1`: https://docs.nordicsemi.com/bundle/ncs-2.5.1/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
-.. _`LwM2M carrier library changelog for v2.5.0`: https://docs.nordicsemi.com/bundle/ncs-2.5.0/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
-.. _`LwM2M carrier library changelog for v2.4.4`: https://docs.nordicsemi.com/bundle/ncs-2.4.4/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
-.. _`LwM2M carrier library changelog for v2.4.3`: https://docs.nordicsemi.com/bundle/ncs-2.4.3/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
-.. _`LwM2M carrier library changelog for v2.4.2`: https://docs.nordicsemi.com/bundle/ncs-2.4.2/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
-.. _`LwM2M carrier library changelog for v2.4.1`: https://docs.nordicsemi.com/bundle/ncs-2.4.1/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
-.. _`LwM2M carrier library changelog for v2.4.0`: https://docs.nordicsemi.com/bundle/ncs-2.4.0/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
-.. _`LwM2M carrier library changelog for v2.3.0`: https://docs.nordicsemi.com/bundle/ncs-2.3.0/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
-.. _`LwM2M carrier library changelog for v2.2.0`: https://docs.nordicsemi.com/bundle/ncs-2.2.0/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
-.. _`LwM2M carrier library changelog for v2.1.4`: https://docs.nordicsemi.com/bundle/ncs-2.1.4/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
-.. _`LwM2M carrier library changelog for v2.1.3`: https://docs.nordicsemi.com/bundle/ncs-2.1.3/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
-.. _`LwM2M carrier library changelog for v2.1.2`: https://docs.nordicsemi.com/bundle/ncs-2.1.2/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
-.. _`LwM2M carrier library changelog for v2.1.1`: https://docs.nordicsemi.com/bundle/ncs-2.1.1/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
-.. _`LwM2M carrier library changelog for v2.1.0`: https://docs.nordicsemi.com/bundle/ncs-2.1.0/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
-.. _`LwM2M carrier library changelog for v2.0.2`: https://docs.nordicsemi.com/bundle/ncs-2.0.2/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
-.. _`LwM2M carrier library changelog for v2.0.1`: https://docs.nordicsemi.com/bundle/ncs-2.0.1/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
-.. _`LwM2M carrier library changelog for v2.0.0`: https://docs.nordicsemi.com/bundle/ncs-2.0.0/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
-.. _`LwM2M carrier library changelog for v1.9.2`: https://docs.nordicsemi.com/bundle/ncs-1.9.2/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
-.. _`LwM2M carrier library changelog for v1.9.1`: https://docs.nordicsemi.com/bundle/ncs-1.9.1/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
-.. _`LwM2M carrier library changelog for v1.9.0`: https://docs.nordicsemi.com/bundle/ncs-1.9.0/page/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+.. _`Matter Quick Start app`: https://docs.nordicsemi.com/bundle/swtools_docs/page/app/pc-nrfconnect-matter-quickstart/index.html
+.. _`Matter Cluster Editor app`: https://docs.nordicsemi.com/bundle/swtools_docs/page/app/pc-nrfconnect-matter-cluster-editor/index.html
+.. _`nPM PowerUP app`: https://docs.nordicsemi.com/bundle/swtools_docs/page/app/pc-nrfconnect-npm/index.html
+.. _`Quick Start app`: https://docs.nordicsemi.com/bundle/swtools_docs/page/app/pc-nrfconnect-quickstart/index.html
+.. _`RSSI Viewer app`: https://docs.nordicsemi.com/bundle/swtools_docs/page/app/pc-nrfconnect-rssi/index.html
 
-.. _`Migration guide for nRF Connect SDK v3.2.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/migration/migration_guide_3.2.html
-.. _`Migration guide for nRF Connect SDK v3.1.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/migration/migration_guide_3.1.html
-.. _`Migration guide for nRF Connect SDK v3.0.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/migration/migration_guide_3.0.html
-.. _`Migration guide for nRF Connect SDK v2.9.0-nRF54H20-1`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/migration/migration_guide_2.9.0-nRF54H20-1.html
-.. _`Migration guide for nRF Connect SDK v2.9.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/migration/migration_guide_2.9.html
-.. _`Migration guide for nRF Connect SDK v2.8.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/migration/migration_guide_2.8.html
-.. _`Migration guide for nRF Connect SDK v2.7.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/migration/migration_guide_2.7.html
-.. _`Migration guide for nRF Connect SDK v2.6.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/migration/migration_guide_2.6.html
-.. _`Migration guide for nRF Connect SDK v2.5.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/migration/migration_guide_2.5.html
-.. _`Migration guide for nRF Connect SDK v2.0.0`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/migration/migration_guide_1.x_to_2.x.html
+.. _`Direct Test Mode app`: https://docs.nordicsemi.com/bundle/swtools_docs/page/app/pc-nrfconnect-dtm/index.html
 
-.. _`Migration from SUIT to IronSide SE for the nRF54H20 SoC`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/migration/migration_3.1_54h_suit_ironside.html
-.. _`Migrating nRF54H20 SoC BICR from DTS to JSON`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/migration/migration_bicr_nRF54H20.html
-.. _`Migrating from multi-image builds to sysbuild`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/migration/migration_sysbuild.html
-.. _`Migrating to the current hardware model`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/migration/migration_hwmv2.html
-.. _`Migration guide for nRF Connect SDK v2.6.99_cs2 for v2.4.99-cs3 users`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/migration/migration_guide_2.4.99-cs3_to_2.6.99-cs2.html
-.. _`Migration notes for nRF Connect SDK v2.7.99-cs2 and the nRF54H20 DK`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/migration/migration_guide_nRF54H20_cs_to_2_7_99-cs2.html
-.. _`Migration notes for nRF Connect SDK v2.7.99-cs1 and the nRF54H20 DK`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/migration/migration_guide_nRF54H20_cs_to_2_7_99-cs1.html
-.. _`Migration notes for nRF Connect SDK v2.7.0 for nRF54H20 DK users`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/migration/migration_guide_nRF54H20_cs_to_2_7.html
-.. _`Transition your development environment to nRF Connect SDK v2.7.0 for v2.4.99-cs3 users`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/migration/nRF54H20_migration_2.7/transition_guide_2.4.99-cs3_to_2.7_environment.html
-.. _`Update your development environment for nRF Connect SDK v2.7.0 for v2.6.99-cs2 users`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/migration/nRF54H20_migration_2.7/migration_guide_2.6.99-cs2_to_2_7_environment.html
-.. _`Migrate your application for the nRF54H20 DK to nRF Connect SDK v2.7.0 for v2.6.99-cs2 users`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/migration/nRF54H20_migration_2.7/migration_guide_2.6.99-cs2_to_2.7_application.html
-.. _`Migrate your application for the nRF54H20 DK to nRF Connect SDK v2.7.0 for v2.4.99-cs3 users`: https://docs.nordicsemi.com/bundle/ncs-latest/page/nrf/releases_and_maturity/migration/nRF54H20_migration_2.7/migration_guide_2.4.99-cs3_to_2.7_application.html
-.. _`Migrating from Secure Partition Manager to Trusted Firmware-M`: https://docs.nordicsemi.com/bundle/ncs-2.0.0/page/nrf/ug_tfm.html#migrating_from_secure_partition_manager_to_trusted_firmware-m
-
-.. _`nRF54H20 DK getting started guide for the nRF Connect SDK v2.6.99-cs2`: https://docs.nordicsemi.com/bundle/ncs-2.6.99-cs2/page/nrf/device_guides/working_with_nrf/nrf54h/ug_nrf54h20_gs.html
-
-.. _`Matter weather station application from the v2.1.1`: https://docs.nordicsemi.com/bundle/ncs-2.1.1/page/nrf/applications/matter_weather_station/README.html
-
-.. _`CONFIG_BT_CTLR_TX_PWR_MINUS`: https://docs.nordicsemi.com/bundle/ncs-latest/page/kconfig/index.html#!CONFIG_BT_CTLR_TX_PWR_MINUS
-.. _`CONFIG_BT_CTLR_TX_PWR_PLUS`: https://docs.nordicsemi.com/bundle/ncs-latest/page/kconfig/index.html#!CONFIG_BT_CTLR_TX_PWR_PLUS
-.. _`CONFIG_PSA_SSF_CRYPTO_CLIENT`: https://docs.nordicsemi.com/bundle/ncs-latest/page/kconfig/index.html#!CONFIG_PSA_SSF_CRYPTO_CLIENT
-.. _`Matter factory data Kconfig options`: https://docs.nordicsemi.com/bundle/ncs-latest/page/kconfig/index.html#!CHIP_FACTORY_DATA
-.. _`Kconfig search results`: https://docs.nordicsemi.com/bundle/ncs-latest/page/kconfig/index.html#!CONFIG_PM_PARTITION_SIZE
-.. _`CONFIG_PSA_WANT_*`: https://docs.nordicsemi.com/bundle/ncs-latest/page/kconfig/index.html#!CONFIG_PSA_WANT_*
-.. _`CONFIG_PSA_USE_*`: https://docs.nordicsemi.com/bundle/ncs-latest/page/kconfig/index.html#!CONFIG_PSA_USE_*
-.. _`CONFIG_FPROTECT_*`: https://docs.nordicsemi.com/bundle/ncs-latest/page/kconfig/index.html#!CONFIG_FPROTECT_*
-
-.. _`Threads`: https://docs.nordicsemi.com/bundle/ncs-latest/page/zephyr/kernel/services/threads/index.html
-
-.. _`Network Traffic Generator`: https://docs.nordicsemi.com/bundle/ncs-latest/page/zephyr/connectivity/networking/api/zperf.html
-
-.. _`Zephyr Logging`: https://docs.nordicsemi.com/bundle/ncs-latest/page/zephyr/services/logging/index.html
-.. _`Dictionary-based Logging`: https://docs.nordicsemi.com/bundle/ncs-latest/page/zephyr/services/logging/index.html#dictionary-based_logging
-.. _`Run-time Filtering`: https://docs.nordicsemi.com/bundle/ncs-latest/page/zephyr/services/logging/index.html#runtime_filtering
-.. _`Device Runtime Power Management`: https://docs.nordicsemi.com/bundle/ncs-latest/page/zephyr/services/pm/device_runtime.html
-.. _`System Power Off`: https://docs.nordicsemi.com/bundle/zephyr-apis-latest/page/group_sys_poweroff.html
-.. _`System Power Management`: https://docs.nordicsemi.com/bundle/ncs-latest/page/zephyr/services/pm/system.html
-
-.. _`nRF9160: GPS with SUPL client library`: https://docs.nordicsemi.com/bundle/ncs-1.2.0/page/nrf/samples/nrf9160/gps/README.html
-
-.. _`previous method to define a board (hardware model)`: https://docs.nordicsemi.com/bundle/ncs-2.6.1/page/zephyr/hardware/porting/board_porting.html
-
-.. _`nRF Asset Tracker project`: https://docs.nordicsemi.com/bundle/nrf-asset-tracker-saga/page/index.html
-
-.. _`Board Configurator app`: https://docs.nordicsemi.com/bundle/nrf-connect-board-configurator/page/index.html
-
-.. _`Bluetooth Low Energy app`: https://docs.nordicsemi.com/bundle/nrf-connect-ble/page/index.html
-
-.. _`Cellular Monitor app`: https://docs.nordicsemi.com/bundle/nrf-connect-cellularmonitor/page/index.html
-.. _`Managing credentials`: https://docs.nordicsemi.com/bundle/nrf-connect-cellularmonitor/page/managing_credentials.html
-.. _`Programming Nordic Thingy:91 firmware`: https://docs.nordicsemi.com/bundle/nrf-connect-cellularmonitor/page/programming_thingy91.html
-
-.. _`Matter Quick Start app`: https://docs.nordicsemi.com/bundle/nrf-connect-matter-quickstart/page/index.html
-.. _`Matter Cluster Editor app`: https://docs.nordicsemi.com/bundle/nrf-connect-matter-cluster-editor/page/index.html
-.. _`nPM PowerUP app`: https://docs.nordicsemi.com/bundle/nrf-connect-npm/page/index.html
-.. _`Quick Start app`: https://docs.nordicsemi.com/bundle/nrf-connect-quickstart/page/index.html
-.. _`RSSI Viewer app`: https://docs.nordicsemi.com/bundle/nrf-connect-rssi-viewer/page/index.html
-
-.. _`Direct Test Mode app`: https://docs.nordicsemi.com/bundle/nrf-connect-direct-test-mode/page/index.html
-
-.. _`Programmer app`: https://docs.nordicsemi.com/bundle/nrf-connect-programmer/page/index.html
-.. _`Programming the nRF52840 Dongle`: https://docs.nordicsemi.com/bundle/nrf-connect-programmer/page/programming_nrf52840_dongle.html
-.. _`Programming a Development Kit`: https://docs.nordicsemi.com/bundle/nrf-connect-programmer/page/programming_dk.html
+.. _`Programmer app`: https://docs.nordicsemi.com/bundle/swtools_docs/page/app/pc-nrfconnect-programmer/index.html
+.. _`Programming the nRF52840 Dongle`: https://docs.nordicsemi.com/bundle/swtools_docs/page/app/pc-nrfconnect-programmer/programming_nrf52840_dongle.html
+.. _`Programming a Development Kit`: https://docs.nordicsemi.com/bundle/swtools_docs/page/app/pc-nrfconnect-programmer/programming_dk.html
 .. _`Programming Nordic Thingy53`:
-.. _`Programming Nordic Thingy prototyping platforms`: https://docs.nordicsemi.com/bundle/nrf-connect-programmer/page/programming_thingy.html
-.. _`Programming nRF91 Series DK firmware`: https://docs.nordicsemi.com/bundle/nrf-connect-programmer/page/programming_91dk.html
+.. _`Programming Nordic Thingy prototyping platforms`: https://docs.nordicsemi.com/bundle/swtools_docs/page/app/pc-nrfconnect-programmer/programming_thingy.html
+.. _`Programming nRF91 Series DK firmware`: https://docs.nordicsemi.com/bundle/swtools_docs/page/app/pc-nrfconnect-programmer/programming_91dk.html
 
-.. _`Serial Terminal app`: https://docs.nordicsemi.com/bundle/nrf-connect-serial-terminal/page/index.html
-.. _`Connecting using the Serial Terminal app`: https://docs.nordicsemi.com/bundle/nrf-connect-serial-terminal/page/connecting.html
+.. _`Serial Terminal app`: https://docs.nordicsemi.com/bundle/swtools_docs/page/app/pc-nrfconnect-serial-terminal/index.html
+.. _`Connecting using the Serial Terminal app`: https://docs.nordicsemi.com/bundle/swtools_docs/page/app/pc-nrfconnect-serial-terminal/connecting.html
 
 .. _`nRF Thread Topology Monitor`: https://docs.nordicsemi.com/bundle/ug_nrf_ttm/page/UG/nrf_ttm/ttm_introduction.html
 .. _`nRF Sniffer for 802.15.4`: https://docs.nordicsemi.com/bundle/ug_sniffer_802154/page/UG/sniffer_802154/intro_802154.html
@@ -769,11 +522,9 @@
 .. _`Power Profiler Kit II (PPK2)`: https://docs.nordicsemi.com/bundle/ug_ppk2/page/UG/ppk/PPK_user_guide_Intro.html
 .. _`Install the Power Profiler app`: https://docs.nordicsemi.com/bundle/ug_ppk2/page/UG/common/nrf_connect_app_installing.html
 .. _`Using the Power Profiler app`: https://docs.nordicsemi.com/bundle/ug_ppk2/page/UG/ppk/PPK_user_guide_Running_the_software.html
-.. _`Power Profiler app`: https://docs.nordicsemi.com/bundle/nrf-connect-ppk/page/index.html
+.. _`Power Profiler app`: https://docs.nordicsemi.com/bundle/swtools_docs/page/app/pc-nrfconnect-ppk/index.html
 
 .. _`Electrical specification for nRF7002`: https://docs.nordicsemi.com/bundle/ps_nrf7002/page/chapters/elspec/doc/electrical_specification.html
-
-.. _`LwM2M carrier sample for v2.5.2`: https://docs.nordicsemi.com/bundle/ncs-2.5.2/page/nrf/samples/cellular/lwm2m_carrier/README.html
 
 .. _`nRF pynrfjprog`: https://docs.nordicsemi.com/bundle/ug_pynrfjprog/page/UG/pynrfjprog/pynrfjprog_lpage.html
 
@@ -871,6 +622,8 @@
 .. _`nRF54LV10 DK User Guide`: https://docs.nordicsemi.com/bundle/ug_nrf54lv10_dk/page/UG/nRF54LV10_DK/intro/intro.html
 .. _`nRF54LV10 Compatibility Matrix`: https://docs.nordicsemi.com/bundle/comp_matrix_nrf54lv10a/page/COMP/nrf54lv10a/nrf54lv10a_comp_matrix.html
 
+.. _`nRF54LS05A/B Datasheet`: https://docs.nordicsemi.com/bundle/ps_nrf54LS05A/page/keyfeatures_html5.html
+
 .. _`nRF53 Series`: https://docs.nordicsemi.com/category/nrf-53-series
 
 .. _`nRF5340 Product Specification`: https://docs.nordicsemi.com/bundle/ps_nrf5340/page/keyfeatures_html5.html
@@ -882,6 +635,7 @@
 .. _`Execute in place page in the nRF5340 Product Specification`: https://docs.nordicsemi.com/bundle/ps_nrf5340/page/qspi.html#d1789e363
 .. _`nRF5340 Compatibility Matrix`: https://docs.nordicsemi.com/bundle/comp_matrix_nrf5340/page/COMP/nrf5340/nrf5340_comp_matrix.html
 .. _`nRF5340 Bluetooth DNs and QDIDs Compatibility Matrix`: https://docs.nordicsemi.com/bundle/comp_matrix_nrf5340/page/COMP/nrf5340/nrf5340_ble_qdid_qual_matrix.html
+.. _`nRF5340 Bluetooth LE Audio QDIDs`: https://docs.nordicsemi.com/bundle/comp_matrix_nrf5340/page/COMP/nrf5340/nrf5340_audio_qdid.html
 
 .. _`nRF5340 Audio DK Hardware`: https://docs.nordicsemi.com/bundle/ug_nrf5340_audio/page/UG/nrf5340_audio/intro.html
 .. _`Requirements for external flash memory DFU`: https://docs.nordicsemi.com/bundle/ug_nrf5340_audio/page/UG/nrf5340_audio/hw_external_memory.html
@@ -982,6 +736,7 @@
 .. _`AP-Protect for nRF54LV10A`: https://docs.nordicsemi.com/bundle/ps_nrf54LV10A/page/ctrl-ap.html
 .. _`AP-Protect for nRF54LM20A`: https://docs.nordicsemi.com/bundle/ps_nrf54LM20A/page/ctrl-ap.html
 .. _`AP-Protect for nRF54L15`: https://docs.nordicsemi.com/bundle/ps_nrf54L15/page/ctrl-ap.html
+.. _`AP-Protect for nRF54LS05A`: https://docs.nordicsemi.com/bundle/ps_nrf54LS05A/page/ctrl-ap.html
 .. _`AP-Protect for nRF5340`: https://docs.nordicsemi.com/bundle/ps_nrf5340/page/debugandtrace.html#ariaid-title9
 .. _`AP-Protect for nRF52840`:
 .. _`access port protection mechanism`: https://docs.nordicsemi.com/bundle/ps_nrf52840/page/dif.html#ariaid-title3
@@ -993,7 +748,20 @@
 .. _`AP-Protect for nRF52805`: https://docs.nordicsemi.com/bundle/ps_nrf52805/page/dif.html#ariaid-title3
 
 .. _`nRF54L Series Production Programming`: https://docs.nordicsemi.com/bundle/nan_047/page/APP/nan_production_programming/intro.html
+.. _`Disabling AP-Protect on nRF54L`: https://docs.nordicsemi.com/bundle/nan_047/page/APP/nan_production_programming/nRF54L/nrf54l_disable_approtect.html
+.. _`Enabling device protection on nRF54L`: https://docs.nordicsemi.com/bundle/nan_047/page/APP/nan_production_programming/nRF54L/nrf54l_device_protection.html
+.. _`Checking AP-Protect status on nRF54L`: https://docs.nordicsemi.com/bundle/nan_047/page/APP/nan_production_programming/checking_approtect_status.html
 .. _`Provisioning KMU data`: https://docs.nordicsemi.com/bundle/nan_047/page/APP/nan_production_programming/nRF54L/nrf54l_provisioning_kmu_data.html
+
+.. _`nRF91 Series Production Programming`: https://docs.nordicsemi.com/bundle/nan_041/page/APP/nan_production_programming/intro.html
+.. _`Unlocking nRF91`: https://docs.nordicsemi.com/bundle/nan_041/page/APP/nan_production_programming/unlocking_nrf91.html
+.. _`Enabling device protection on nRF91`: https://docs.nordicsemi.com/bundle/nan_041/page/APP/nan_production_programming/device_protection.html
+.. _`Checking AP-Protect status on nRF91`: https://docs.nordicsemi.com/bundle/nan_041/page/APP/nan_production_programming/check_approtect_enabled.html
+
+.. _`nRF5340 Production Programming`: https://docs.nordicsemi.com/bundle/nan_042/page/APP/nan_production_programming/intro.html
+.. _`Disabling AP-Protect on nRF5340`: https://docs.nordicsemi.com/bundle/nan_042/page/APP/nan_production_programming/disable_approtect.html
+.. _`Enabling device protection on nRF5340`: https://docs.nordicsemi.com/bundle/nan_042/page/APP/nan_production_programming/device_protection.html
+.. _`AP-Protect and ERASEPROTECT troubleshooting for nRF5340`: https://docs.nordicsemi.com/bundle/nan_042/page/APP/nan_production_programming/approtect_eraseprotect_enabled.html
 
 .. _`nRF9160 Mobile network operator certifications`: https://docs.nordicsemi.com/bundle/comp_matrix_nrf9160/page/COMP/nrf9160/nrf9160_operator_certifications.html
 .. _`nRF9161 Mobile network operator certifications`: https://docs.nordicsemi.com/bundle/comp_matrix_nrf9161/page/COMP/nrf9161/nrf9161_operator_certifications.html
@@ -1002,7 +770,6 @@
 .. _`Modem firmware compatibility matrix for the nRF9160 SoC`: https://docs.nordicsemi.com/bundle/comp_matrix_nrf9160/page/COMP/nrf9160/nrf9160_modem_fw.html
 .. _`Modem firmware compatibility matrix for the nRF9161 SoC`: https://docs.nordicsemi.com/bundle/comp_matrix_nrf9161/page/COMP/nrf9161/nrf9161_modem_fw.html
 .. _`Modem firmware compatibility matrix for the nRF9151 SoC`: https://docs.nordicsemi.com/bundle/comp_matrix_nrf9151/page/COMP/nrf9151/nrf9151_modem_fw.html
-
 
 .. _`Electrical specification of nRF9160`: https://docs.nordicsemi.com/bundle/ps_nrf9160/page/_tmp/alta.nRF9160/autodita/APPLICATION.CURRENT/parameters.frontpage.html
 
@@ -1018,22 +785,25 @@
 .. _`nrf5sdk-tools command overview`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-nrf5sdk-tools/guides/intro.html
 .. _`Generating DFU packages`: https://docs.nordicsemi.com/bundle/nrfutil/page/guides-nrf5sdk/dfu_generating_packages.html
 .. _`DFU over a serial USB connection`: https://docs.nordicsemi.com/bundle/nrfutil/page/guides-nrf5sdk/dfu_performing.html#dfu-over-a-serial-usb-connection
-.. _`Toolchain Manager command`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-toolchain-manager/nrfutil-toolchain-manager_0.14.1.html
+.. _`Toolchain Manager command`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-toolchain-manager/nrfutil-toolchain-manager.html
 .. _`sdk-manager command`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-sdk-manager/nrfutil-sdk-manager.html
 .. _`sdk-manager Configuration settings`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-sdk-manager/guides/sdk_manager_config_settings.html
 .. _`sdk-manager Starting and inspecting the toolchain environment`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-sdk-manager/guides/sdk_manager_env_launch.html
-.. _`Recovering the device`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-device/guides/programming_recovery.html
 .. _`nrfutil-trace`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-trace/CHANGELOG.html
 .. _`Capturing LTE modem trace data`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-trace/guides/tracing_lte.html
 .. _`Capturing STM trace data`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-trace/guides/tracing_stm.html
 .. _`nRF Sniffer for Bluetooth LE`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-ble-sniffer/guides/overview.html
+.. _`Logging HCI packets`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-ble-sniffer/guides/hci_logger.html
 .. _`Device command overview`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-device/guides/programming.html
 .. _`Programming application firmware using MCUboot serial recovery`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-device/guides/programming_firmware_thingy91.html
 .. _`Programming modem firmware using MCUboot serial recovery`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-device/guides/programming_firmware_thingy91.html
 .. _`Programming application firmware on the nRF54L SoCs`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-device/guides/programming_nrf54L15.html
 .. _`Upgrading modem firmware using J-Link`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-device/guides/programming_modem_9160.html
 .. _`Provisioning cryptographic keys`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-device/guides/provisioning_keys.html
-.. _`Logging HCI packets`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-ble-sniffer/guides/hci_logger.html
+.. _`Erasing the device`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-device/guides/programming_erasing.html
+.. _`Recovering the device`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-device/guides/programming_recovery.html
+.. _`Configuring readback protection`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-device/guides/programming_readback_protection.html
+.. _`nRF Util mcu-manager serial`: https://docs.nordicsemi.com/bundle/nrfutil/page/nrfutil-mcu-manager/nrfutil-mcu-manager.html
 
 .. _`anomaly 19`: https://docs.nordicsemi.com/bundle/errata_nRF5340_EngA/page/ERR/nRF5340/EngineeringA/latest/anomaly_340_19.html
 
@@ -1056,11 +826,21 @@
 
 .. _`SWD Select`: https://docs.nordicsemi.com/bundle/ug_thingy91/page/UG/thingy91/hw_description/programming_debugging_interface.html
 
+.. _`Errata 36`: https://docs.nordicsemi.com/bundle/errata_nRF9161_Rev1/page/ERR/nRF9161/Rev1/latest/anomaly_161_36.html
 .. _`Errata 254`: https://docs.nordicsemi.com/bundle/errata_nRF52840_Rev3/page/ERR/nRF52840/Rev3/latest/config_840_254.html
 .. _`Errata 255`: https://docs.nordicsemi.com/bundle/errata_nRF52833_Rev2/page/ERR/nRF52833/Rev2/latest/config_833_255.html
 .. _`Errata 256`: https://docs.nordicsemi.com/bundle/errata_nRF52820_Rev3/page/ERR/nRF52820/Rev3/latest/config_820_256.html
 .. _`Errata 257`: https://docs.nordicsemi.com/bundle/errata_nRF52811_Rev2/page/ERR/nRF52811/Rev2/latest/config_811_257.html
 .. _`Errata 117`: https://docs.nordicsemi.com/bundle/errata_nRF5340_Rev1/page/ERR/nRF5340/Rev1/latest/anomaly_340_117.html
+
+.. _`nRF54L05 Errata`: https://docs.nordicsemi.com/bundle/errata_nRF54L05_Rev2/page/ERR/nRF54L05/Rev2/latest/err_L05_new.html
+.. _`nRF54L10 Errata`: https://docs.nordicsemi.com/bundle/errata_nRF54L10_Rev2/page/ERR/nRF54L10/Rev2/latest/err_L10_new.html
+.. _`nRF54L15 Errata`: https://docs.nordicsemi.com/bundle/errata_nRF54L15_Rev2/page/ERR/nRF54L15/Rev2/latest/err_L15_new.html
+.. _`nRF54LM20A Errata`: https://docs.nordicsemi.com/bundle/errata_nRF54LM20A_EngB/page/ERR/nRF54LM20A/EngineeringB/latest/err_20A_new.html
+.. _`nRF54LM20B Errata`: https://docs.nordicsemi.com/bundle/errata_nRF54LM20B_EngB/page/ERR/nRF54LM20B/EngineeringB/latest/err_20B_new.html
+.. _`nRF54LV10A Errata`: https://docs.nordicsemi.com/bundle/errata_nRF54LV10A_EngB/page/ERR/nRF54LV10A/EngineeringB/latest/err_10A_new.html
+.. _`nRF54LS05A Errata`: https://docs.nordicsemi.com/bundle/errata_nRF54LS05A_EngA/page/ERR/nRF54LS05A/EngineeringA/latest/err_05A_new.html
+.. _`nRF54LS05B Errata`: https://docs.nordicsemi.com/bundle/errata_nRF54LS05B_EngA/page/ERR/nRF54LS05B/EngineeringA/latest/err_05B_new.html
 
 .. _`Unauthorized Thread Network Key Update (SA-2023-234) vulnerability`: https://docs.nordicsemi.com/bundle/SA/resource/SA-2023-234-v1_1.pdf
 
@@ -1092,6 +872,7 @@
 .. _`Application-specific flash options`: https://docs.nordicsemi.com/bundle/nrf-connect-vscode/page/guides/bd_work_with_boards.html#how-to-flash-boards
 .. _`CMake build system`: https://docs.nordicsemi.com/bundle/nrf-connect-vscode/page/guides/build_overview.html#cmake-build-system
 .. _`How to work with build configurations`: https://docs.nordicsemi.com/bundle/nrf-connect-vscode/page/guides/build_config.html
+.. _`How to set up a build configuration`: https://docs.nordicsemi.com/bundle/nrf-connect-vscode/page/guides/build_config.html#how-to-set-up-a-build-configuration
 .. _`Welcome View`: https://docs.nordicsemi.com/bundle/nrf-connect-vscode/page/reference/ui_sidebar_welcome.html
 .. _`Applications View`: https://docs.nordicsemi.com/bundle/nrf-connect-vscode/page/reference/ui_sidebar_applications.html
 .. _`Actions View`: https://docs.nordicsemi.com/bundle/nrf-connect-vscode/page/reference/ui_sidebar_actions.html
@@ -1107,8 +888,306 @@
 .. _`switch to the pre-release version of the extension`: https://docs.nordicsemi.com/bundle/nrf-connect-vscode/page/rel_notes_overview.html#switching-to-a-pre-release-version
 .. _`How to work with sysbuild domains`: https://docs.nordicsemi.com/bundle/nrf-connect-vscode/page/guides/build_multi_domain.html
 
+.. _`Edge AI Add-on for nRF Connect SDK`: https://docs.nordicsemi.com/bundle/addon-edge-ai_latest/page/index.html
+.. _`nRF Door Lock and Access Control Add-on`: https://docs.nordicsemi.com/bundle/door_lock_and_access_control_latest/page/index.html
+
+.. ### Source: nrfconnectdocs.nordicsemi.com
+
+.. _`connecting to nRF Cloud`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/libraries/networking/nrf_cloud.html#connecting
+
+.. _`nRF Connect SDK v1.4.0 documentation`: https://nrfconnectdocs.nordicsemi.com/ncs/1.4.0/nrf/index.html
+.. _`nRF Connect SDK v1.3.0 documentation`: https://nrfconnectdocs.nordicsemi.com/ncs/1.3.0/nrf/index.html
+.. _`nRF Connect SDK v1.2.1 documentation`: https://nrfconnectdocs.nordicsemi.com/ncs/1.2.1/nrf/index.html
+.. _`nRF Connect SDK v1.2.0 documentation`: https://nrfconnectdocs.nordicsemi.com/ncs/1.2.0/nrf/index.html
+.. _`nRF Connect SDK v1.1.0 documentation`: https://nrfconnectdocs.nordicsemi.com/ncs/1.1.0/nrf/index.html
+.. _`nRF Connect SDK v1.0.0 documentation`: https://nrfconnectdocs.nordicsemi.com/ncs/1.0.0/nrf/index.html
+.. _`nRF Connect SDK v0.4.0 documentation`: https://nrfconnectdocs.nordicsemi.com/ncs/0.4.0/nrf/index.html
+.. _`nRF Connect SDK v0.3.0 documentation`: https://nrfconnectdocs.nordicsemi.com/ncs/0.3.0/nrf/index.html
+.. _`nRF Connect SDK latest documentation`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/index.html
+
+.. _`TF-M documentation`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/tfm/wrapper.html
+.. _`TF-M secure partition integration guide`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/tfm/integration_guide/services/tfm_secure_partition_addition.html
+.. _`TF-M Platform`: https://docs.nordicsemi.com/bundle/ncs-latest/page/tfm/integration_guide/services/tfm_platform_integration_guide.html
+.. _`TF-M ITS`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/tfm/integration_guide/services/tfm_its_integration_guide.html
+.. _`TF-M Crypto`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/tfm/integration_guide/services/tfm_crypto_integration_guide.html
+.. _`TF-M PS`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/tfm/integration_guide/services/tfm_ps_integration_guide.html
+.. _`TF-M Attestation`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/tfm/integration_guide/services/tfm_attestation_integration_guide.html
+.. _`TF-M Secure Interrupt Integration`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/tfm/integration_guide/tfm_secure_irq_integration_guide.html
+.. _`TF-M Secure Partition Manager`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/tfm/design_docs/services/secure_partition_manager.html
+.. _`TF-M Inter-Process Communication`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/tfm/design_docs/services/tfm_psa_inter_process_communication.html
+.. _`FF-M Isolation Rules`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/tfm/design_docs/ff_isolation.html
+
+.. _`Fprotect`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/libraries/security/bootloader/fprotect.html
+
+.. _`HCI Events`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrfxlib/softdevice_controller/doc/api.html#hci-events
+
+.. _`nRF socket options`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrfxlib/nrf_modem/doc/sockets.html
+
+.. _`Managing keys`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/mcuboot/imgtool.html#managing-keys
+
+.. _`known issues page on the main branch`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html
+.. _`known issues for nRF Connect SDK v3.3.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v3-3-0
+.. _`known issues for nRF Connect SDK v3.2.4`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v3-2-4
+.. _`known issues for nRF Connect SDK v3.2.3`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v3-2-3
+.. _`known issues for nRF Connect SDK v3.2.2`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v3-2-2
+.. _`known issues for nRF Connect SDK v3.2.1`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v3-2-1
+.. _`known issues for nRF Connect SDK v3.2.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v3-2-0
+.. _`known issues for nRF Connect SDK v3.1.1`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v3-1-1
+.. _`known issues for nRF Connect SDK v3.1.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v3-1-0
+.. _`known issues for nRF Connect SDK v3.0.2`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v3-0-2
+.. _`known issues for nRF Connect SDK v3.0.1`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v3-0-1
+.. _`known issues for nRF Connect SDK v3.0.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v3-0-0
+.. _`known issues for nRF Connect SDK v2.9.3`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-9-3
+.. _`known issues for nRF Connect SDK v2.9.2`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-9-2
+.. _`known issues for nRF Connect SDK v2.9.1`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-9-1
+.. _`known issues for nRF Connect SDK v2.9.0-nRF54H20-1`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-9-0-nRF54H20-1
+.. _`known issues for nRF Connect SDK v2.9.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-9-0
+.. _`known issues for nRF Connect SDK v2.8.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-8-0
+.. _`known issues for nRF Connect SDK v2.7.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-7-0
+.. _`known issues for nRF Connect SDK v2.6.6`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-6-6
+.. _`known issues for nRF Connect SDK v2.6.5`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-6-5
+.. _`known issues for nRF Connect SDK v2.6.4`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-6-4
+.. _`known issues for nRF Connect SDK v2.6.3`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-6-3
+.. _`known issues for nRF Connect SDK v2.6.2`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-6-2
+.. _`known issues for nRF Connect SDK v2.6.1`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-6-1
+.. _`known issues for nRF Connect SDK v2.6.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-6-0
+.. _`known issues for nRF Connect SDK v2.5.3`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-5-3
+.. _`known issues for nRF Connect SDK v2.5.2`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-5-2
+.. _`known issues for nRF Connect SDK v2.5.1`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-5-1
+.. _`known issues for nRF Connect SDK v2.5.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-5-0
+.. _`known issues for nRF Connect SDK v2.4.4`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-4-4
+.. _`known issues for nRF Connect SDK v2.4.3`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-4-3
+.. _`known issues for nRF Connect SDK v2.4.2`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-4-2
+.. _`known issues for nRF Connect SDK v2.4.1`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-4-1
+.. _`known issues for nRF Connect SDK v2.4.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-4-0
+.. _`known issues for nRF Connect SDK v2.3.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-3-0
+.. _`known issues for nRF Connect SDK v2.2.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-2-0
+.. _`known issues for nRF Connect SDK v2.1.4`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-1-4
+.. _`known issues for nRF Connect SDK v2.1.3`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-1-3
+.. _`known issues for nRF Connect SDK v2.1.2`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-1-2
+.. _`known issues for nRF Connect SDK v2.1.1`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-1-1
+.. _`known issues for nRF Connect SDK v2.1.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-1-0
+.. _`known issues for nRF Connect SDK v2.0.2`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-0-2
+.. _`known issues for nRF Connect SDK v2.0.1`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-0-1
+.. _`known issues for nRF Connect SDK v2.0.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v2-0-0
+.. _`known issues for nRF Connect SDK v1.9.2`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v1-9-2
+.. _`known issues for nRF Connect SDK v1.9.1`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v1-9-1
+.. _`known issues for nRF Connect SDK v1.9.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v1-9-0
+.. _`known issues for nRF Connect SDK v1.8.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v1-8-0
+.. _`known issues for nRF Connect SDK v1.7.1`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v1-7-1
+.. _`known issues for nRF Connect SDK v1.7.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v1-7-0
+.. _`known issues for nRF Connect SDK v1.6.1`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v1-6-1
+.. _`known issues for nRF Connect SDK v1.6.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v1-6-0
+.. _`known issues for nRF Connect SDK v1.5.2`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v1-5-2
+.. _`known issues for nRF Connect SDK v1.5.1`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v1-5-1
+.. _`known issues for nRF Connect SDK v1.5.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v1-5-0
+.. _`known issues for nRF Connect SDK v1.4.2`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v1-4-2
+.. _`known issues for nRF Connect SDK v1.4.1`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v1-4-1
+.. _`known issues for nRF Connect SDK v1.4.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/known_issues.html?v=v1-4-0
+
+.. _`Repositories and revisions for v3.3.0`: https://nrfconnectdocs.nordicsemi.com/ncs/3.3.0/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v3.2.4`: https://nrfconnectdocs.nordicsemi.com/ncs/3.2.4/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v3.2.3`: https://nrfconnectdocs.nordicsemi.com/ncs/3.2.3/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v3.2.2`: https://nrfconnectdocs.nordicsemi.com/ncs/3.2.2/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v3.2.1`: https://nrfconnectdocs.nordicsemi.com/ncs/3.2.1/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v3.2.0`: https://nrfconnectdocs.nordicsemi.com/ncs/3.2.0/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v3.1.1`: https://nrfconnectdocs.nordicsemi.com/ncs/3.1.1/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v3.1.0`: https://nrfconnectdocs.nordicsemi.com/ncs/3.1.0/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v3.0.2`: https://nrfconnectdocs.nordicsemi.com/ncs/3.0.2/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v3.0.1`: https://nrfconnectdocs.nordicsemi.com/ncs/3.0.1/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v3.0.0`: https://nrfconnectdocs.nordicsemi.com/ncs/3.0.0/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v2.9.3`: https://nrfconnectdocs.nordicsemi.com/ncs/2.9.3/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v2.9.2`: https://nrfconnectdocs.nordicsemi.com/ncs/2.9.2/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v2.9.1`: https://nrfconnectdocs.nordicsemi.com/ncs/2.9.1/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v2.9.0-nRF54H20-1`: https://nrfconnectdocs.nordicsemi.com/ncs/2.9.0-nRF54H20-1/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v2.9.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.9.0/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v2.8.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.8.0/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v2.7.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.7.0/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v2.6.6`: https://nrfconnectdocs.nordicsemi.com/ncs/2.6.6/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v2.6.5`: https://nrfconnectdocs.nordicsemi.com/ncs/2.6.5/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v2.6.4`: https://nrfconnectdocs.nordicsemi.com/ncs/2.6.4/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v2.6.3`: https://nrfconnectdocs.nordicsemi.com/ncs/2.6.3/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v2.6.2`: https://nrfconnectdocs.nordicsemi.com/ncs/2.6.2/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v2.6.1`: https://nrfconnectdocs.nordicsemi.com/ncs/2.6.1/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v2.6.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.6.0/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v2.5.3`: https://nrfconnectdocs.nordicsemi.com/ncs/2.5.3/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v2.5.2`: https://nrfconnectdocs.nordicsemi.com/ncs/2.5.2/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v2.5.1`: https://nrfconnectdocs.nordicsemi.com/ncs/2.5.1/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v2.5.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.5.0/nrf/releases_and_maturity/repository_revisions.html
+.. _`Repositories and revisions for v2.4.4`: https://nrfconnectdocs.nordicsemi.com/ncs/2.4.4/nrf/introduction.html#ncs-repository-revisions
+.. _`Repositories and revisions for v2.4.3`: https://nrfconnectdocs.nordicsemi.com/ncs/2.4.3/nrf/introduction.html#ncs-repository-revisions
+.. _`Repositories and revisions for v2.4.2`: https://nrfconnectdocs.nordicsemi.com/ncs/2.4.2/nrf/introduction.html#ncs-repository-revisions
+.. _`Repositories and revisions for v2.4.1`: https://nrfconnectdocs.nordicsemi.com/ncs/2.4.1/nrf/introduction.html#ncs-repository-revisions
+.. _`Repositories and revisions for v2.4.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.4.0/nrf/introduction.html#ncs-repository-revisions
+.. _`Repositories and revisions for v2.3.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.3.0/nrf/introduction.html#ncs-repository-revisions
+.. _`Repositories and revisions for v2.2.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.2.0/nrf/introduction.html#ncs-repository-revisions
+.. _`Repositories and revisions for v2.1.4`: https://nrfconnectdocs.nordicsemi.com/ncs/2.1.4/nrf/introduction.html#repositories-and-revisions
+.. _`Repositories and revisions for v2.1.3`: https://nrfconnectdocs.nordicsemi.com/ncs/2.1.3/nrf/introduction.html#repositories-and-revisions
+.. _`Repositories and revisions for v2.1.2`: https://nrfconnectdocs.nordicsemi.com/ncs/2.1.2/nrf/introduction.html#repositories-and-revisions
+.. _`Repositories and revisions for v2.1.1`: https://nrfconnectdocs.nordicsemi.com/ncs/2.1.1/nrf/introduction.html#repositories-and-revisions
+.. _`Repositories and revisions for v2.1.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.1.0/nrf/introduction.html#repositories-and-revisions
+.. _`Repositories and revisions for v2.0.2`: https://nrfconnectdocs.nordicsemi.com/ncs/2.0.2/nrf/introduction.html#repositories-and-revisions
+.. _`Repositories and revisions for v2.0.1`: https://nrfconnectdocs.nordicsemi.com/ncs/2.0.1/nrf/introduction.html#repositories-and-revisions
+.. _`Repositories and revisions for v2.0.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.0.0/nrf/introduction.html#repositories-and-revisions
+.. _`Repositories and revisions for v1.9.2`: https://nrfconnectdocs.nordicsemi.com/ncs/1.9.2/nrf/introduction.html#repositories-and-revisions
+.. _`Repositories and revisions for v1.9.1`: https://nrfconnectdocs.nordicsemi.com/ncs/1.9.1/nrf/introduction.html#repositories-and-revisions
+.. _`Repositories and revisions`: https://nrfconnectdocs.nordicsemi.com/ncs/1.9.0/nrf/introduction.html#repositories-and-revisions
+
+.. _`Modem library changelog for v3.3.0`: https://nrfconnectdocs.nordicsemi.com/ncs/3.3.0/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v3.2.4`: https://nrfconnectdocs.nordicsemi.com/ncs/3.2.4/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v3.2.3`: https://nrfconnectdocs.nordicsemi.com/ncs/3.2.3/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v3.2.2`: https://nrfconnectdocs.nordicsemi.com/ncs/3.2.2/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v3.2.1`: https://nrfconnectdocs.nordicsemi.com/ncs/3.2.1/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v3.2.0`: https://nrfconnectdocs.nordicsemi.com/ncs/3.2.0/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v3.1.1`: https://nrfconnectdocs.nordicsemi.com/ncs/3.1.1/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v3.1.0`: https://nrfconnectdocs.nordicsemi.com/ncs/3.1.0/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v3.0.2`: https://nrfconnectdocs.nordicsemi.com/ncs/3.0.2/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v3.0.1`: https://nrfconnectdocs.nordicsemi.com/ncs/3.0.1/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v3.0.0`: https://nrfconnectdocs.nordicsemi.com/ncs/3.0.0/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v2.9.3`: https://nrfconnectdocs.nordicsemi.com/ncs/2.9.3/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v2.9.2`: https://nrfconnectdocs.nordicsemi.com/ncs/2.9.2/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v2.9.1`: https://nrfconnectdocs.nordicsemi.com/ncs/2.9.1/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v2.9.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.9.0/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v2.8.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.8.0/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v2.7.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.7.0/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v2.6.6`: https://nrfconnectdocs.nordicsemi.com/ncs/2.6.6/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v2.6.5`: https://nrfconnectdocs.nordicsemi.com/ncs/2.6.5/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v2.6.4`: https://nrfconnectdocs.nordicsemi.com/ncs/2.6.4/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v2.6.3`: https://nrfconnectdocs.nordicsemi.com/ncs/2.6.3/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v2.6.2`: https://nrfconnectdocs.nordicsemi.com/ncs/2.6.2/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v2.6.1`: https://nrfconnectdocs.nordicsemi.com/ncs/2.6.1/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v2.6.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.6.0/nrfxlib/nrf_modem/doc/CHANGELOG.html
+.. _`Modem library changelog for v2.5.3`: https://nrfconnectdocs.nordicsemi.com/ncs/2.5.3/nrfxlib/nrf_modem/doc/CHANGELOG.html#nrf-modem-changelog
+.. _`Modem library changelog for v2.5.2`: https://nrfconnectdocs.nordicsemi.com/ncs/2.5.2/nrfxlib/nrf_modem/doc/CHANGELOG.html
+.. _`Modem library changelog for v2.5.1`: https://nrfconnectdocs.nordicsemi.com/ncs/2.5.1/nrfxlib/nrf_modem/doc/CHANGELOG.html
+.. _`Modem library changelog for v2.5.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.5.0/nrfxlib/nrf_modem/doc/CHANGELOG.html
+.. _`Modem library changelog for v2.4.4`: https://nrfconnectdocs.nordicsemi.com/ncs/2.4.4/nrfxlib/nrf_modem/doc/CHANGELOG.html
+.. _`Modem library changelog for v2.4.3`: https://nrfconnectdocs.nordicsemi.com/ncs/2.4.3/nrfxlib/nrf_modem/doc/CHANGELOG.html
+.. _`Modem library changelog for v2.4.2`: https://nrfconnectdocs.nordicsemi.com/ncs/2.4.2/nrfxlib/nrf_modem/doc/CHANGELOG.html
+.. _`Modem library changelog for v2.4.1`: https://nrfconnectdocs.nordicsemi.com/ncs/2.4.1/nrfxlib/nrf_modem/doc/CHANGELOG.html
+.. _`Modem library changelog for v2.4.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.4.0/nrfxlib/nrf_modem/doc/CHANGELOG.html
+.. _`Modem library changelog for v2.3.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.3.0/nrfxlib/nrf_modem/doc/CHANGELOG.html
+.. _`Modem library changelog for v2.2.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.2.0/nrfxlib/nrf_modem/doc/CHANGELOG.html
+.. _`Modem library changelog for v2.1.4`: https://nrfconnectdocs.nordicsemi.com/ncs/2.1.4/nrfxlib/nrf_modem/doc/CHANGELOG.html
+.. _`Modem library changelog for v2.1.3`: https://nrfconnectdocs.nordicsemi.com/ncs/2.1.3/nrfxlib/nrf_modem/doc/CHANGELOG.html
+.. _`Modem library changelog for v2.1.2`: https://nrfconnectdocs.nordicsemi.com/ncs/2.1.2/nrfxlib/nrf_modem/doc/CHANGELOG.html
+.. _`Modem library changelog for v2.1.1`: https://nrfconnectdocs.nordicsemi.com/ncs/2.1.1/nrfxlib/nrf_modem/doc/CHANGELOG.html
+.. _`Modem library changelog for v2.1.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.1.0/nrfxlib/nrf_modem/doc/CHANGELOG.html
+.. _`Modem library changelog for v2.0.2`: https://nrfconnectdocs.nordicsemi.com/ncs/2.0.2/nrfxlib/nrf_modem/doc/CHANGELOG.html
+.. _`Modem library changelog for v2.0.1`: https://nrfconnectdocs.nordicsemi.com/ncs/2.0.1/nrfxlib/nrf_modem/doc/CHANGELOG.html
+.. _`Modem library changelog for v2.0.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.0.0/nrfxlib/nrf_modem/doc/CHANGELOG.html
+.. _`Modem library changelog for v1.9.2`: https://nrfconnectdocs.nordicsemi.com/ncs/1.9.2/nrfxlib/nrf_modem/doc/CHANGELOG.html
+.. _`Modem library changelog for v1.9.1`: https://nrfconnectdocs.nordicsemi.com/ncs/1.9.1/nrfxlib/nrf_modem/doc/CHANGELOG.html
+.. _`Modem library changelog for v1.9.0`: https://nrfconnectdocs.nordicsemi.com/ncs/1.9.0/nrfxlib/nrf_modem/doc/CHANGELOG.html
+
+.. _`LwM2M carrier library changelog for v3.3.0`: https://nrfconnectdocs.nordicsemi.com/ncs/3.3.0/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v3.2.4`: https://nrfconnectdocs.nordicsemi.com/ncs/3.2.4/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v3.2.3`: https://nrfconnectdocs.nordicsemi.com/ncs/3.2.3/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v3.2.2`: https://nrfconnectdocs.nordicsemi.com/ncs/3.2.2/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v3.2.1`: https://nrfconnectdocs.nordicsemi.com/ncs/3.2.1/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v3.2.0`: https://nrfconnectdocs.nordicsemi.com/ncs/3.2.0/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v3.1.1`: https://nrfconnectdocs.nordicsemi.com/ncs/3.1.1/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v3.1.0`: https://nrfconnectdocs.nordicsemi.com/ncs/3.1.0/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v3.0.2`: https://nrfconnectdocs.nordicsemi.com/ncs/3.0.2/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v3.0.1`: https://nrfconnectdocs.nordicsemi.com/ncs/3.0.1/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v3.0.0`: https://nrfconnectdocs.nordicsemi.com/ncs/3.0.0/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v2.9.3`: https://nrfconnectdocs.nordicsemi.com/ncs/2.9.3/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v2.9.2`: https://nrfconnectdocs.nordicsemi.com/ncs/2.9.2/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v2.9.1`: https://nrfconnectdocs.nordicsemi.com/ncs/2.9.1/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v2.9.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.9.0/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v2.8.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.8.0/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v2.7.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.7.0/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v2.6.6`: https://nrfconnectdocs.nordicsemi.com/ncs/2.6.6/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v2.6.5`: https://nrfconnectdocs.nordicsemi.com/ncs/2.6.5/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v2.6.4`: https://nrfconnectdocs.nordicsemi.com/ncs/2.6.4/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v2.6.3`: https://nrfconnectdocs.nordicsemi.com/ncs/2.6.3/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v2.6.2`: https://nrfconnectdocs.nordicsemi.com/ncs/2.6.2/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v2.6.1`: https://nrfconnectdocs.nordicsemi.com/ncs/2.6.1/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v2.6.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.6.0/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+.. _`LwM2M carrier library changelog for v2.5.3`: https://nrfconnectdocs.nordicsemi.com/ncs/2.5.3/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html#liblwm2m-carrier-changelog
+.. _`LwM2M carrier library changelog for v2.5.2`: https://nrfconnectdocs.nordicsemi.com/ncs/2.5.2/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+.. _`LwM2M carrier library changelog for v2.5.1`: https://nrfconnectdocs.nordicsemi.com/ncs/2.5.1/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+.. _`LwM2M carrier library changelog for v2.5.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.5.0/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+.. _`LwM2M carrier library changelog for v2.4.4`: https://nrfconnectdocs.nordicsemi.com/ncs/2.4.4/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+.. _`LwM2M carrier library changelog for v2.4.3`: https://nrfconnectdocs.nordicsemi.com/ncs/2.4.3/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+.. _`LwM2M carrier library changelog for v2.4.2`: https://nrfconnectdocs.nordicsemi.com/ncs/2.4.2/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+.. _`LwM2M carrier library changelog for v2.4.1`: https://nrfconnectdocs.nordicsemi.com/ncs/2.4.1/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+.. _`LwM2M carrier library changelog for v2.4.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.4.0/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+.. _`LwM2M carrier library changelog for v2.3.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.3.0/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+.. _`LwM2M carrier library changelog for v2.2.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.2.0/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+.. _`LwM2M carrier library changelog for v2.1.4`: https://nrfconnectdocs.nordicsemi.com/ncs/2.1.4/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+.. _`LwM2M carrier library changelog for v2.1.3`: https://nrfconnectdocs.nordicsemi.com/ncs/2.1.3/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+.. _`LwM2M carrier library changelog for v2.1.2`: https://nrfconnectdocs.nordicsemi.com/ncs/2.1.2/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+.. _`LwM2M carrier library changelog for v2.1.1`: https://nrfconnectdocs.nordicsemi.com/ncs/2.1.1/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+.. _`LwM2M carrier library changelog for v2.1.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.1.0/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+.. _`LwM2M carrier library changelog for v2.0.2`: https://nrfconnectdocs.nordicsemi.com/ncs/2.0.2/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+.. _`LwM2M carrier library changelog for v2.0.1`: https://nrfconnectdocs.nordicsemi.com/ncs/2.0.1/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+.. _`LwM2M carrier library changelog for v2.0.0`: https://nrfconnectdocs.nordicsemi.com/ncs/2.0.0/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+.. _`LwM2M carrier library changelog for v1.9.2`: https://nrfconnectdocs.nordicsemi.com/ncs/1.9.2/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+.. _`LwM2M carrier library changelog for v1.9.1`: https://nrfconnectdocs.nordicsemi.com/ncs/1.9.1/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+.. _`LwM2M carrier library changelog for v1.9.0`: https://nrfconnectdocs.nordicsemi.com/ncs/1.9.0/nrf/libraries/bin/lwm2m_carrier/CHANGELOG.html
+
+.. _`Migration guide for nRF Connect SDK v3.4.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/migration_guide_3.4.html
+.. _`Migration guide for nRF Connect SDK v3.3.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/migration_guide_3.3.html
+.. _`Migration guide for nRF Connect SDK v3.2.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/migration_guide_3.2.html
+.. _`Migration guide for nRF Connect SDK v3.1.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/migration_guide_3.1.html
+.. _`Migration guide for nRF Connect SDK v3.0.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/migration_guide_3.0.html
+.. _`Migration guide for nRF Connect SDK v2.9.0-nRF54H20-1`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/migration_guide_2.9.0-nRF54H20-1.html
+.. _`Migration guide for nRF Connect SDK v2.9.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/migration_guide_2.9.html
+.. _`Migration guide for nRF Connect SDK v2.8.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/migration_guide_2.8.html
+.. _`Migration guide for nRF Connect SDK v2.7.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/migration_guide_2.7.html
+.. _`Migration guide for nRF Connect SDK v2.6.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/migration_guide_2.6.html
+.. _`Migration guide for nRF Connect SDK v2.5.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/migration_guide_2.5.html
+.. _`Migration guide for nRF Connect SDK v2.0.0`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/migration_guide_1.x_to_2.x.html
+
+.. _`Migrating from Partition Manager to devicetree (DTS)`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/migration_partitions.html
+.. _`Migration from SUIT to IronSide SE for the nRF54H20 SoC`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/migration_3.1_54h_suit_ironside.html
+.. _`Migrating nRF54H20 SoC BICR from DTS to JSON`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/migration_bicr_nRF54H20.html
+.. _`Migrating from multi-image builds to sysbuild`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/migration_sysbuild.html
+.. _`Migration guide for nRF Connect SDK v2.6.99_cs2 for v2.4.99-cs3 users`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/migration_guide_2.4.99-cs3_to_2.6.99-cs2.html
+.. _`Migration notes for nRF Connect SDK v2.7.99-cs2 and the nRF54H20 DK`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/migration_guide_nRF54H20_cs_to_2_7_99-cs2.html
+.. _`Migration notes for nRF Connect SDK v2.7.99-cs1 and the nRF54H20 DK`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/migration_guide_nRF54H20_cs_to_2_7_99-cs1.html
+.. _`Migration notes for nRF Connect SDK v2.7.0 for nRF54H20 DK users`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/migration_guide_nRF54H20_cs_to_2_7.html
+.. _`Transition your development environment to nRF Connect SDK v2.7.0 for v2.4.99-cs3 users`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/nRF54H20_migration_2.7/transition_guide_2.4.99-cs3_to_2.7_environment.html
+.. _`Update your development environment for nRF Connect SDK v2.7.0 for v2.6.99-cs2 users`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/nRF54H20_migration_2.7/migration_guide_2.6.99-cs2_to_2_7_environment.html
+.. _`Migrate your application for the nRF54H20 DK to nRF Connect SDK v2.7.0 for v2.6.99-cs2 users`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/nRF54H20_migration_2.7/migration_guide_2.6.99-cs2_to_2.7_application.html
+.. _`Migrate your application for the nRF54H20 DK to nRF Connect SDK v2.7.0 for v2.4.99-cs3 users`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/nRF54H20_migration_2.7/migration_guide_2.4.99-cs3_to_2.7_application.html
+.. _`Migrating from Secure Partition Manager to Trusted Firmware-M`: https://nrfconnectdocs.nordicsemi.com/ncs/2.0.0/nrf/ug_tfm.html#migrating_from_secure_partition_manager_to_trusted_firmware-m
+
+.. _`migration_guide_3.3_fp_locator_tag`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/nrf/releases_and_maturity/migration/migration_guide_3.3.html#fast_pair_locator_tag_sample
+
+.. _`Matter weather station application from the v2.1.1`: https://nrfconnectdocs.nordicsemi.com/ncs/2.1.1/nrf/applications/matter_weather_station/README.html
+
+.. _`CONFIG_BT_CTLR_TX_PWR_MINUS`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/kconfig/index.html#!CONFIG_BT_CTLR_TX_PWR_MINUS
+.. _`CONFIG_BT_CTLR_TX_PWR_PLUS`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/kconfig/index.html#!CONFIG_BT_CTLR_TX_PWR_PLUS
+.. _`CONFIG_PSA_SSF_CRYPTO_CLIENT`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/kconfig/index.html#!CONFIG_PSA_SSF_CRYPTO_CLIENT
+.. _`Matter factory data Kconfig options`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/kconfig/index.html#!CHIP_FACTORY_DATA
+.. _`Kconfig search results`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/kconfig/index.html#!CONFIG_PM_PARTITION_SIZE
+.. _`CONFIG_PSA_WANT_*`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/kconfig/index.html#!CONFIG_PSA_WANT_*
+.. _`CONFIG_PSA_USE_*`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/kconfig/index.html#!CONFIG_PSA_USE_*
+.. _`CONFIG_FPROTECT_*`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/kconfig/index.html#!CONFIG_FPROTECT_*
+
+.. _`Threads`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/zephyr/kernel/services/threads/index.html
+
+.. _`Network Traffic Generator`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/zephyr/connectivity/networking/api/zperf.html
+
+.. _`Zephyr Logging`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/zephyr/services/logging/index.html
+.. _`Dictionary-based Logging`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/zephyr/services/logging/index.html#dictionary-based-logging
+.. _`Run-time Filtering`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/zephyr/services/logging/index.html#runtime-filtering
+.. _`Device Runtime Power Management`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/zephyr/services/pm/device_runtime.html
+.. _`System Power Off`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/zephyr/doxygen/html/group__sys__poweroff.html
+.. _`System Power Management`: https://nrfconnectdocs.nordicsemi.com/ncs/latest/zephyr/services/pm/system.html
+
+.. _`nRF9160: GPS with SUPL client library`: https://nrfconnectdocs.nordicsemi.com/ncs/1.2.0/nrf/samples/nrf9160/gps/README.html
+
+.. _`previous method to define a board (hardware model)`: https://nrfconnectdocs.nordicsemi.com/ncs/2.6.1/zephyr/hardware/porting/board_porting.html
+
+.. _`LwM2M carrier sample for v2.5.2`: https://nrfconnectdocs.nordicsemi.com/ncs/2.5.2/nrf/samples/cellular/lwm2m_carrier/README.html
+
 .. ### Source: files.nordicsemi.com
 
+.. _`Twister test report for nRF Connect SDK v3.3.0`: https://files.nordicsemi.com/ui/api/v1/download/contentBrowsing/NCS/external/release/v3.3.0/test-report/twister_test_results_report.html?isNativeBrowsing=true
+.. _`Hardware test report for nRF Connect SDK v3.3.0`: https://files.nordicsemi.com/ui/api/v1/download/contentBrowsing/NCS/external/release/v3.3.0/test-report/common_ncs_test_results_report.html?isNativeBrowsing=true
 .. _`Twister test report for nRF Connect SDK v3.2.0`: https://files.nordicsemi.com/ui/api/v1/download/contentBrowsing/NCS/external/release/v3.2.0/test-report/twister_test_results_report.html?isNativeBrowsing=true
 .. _`Hardware test report for nRF Connect SDK v3.2.0`: https://files.nordicsemi.com/ui/api/v1/download/contentBrowsing/NCS/external/release/v3.2.0/test-report/common_ncs_test_results_report.html?isNativeBrowsing=true
 .. _`Twister test report for nRF Connect SDK v3.1.0`: https://files.nordicsemi.com/ui/api/v1/download/contentBrowsing/NCS/external/release/v3.1.0/test-report/twister_test_results_report.html?isNativeBrowsing=true
@@ -1142,7 +1221,9 @@
 .. _`Cellular IoT Fundamentals course`: https://academy.nordicsemi.com/courses/cellular-iot-fundamentals/
 .. _`Power saving techniques`: https://academy.nordicsemi.com/courses/cellular-iot-fundamentals/lessons/lesson-1-cellular-fundamentals/topic/lesson-1-power-saving-techniques/
 .. _`Bluetooth LE Fundamentals course`: https://academy.nordicsemi.com/courses/bluetooth-low-energy-fundamentals/
+.. _`Designing low-power Bluetooth LE products course`: https://academy.nordicsemi.com/courses/designing-low-power-bluetooth-le-products/
 .. _`Wi-Fi Fundamentals course`: https://academy.nordicsemi.com/courses/wi-fi-fundamentals/
+.. _`Matter Fundamentals course`: https://academy.nordicsemi.com/courses/matter-fundamentals/
 
 .. _`nRF54L Series Express course`: https://academy.nordicsemi.com/courses/nrf54l-series-express-course/
 
@@ -1170,7 +1251,7 @@
 .. ### Source: App stores (play.google.com & apps.apple.com)
 
 .. _`Fast Pair Validator app`: https://play.google.com/store/apps/details?id=com.google.location.nearby.apps.fastpair.validator
-.. _`Find My Device app`: https://play.google.com/store/apps/details?id=com.google.android.apps.adm
+.. _`Find Hub app`: https://play.google.com/store/apps/details?id=com.google.android.apps.adm
 
 .. _`Google Play Services`: https://play.google.com/store/apps/details?id=com.google.android.gms
 
@@ -1206,17 +1287,18 @@
 
 .. _`Join Bluetooth SIG`: https://www.bluetooth.com/develop-with-bluetooth/join/
 
-.. _`HID Service Specification`: https://www.bluetooth.org/docman/handlers/downloaddoc.ashx?doc_id=245140
+.. _`HID Service Specification`: https://www.bluetooth.com/specifications/specs/hid-service-specification/
 .. _`Battery Service Specification`: https://www.bluetooth.org/docman/handlers/downloaddoc.ashx?doc_id=245138
 .. _`Bluetooth Low Energy RF PHY Test Specification`: https://www.bluetooth.org/docman/handlers/DownloadDoc.ashx?doc_id=225827
 .. _`Bond Management Service Specification`: https://www.bluetooth.org/docman/handlers/downloaddoc.ashx?doc_id=293524
 .. _`Current Time Service Specification`: https://www.bluetooth.org/docman/handlers/downloaddoc.ashx?doc_id=292957
 .. _`Running Speed and Cadence Service Specification`: https://www.bluetooth.com/specifications/specs/running-speed-and-cadence-service-1-0/
 .. _`Continuous Glucose Monitoring Service Specification`: https://www.bluetooth.org/DocMan/handlers/DownloadDoc.ashx?doc_id=531249
+.. _`HID Over GATT Profile Specification`: https://www.bluetooth.com/specifications/specs/hid-over-gatt-profile-hogp/
 .. _`Ranging Profile Specification`: https://files.bluetooth.com/download/rap_v1-0/
 .. _`Ranging Service Specification`: https://files.bluetooth.com/download/ras_v1-0/
 
-.. _`Bluetooth SIG's Qualification Process`: https://www.bluetooth.com/develop-with-bluetooth/qualification-listing/
+.. _`Bluetooth SIG's Qualification Process`: https://www.bluetooth.com/develop-with-bluetooth/qualify/
 .. _`Launch Studio`: https://qualification.bluetooth.com/
 .. _`Profile Tuning Suite (PTS)`: https://www.bluetooth.com/develop-with-bluetooth/qualification-listing/qualification-test-tools/profile-tuning-suite/
 .. _`Bluetooth Qualification Listing`: https://launchstudio.bluetooth.com/Listings/Search/
@@ -1227,6 +1309,11 @@
 .. _`Bluetooth product types`: https://support.bluetooth.com/hc/en-us/articles/360049018712/
 .. _`PRD and DPD`: https://www.bluetooth.com/download/prd_dpd_resolutions/
 .. _`Create a subset of a design`: https://qualification.support.bluetooth.com/hc/en-us/articles/27694580618637-Create-a-Subset-of-a-Design
+.. _`Qualification Quick Start Guide`: https://www.bluetooth.com/bluetooth-qualification-process-quick-start-guide/
+.. _`Qualification Program Reference Document`: https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/QPRD/out/en/index-en.html
+.. _`QPRD section 3.2.2.2`: https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/QPRD/out/en/index-en.html#UUID-5b5e9584-8af4-b02c-1198-96be8369ac0b
+.. _`QPRD section 3.2.2.1`: https://www.bluetooth.com/wp-content/uploads/Files/Specification/HTML/QPRD/out/en/index-en.html#UUID-c53ac674-5f92-d4b9-a8dc-4f3fcfe80067
+.. _`Qualified products`: https://www.bluetooth.com/qualified-products/
 
 .. _`Bluetooth Mesh model specification`: https://www.bluetooth.com/specifications/specs/mmdl-1-1/
 .. _`Bluetooth Mesh protocol specification`: https://www.bluetooth.com/specifications/specs/mshprt-1-1/
@@ -1237,6 +1324,7 @@
 .. _`Basic Scene Selector NLC Profile`: https://www.bluetooth.com/specifications/specs/bssnlcp-1-0-1/
 .. _`Dimming Control NLC Profile`: https://www.bluetooth.com/specifications/specs/dicnlcp-1-0-1/
 .. _`Energy Monitor NLC Profile`: https://www.bluetooth.com/specifications/specs/enmnlcp-1-0-1/
+.. _`HVAC Integration NLC Profile`: https://www.bluetooth.com/specifications/specs/hvac-integration-nlc-profile/
 .. _`Occupancy Sensor NLC Profile`: https://www.bluetooth.com/specifications/specs/ocsnlcp-1-0-1/
 .. _`Bluetooth Mesh model overview`: https://www.bluetooth.com/bluetooth-resources/bluetooth-mesh-models/
 .. _`Bluetooth Mesh glossary`: https://www.bluetooth.com/learn-about-bluetooth/recent-enhancements/mesh/mesh-glossary/
@@ -1332,13 +1420,6 @@
 .. _`Swift Pair`: https://learn.microsoft.com/en-us/windows-hardware/design/component-guidelines/bluetooth-swift-pair
 
 .. _`Windows path length limitations`: https://docs.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation
-
-.. ### SUIT
-
-.. _`suit-generator`: https://github.com/nrfconnect/suit-generator
-.. _`SUIT Kconfig options`: https://docs.nordicsemi.com/bundle/ncs-latest/page/kconfig/index.html#!SUIT_ENVELOPE
-.. _`Jinja documentation`: https://jinja.palletsprojects.com/en/3.1.x/
-.. _`edtlib`: https://python-devicetree.readthedocs.io/en/latest/edtlib.html
 
 
 .. ### Source: ietf.org
@@ -1555,10 +1636,9 @@
 .. _`nRF Cloud Auto-onboarding`: https://docs.nordicsemi.com/bundle/nrf-cloud/page/Devices/Associations/Onboarding.html#auto-onboarding
 .. _`nRF Cloud device claiming`: https://docs.nordicsemi.com/bundle/nrf-cloud/page/SecurityServices/ProvisioningService/ClaimingDevices/ClaimingDeviceOwnershipPortal.html
 .. _`nRF Cloud Preconnect Provisioning`: https://docs.nordicsemi.com/bundle/nrf-cloud/page/Devices/Associations/Onboarding.html#preconnect-onboarding
-.. _`nRF Cloud Just-In-Time-Provisioning`: https://docs.nordicsemi.com/bundle/nrf-cloud/page/Devices/Associations/Onboarding.html#jitp
 .. _`nRF Cloud Onboarding`:
 .. _`nRF Cloud Provisioning`: https://docs.nordicsemi.com/bundle/nrf-cloud/page/SecurityServices/ProvisioningService/ProvisioningOverview.html
-.. _`nRF Cloud FOTA`: https://docs.nordicsemi.com/bundle/nrf-cloud/page/Devices/FirmwareUpdate/FOTAOverview.html
+.. _`nRF Cloud FOTA`: https://docs.nrfcloud.com/docs/nrfcloud/fota-overview
 .. _`nRF Cloud MQTT FOTA`: https://docs.nordicsemi.com/bundle/nrf-cloud/page/Devices/FirmwareUpdate/FOTAOverview.html#mqtt-job-execution-notifications
 .. _`nRF Cloud Getting Started FOTA documentation`: https://docs.nordicsemi.com/bundle/nrf-cloud/page/Devices/FirmwareUpdate/FOTATutorial.html
 .. _`Securely generating credentials`: https://docs.nordicsemi.com/bundle/nrf-cloud/page/Devices/Security/Credentials.html
@@ -1634,7 +1714,7 @@
 .. _`Requests`: https://requests.readthedocs.io/en/latest/
 
 .. _`Scancode-Toolkit`: https://scancode-toolkit.readthedocs.io/
-.. _`Scancode-Toolkit Installation`: https://scancode-toolkit.readthedocs.io/en/stable/getting-started/install.html
+.. _`Scancode-Toolkit Installation`: https://scancode-toolkit.readthedocs.io/en/stable/getting-started/installation/index.html
 
 .. ### Source: google.com
 
@@ -1654,11 +1734,12 @@
 .. _`Fast Pair Personalized Name extension`: https://developers.google.com/nearby/fast-pair/specifications/extensions/personalizedname
 .. _`Fast Pair Certification Guidelines for Personalized Name`: https://developers.google.com/nearby/fast-pair/fast-pair-certification-guideline#42_personalized_name
 .. _`Fast Pair Battery Notification extension`: https://developers.google.com/nearby/fast-pair/specifications/extensions/batterynotification
-.. _`Fast Pair Find My Device Network extension`: https://developers.google.com/nearby/fast-pair/specifications/extensions/fmdn
-.. _`Fast Pair FMDN advertising`: https://developers.google.com/nearby/fast-pair/specifications/extensions/fmdn#advertised-frames
+.. _`Fast Pair Find Hub Network extension`: https://developers.google.com/nearby/fast-pair/specifications/extensions/fmdn
+.. _`Fast Pair FHN Precision Finding`: https://developers.google.com/nearby/fast-pair/specifications/extensions/fmdn#precision_finding
+.. _`Fast Pair FHN advertising`: https://developers.google.com/nearby/fast-pair/specifications/extensions/fmdn#advertised-frames
 .. _`Fast Pair Locator Tag Specific Guidelines`: https://developers.google.com/nearby/fast-pair/specifications/extensions/fmdn#locator-tag
 .. _`Fast Pair Unwanted Tracking Prevention Guidelines`: https://developers.google.com/nearby/fast-pair/specifications/extensions/fmdn#unwanted-tracking-prevention
-.. _`Fast Pair FMDN firmware updates`: https://developers.google.com/nearby/fast-pair/specifications/extensions/fmdn#firmware-updates
+.. _`Fast Pair FHN firmware updates`: https://developers.google.com/nearby/fast-pair/specifications/extensions/fmdn#firmware-updates
 .. _`Fast Pair Device Feature Requirements`: https://developers.google.com/nearby/fast-pair/specifications/devicefeaturerequirement
 .. _`Fast Pair Device Feature Requirements for Locator Tags`: https://developers.google.com/nearby/fast-pair/specifications/devicefeaturerequirement/devicefeaturerequirement_locatortags
 
@@ -2023,3 +2104,6 @@
 
 .. _`nRF54H20 DK memory map`: https://github.com/nrfconnect/sdk-zephyr/blob/main/boards/nordic/nrf54h20dk/nrf54h20dk_nrf54h20-memory_map.dtsi
 .. _`DFU with custom keys`: https://academy.nordicsemi.com/courses/nrf-connect-sdk-intermediate/lessons/lesson-9-bootloaders-and-dfu-fota/topic/exercise-2-dfu-over-usb-adding-external-flash
+
+.. _`pm_ramfunc radio core configuration`: https://github.com/nrfconnect/sdk-zephyr/blob/main/boards/nordic/nrf54h20dk/nrf54h20dk_nrf54h20_cpurad.dts#L134-L143
+.. _`PSA RNG configuration`: https://github.com/nrfconnect/sdk-zephyr/commit/8f80253e7ad61207e91412fad4f830cdc1e4288f

@@ -8,11 +8,10 @@
 #include <psa/crypto_values.h>
 #include <string.h>
 #include <zephyr/sys/__assert.h>
-#include "common.h"
-#include <cracen/mem_helpers.h>
+#include <nrf_security_mem_helpers.h>
 #include <cracen_psa_primitives.h>
 #include <cracen_sw_mac_cmac.h>
-#include "../../cracenpsa/src/cracen_mac_hmac.h"
+#include <internal/mac/cracen_mac_hmac.h>
 #include <cracen_psa.h>
 
 static psa_status_t setup(cracen_mac_operation_t *operation, const psa_key_attributes_t *attributes,
@@ -35,7 +34,7 @@ static psa_status_t setup(cracen_mac_operation_t *operation, const psa_key_attri
 
 	if (IS_ENABLED(PSA_NEED_CRACEN_HMAC)) {
 		if (PSA_ALG_IS_HMAC(alg)) {
-			return cracen_hmac_setup(operation, attributes, key_buffer, key_buffer_size,
+			return cracen_hmac_setup(operation, key_buffer, key_buffer_size,
 						 alg);
 		}
 	}

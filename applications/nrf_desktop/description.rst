@@ -368,7 +368,7 @@ Depending on the development kit you use, you need to select the respective conf
 
       .. table-from-rows:: /includes/sample_board_rows.txt
          :header: heading
-         :rows: nrf52840dk_nrf52840, nrf52833dk_nrf52833, nrf52833dk_nrf52820, nrf5340dk_nrf5340_cpuapp, nrf54l15dk_nrf54l15_cpuapp, nrf54l15dk_nrf54l10_cpuapp, nrf54l15dk_nrf54l05_cpuapp, nrf54lm20dk_nrf54lm20a_cpuapp, nrf54h20dk_nrf54h20_cpuapp
+         :rows: nrf52840dk_nrf52840, nrf52833dk_nrf52833, nrf52833dk_nrf52820, nrf5340dk_nrf5340_cpuapp, nrf54l15dk_nrf54l15_cpuapp, nrf54l15dk_nrf54l10_cpuapp, nrf54l15dk_nrf54l05_cpuapp, nrf54lm20dk_nrf54lm20a_cpuapp, nrf54lm20dk_nrf54lm20b_cpuapp, nrf54ls05dk_nrf54ls05b_cpuapp, nrf54h20dk_nrf54h20_cpuapp
 
       Depending on the configuration, a DK may act either as mouse, keyboard or dongle.
       For information about supported configurations for each board, see the :ref:`nrf_desktop_board_configuration_files` section.
@@ -398,7 +398,7 @@ The application supports the following build types:
 
    * - Build type
      - File suffix
-     - Supported board target
+     - Example of supported board target
      - Description
    * - Debug (default)
      - none
@@ -969,10 +969,28 @@ The nRF Desktop application is built the same way to any other |NCS| application
 
 .. include:: /includes/build_and_run.txt
 
-.. include:: /includes/nRF54H20_erase_UICR.txt
-
 .. note::
    Information about the known issues in nRF Desktop can be found in |NCS|'s :ref:`release_notes` and on the :ref:`known_issues` page.
+
+Memory footprint usage
+======================
+
+You can display a detailed memory footprint report for either the main application image or for other sysbuild images that are built together with the main application image (for example, ``mcuboot`` or the ``b0`` bootloader).
+
+Memory footprint information is displayed separately per every sysbuild image.
+To get the memory footprint for a given image, run the following commands from the application directory (:file:`nrf/applications/nrf_desktop`):
+
+.. parsed-literal::
+   :class: highlight
+
+   west build -d <build_dir>/<image_name> -t rom_report
+
+.. parsed-literal::
+   :class: highlight
+
+   west build -d <build_dir>/<image_name> -t ram_report
+
+For more information, see the Zephyr's :ref:`optimization_tools` documentation.
 
 .. _nrf_desktop_selecting_build_types:
 
@@ -1037,7 +1055,7 @@ Path to the private key is defined by the :kconfig:option:`SB_CONFIG_BOOT_SIGNAT
 
 To store the public key in the KMU, it must first be provisioned.
 This provisioning step can be performed automatically by the west runner, provided that a :file:`keyfile.json` file is present in the build directory.
-In this application, the :file:`keyfile.json` file is automatically generated using the :kconfig:option:`SB_CONFIG_MCUBOOT_GENERATE_DEFAULT_KMU_KEYFILE` Kconfig option.
+In this application, the :file:`keyfile.json` file is automatically generated using the :kconfig:option:`SB_CONFIG_MCUBOOT_GENERATE_DEFAULT_KEY_FILE` Kconfig option.
 This option uses the private key specified by the :kconfig:option:`SB_CONFIG_BOOT_SIGNATURE_KEY_FILE` sysbuild Kconfig option to generate the required file during the build process.
 
 To trigger KMU provisioning during flashing, use the ``west flash`` command with either the ``--erase`` or ``--recover`` flag.
@@ -1052,7 +1070,7 @@ Use the following command to perform the operation:
 Alternatively, you can perform the provisioning operation manually with the ``west ncs-provision upload`` command and then flash the device with the ``west flash`` command.
 
 You only need to provision one public key to an nRF Desktop device.
-For details, see :ref:`provisioning KMU for nRF54L devices <ug_nrf54l_developing_provision_kmu>`.
+For details, see :ref:`ug_kmu_provisioning_overview`.
 
 .. note::
    You must provision the device again after erasing it.

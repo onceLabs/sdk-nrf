@@ -27,7 +27,7 @@ Added the following features as supported:
   * For members signed up for both Apple MFi program and Apple Find My.
   * All standard SoC peripherals.
   * Device Firmware Update (DFU) provided by single-stage immutable bootloader MCUboot.
-  * :ref:`PSA Crypto APIs (HW accelerated) <ug_nrf54l_cryptography>` for cryptographic operations and key storage.
+  * :ref:`PSA Crypto APIs (HW accelerated) <ug_crypto_kmu_psa_key_programming_model>` for cryptographic operations and key storage.
   * :ref:`Wi-Fi® Scan <wifi_scan_sample>`, :ref:`wifi_shell_sample`, and :ref:`wifi_station_sample` in combination with nRF7002 EB.
   * :ref:`nPM1300 PMIC <ug_pmic>`.
 
@@ -67,7 +67,7 @@ Added the following features as experimental:
 
 * LE Audio:
 
-  * The :ref:`nrf_auraconfig` sample, which implements the BIS gateway mode for the :ref:`nrf53_audio_app` and can act as an `Auracast™`_ broadcaster if you are using pre-sets compatible with Auracast.
+  * The :ref:`nrf_auraconfig` sample, which implements the BIS gateway mode for the :ref:`nrf_audio_app` and can act as an `Auracast™`_ broadcaster if you are using pre-sets compatible with Auracast.
     It features a shell interface that allows you to configure the broadcast source in many different ways.
 
 * Bluetooth LE:
@@ -87,7 +87,7 @@ Added the following features as experimental:
 * nRF Cloud:
 
   * SMP FOTA, which allows updating a companion device such as an nRF52 Series device running MCUboot from a FOTA image received by an nRF91 Series device from the cloud.
-    This is showcased in the sample :ref:`nrf_cloud_rest_fota`.
+    This is showcased in the Cellular: nRF Cloud REST FOTA sample.
 
 * Bootloaders and DFU:
 
@@ -145,7 +145,7 @@ See the following documentation for an overview of which modem firmware versions
 * `Modem firmware compatibility matrix for the nRF9160 SoC`_
 
 Use the latest version of the nRF Programmer app of `nRF Connect for Desktop`_ to update the modem firmware.
-See the `Programming nRF91 Series DK firmware` page for instructions.
+See the `Programming nRF91 Series DK firmware`_ page for instructions.
 
 Modem-related libraries and versions
 ====================================
@@ -236,7 +236,7 @@ Build and configuration system
 * Fixed:
 
   * An issue with the |NCS| boot banner using ``CMAKE_SOURCE_DIR`` instead of ``APPLICATION_SOURCE_DIR``.
-  * An issue with :kconfig:option:`CONFIG_MBEDTLS_CFG_FILE` having a prompt which would, in some circumstances, lead to a sticky value if the configuration was changed.
+  * An issue with ``CONFIG_MBEDTLS_CFG_FILE`` having a prompt which would, in some circumstances, lead to a sticky value if the configuration was changed.
   * An issue with changes to image configurations in a ``sysbuild.cmake`` file not being applied to variant images.
   * An issue with signing variables not expanding strings for nRF70 Series devices.
 
@@ -321,11 +321,11 @@ Developing with nRF54L Series
 
   * nRF54l_snippets to emulate these targets on an nRF54L15 DK.
     These are used only for development purposes.
-  * The :ref:`ug_nrf54l_cryptography` page that provides more information about the cryptographic peripherals of the nRF54L Series devices, programming model for referencing keys, and configuration.
+  * The :ref:`ug_kmu_guides` page that provides more information about the cryptographic peripherals of the nRF54L Series devices, programming model for referencing keys, and configuration.
   * A page on :ref:`zms_memory_storage` system.
   * The :ref:`vpr_flpr_nrf54l` and :ref:`building_nrf54l` pages.
   * The :ref:`ug_nrf54l_developing_ble_fota` page, describing FOTA update process and testing steps.
-  * The :ref:`ug_nrf54l_developing_provision_kmu` page, including instructions on generating keys and provisioning them to the board.
+  * The :ref:`ug_kmu_provisioning_overview` page, including instructions on generating keys and provisioning them to the board.
 
 * Updated the name and the structure of the section, with :ref:`ug_nrf54l` as the landing page.
 * Removed the Getting started with the nRF54L15 PDK page, and instead included the information about the `Quick Start app`_ support.
@@ -340,7 +340,7 @@ Security
   * TF-M support for the :zephyr:board:`nrf54l15dk` (board target ``nrf54l15dk/nrf54l15/cpuapp/ns``), replacing the nRF54L15 PDK (board target ``nrf54l15pdk/nrf54l15/cpuapp/ns``).
   * The ``west ncs-provision`` command, which allows to provision signature verification keys to the nRF54L15 SoC over the J-Link interface.
 
-* Deprecated legacy Mbed TLS crypto toolbox APIs that are enabled when the :kconfig:option:`CONFIG_NORDIC_SECURITY_BACKEND` Kconfig option is set.
+* Deprecated legacy Mbed TLS crypto toolbox APIs that are enabled when the ``CONFIG_NORDIC_SECURITY_BACKEND`` Kconfig option is set.
   Use the nRF Security (enabled with the :kconfig:option:`CONFIG_NRF_SECURITY` Kconfig option) and PSA crypto APIs instead.
 
 Protocols
@@ -382,7 +382,7 @@ Bluetooth LE
 
 * Added functions ``bt_hci_err_to_str()`` and ``bt_security_err_to_str()`` to allow printing error codes as strings.
   Each function returns string representations of the error codes when the corresponding Kconfig option, :kconfig:option:`CONFIG_BT_HCI_ERR_TO_STR` or :kconfig:option:`CONFIG_BT_SECURITY_ERR_TO_STR`, is enabled.
-  The :ref:`ble_samples` and :ref:`nrf53_audio_app` are updated to use these new functions.
+  The :ref:`ble_samples` and :ref:`nrf_audio_app` are updated to use these new functions.
 
 * Updated:
 
@@ -415,7 +415,7 @@ Bluetooth Mesh
   To use the metadata, enable the :kconfig:option:`CONFIG_BT_MESH_LARGE_COMP_DATA_SRV` Kconfig option.
 
 * Removed the ``CONFIG_BT_MESH_SENSOR_USE_LEGACY_SENSOR_VALUE`` Kconfig option, deprecated in the |NCS| v2.6.0, as the old APIs, based on the ``sensor_value`` type, are removed.
-  You need to update applications using the old APIs, as described in the :ref:`v2.6.0 migration guide <nrf5340_audio_migration_notes>`.
+  You need to update applications using the old APIs, as described in the :ref:`v2.6.0 migration guide <nrf_audio_migration_notes>`.
 
 Matter
 ------
@@ -503,7 +503,7 @@ Machine learning
 Asset Tracker v2
 ----------------
 
-* Added a note that the Asset Tracker v2 application is in the maintenance mode and that it is recommended to use the :ref:`nrf_cloud_multi_service` sample instead.
+* Added a note that the Asset Tracker v2 application is in the maintenance mode and that it is recommended to use the nRF Cloud multi-service sample instead.
 
 Connectivity bridge
 -------------------
@@ -530,15 +530,15 @@ nRF5340 Audio
 
   * The functions ``bt_hci_err_to_str()`` and ``bt_security_err_to_str()`` that are used to allow printing error codes as strings.
     Each function returns string representations of the error codes when the corresponding Kconfig option, :kconfig:option:`CONFIG_BT_HCI_ERR_TO_STR` or :kconfig:option:`CONFIG_BT_SECURITY_ERR_TO_STR`, is enabled.
-  * CSIS to the BIS sink if the scan delegator feature, :ref:`CONFIG_BT_AUDIO_SCAN_DELEGATOR <nrf53_audio_app_config_audio_app_options>`, is enabled.
+  * CSIS to the BIS sink if the scan delegator feature, :ref:`CONFIG_BT_AUDIO_SCAN_DELEGATOR <nrf_audio_app_config_audio_app_options>`, is enabled.
     Once a phone is connected to a BIS sink, the phone will find and connect to the second headset.
     Also, the phone can control the BIS headset in a group and deliver the PAST to both headsets at the same time.
   * Create CIG after reading the PACS from the first connected unicast server.
-  * A minimal scan delegator to the unicast server if the feature, :ref:`CONFIG_BT_AUDIO_SCAN_DELEGATOR <nrf53_audio_app_config_audio_app_options>`, is enabled.
+  * A minimal scan delegator to the unicast server if the feature, :ref:`CONFIG_BT_AUDIO_SCAN_DELEGATOR <nrf_audio_app_config_audio_app_options>`, is enabled.
   * Available or support context type to PACS in broadcast sink and unicast client if the feature, :kconfig:option:`CONFIG_BT_PAC_SRC_NOTIFIABLE` is enabled.
   * The :ref:`nrf_auraconfig` sample.
 
-* Updated the :ref:`nrf53_audio_app_overview` documentation page with the :ref:`nrf53_audio_app_overview_files` section.
+* Updated the :ref:`nrf_audio_app_overview` documentation page with the :ref:`nrf_audio_app_overview_files` section.
 * Removed the ``EXPERIMENTAL`` flag from the sample rate converter.
 
 nRF Desktop
@@ -655,7 +655,7 @@ Bluetooth samples
   * The :ref:`ble_radio_notification_conn_cb` sample demonstrating how to use the :ref:`ug_radio_notification_conn_cb` feature.
   * The :ref:`bluetooth_conn_time_synchronization` sample demonstrating microsecond-accurate synchronization of connections that are happening over Bluetooth Low Energy Asynchronous Connection-oriented Logical transport (ACL).
   * The :ref:`ble_subrating` sample that showcases the effect of the LE Connection Subrating feature on the duty cycle of a connection.
-  * The :ref:`nrf_auraconfig` sample that implements the :ref:`BIS gateway mode <nrf53_audio_app_overview>` and can act as an `Auracast <Auracast™_>`_ broadcaster if you are using a preset compatible with Auracast.
+  * The :ref:`nrf_auraconfig` sample that implements the :ref:`BIS gateway mode <nrf_audio_app_overview>` and can act as an `Auracast <Auracast™_>`_ broadcaster if you are using a preset compatible with Auracast.
   * Support for the :zephyr:board:`nrf54l15dk` board in the following samples:
 
     * :ref:`central_bas`
@@ -764,7 +764,7 @@ Cellular samples
   * Added ``link modem`` command for initializing and shutting down the modem.
   * Updated to use the :ref:`at_parser_readme` library instead of the AT command parser library.
 
-* :ref:`nrf_cloud_rest_fota` sample:
+* Cellular: nRF Cloud REST FOTA sample:
 
   * Added:
 
@@ -773,16 +773,16 @@ Cellular samples
 
   * Removed redundant logging that is now done by the :ref:`lib_nrf_cloud` library.
 
-* :ref:`nrf_cloud_multi_service` sample:
+* nRF Cloud multi-service sample:
 
   * Added:
 
-    * The :ref:`CONFIG_TEST_COUNTER_MULTIPLIER <CONFIG_TEST_COUNTER_MULTIPLIER>` Kconfig option to multiply the number of test counter messages sent, for testing purposes.
+    * The :kconfig:option:`CONFIG_TEST_COUNTER_MULTIPLIER` Kconfig option to multiply the number of test counter messages sent, for testing purposes.
     * A handler for new nRF Cloud event type :c:enumerator:`NRF_CLOUD_EVT_RX_DATA_DISCON` to stop sensors and location services.
     * Board support files to enable Wi-Fi scanning for the Thingy:91 X.
-    * The :ref:`CONFIG_SEND_ONLINE_ALERT <CONFIG_SEND_ONLINE_ALERT>` Kconfig option to enable calling the :c:func:`nrf_cloud_alert` function on startup.
+    * The ``CONFIG_SEND_ONLINE_ALERT`` Kconfig option to enable calling the ``nrf_cloud_alert`` function on startup.
     * Logging of the `reset reason code <nRF9160 RESETREAS_>`_.
-    * The :ref:`CONFIG_POST_PROVISIONING_INTERVAL_M <CONFIG_POST_PROVISIONING_INTERVAL_M>` Kconfig option to reduce the provisioning connection interval once the device successfully connects.
+    * The ``CONFIG_POST_PROVISIONING_INTERVAL_M`` Kconfig option to reduce the provisioning connection interval once the device successfully connects.
 
   * Updated:
 
@@ -797,12 +797,12 @@ Cellular samples
   * Fixed an issue where the accepted shadow was not marked as received because the config section did not yet exist in the shadow.
   * Removed redundant logging that is now done by the :ref:`lib_nrf_cloud` library.
 
-* :ref:`nrf_cloud_rest_device_message` sample:
+* Cellular: nRF Cloud REST Device Message sample:
 
   * Added:
 
     * Support for dictionary logs using REST.
-    * The :ref:`CONFIG_SEND_ONLINE_ALERT <CONFIG_SEND_ONLINE_ALERT>` Kconfig option to enable calling the :c:func:`nrf_cloud_alert` function on startup.
+    * The ``CONFIG_SEND_ONLINE_ALERT`` Kconfig option to enable calling the ``nrf_cloud_alert`` function on startup.
     * Logging of the `reset reason code <nRF9160 RESETREAS_>`_.
 
   * Updated:
@@ -812,7 +812,7 @@ Cellular samples
 
   * Removed redundant logging that is now done by the :ref:`lib_nrf_cloud` library.
 
-* :ref:`nrf_cloud_rest_cell_location` sample:
+* Cellular: nRF Cloud REST cellular location sample:
 
   * Removed redundant logging that is now done by the :ref:`lib_nrf_cloud` library.
 
@@ -842,8 +842,8 @@ Edge Impulse samples
 
 * Added support for the :zephyr:board:`nrf54l15dk` board in the following samples:
 
-  * :ref:`ei_data_forwarder_sample`
-  * :ref:`ei_wrapper_sample`
+  * Edge Impulse: Data forwarder
+  * Edge Impulse: Wrapper
 
 Matter samples
 --------------
@@ -1239,7 +1239,7 @@ Modem libraries
   * Added the :c:func:`modem_key_mgmt_clear` function to delete all credentials associated with a security tag.
   * Updated the :c:func:`modem_key_mgmt_read()` function to return the actual size buffer required to read the certificate if the size provided is too small.
 
-* :ref:`pdn_readme` library:
+* PDN library:
 
   * Added the event ``PDN_EVENT_CTX_DESTROYED`` to indicate when a PDP context is destroyed.
     This happens when the modem is switched to minimum functionality mode (``CFUN=0``).
@@ -1275,9 +1275,9 @@ Libraries for networking
   * Fixed an issue where a failed delta update for the modem would not clear the state and blocks future delta updates.
     This only occurred when an LwM2M Firmware object was used in push mode.
 
-* :ref:`lib_nrf_cloud_rest` library:
+* nRF Cloud REST library:
 
-  * Added the function :c:func:`nrf_cloud_rest_shadow_transform_request` to request shadow data using a JSONata expression.
+  * Added the function ``nrf_cloud_rest_shadow_transform_request`` to request shadow data using a JSONata expression.
 
 * :ref:`lib_nrf_cloud` library:
 
@@ -1339,12 +1339,12 @@ Libraries for networking
 
   * Fixed:
 
-    * A hard fault that occurred when encoding AGNSS request data and the ``net_info`` field of the :c:struct:`nrf_cloud_rest_agnss_request` structure is NULL.
+    * A hard fault that occurred when encoding AGNSS request data and the ``net_info`` field of the ``nrf_cloud_rest_agnss_request`` structure is NULL.
     * An issue where certain CoAP functions would return zero, indicating success, even though there was an error.
 
   * Removed the experimental status (:kconfig:option:`CONFIG_EXPERIMENTAL`) from the :kconfig:option:`CONFIG_NRF_CLOUD_COAP_DOWNLOADS` Kconfig option.
 
-* :ref:`lib_nrf_cloud_log` library:
+* nRF Cloud Logging library library:
 
   * Added:
 
@@ -1370,7 +1370,7 @@ Libraries for networking
   * Added support for the ``SO_KEEPOPEN`` socket option to keep the socket open even during PDN disconnect and reconnect.
   * Updated the check interval logging to use INF to improve customer experience.
 
-* :ref:`lib_nrf_cloud_alert` library:
+* nRF Cloud Alert library:
 
   * Updated to use INF log level when cloud side changes the alert enable flag.
 
@@ -1534,7 +1534,7 @@ Documentation
     Additionally, created a new bootloader :ref:`bootloader_quick_start`.
   * Separated the instructions about building from :ref:`configure_application` and moved it to a standalone :ref:`building` page.
   * Restructured the :ref:`ug_bt_mesh` documentation for clearer distinction between concepts or overview topics and how-to topics, thus moved some information from the Bluetooth Mesh library sections.
-  * The :ref:`nrf_security_drivers_cracen` section with a reference to the :ref:`ug_nrf54l_cryptography` page.
+  * The :ref:`nrf_security_drivers_cracen` section with a reference to the :ref:`ug_kmu_guides` page.
   * The :ref:`ug_tfm` page with the correct list of samples demonstrating TF-M.
   * The :ref:`app_approtect_ncs` section on the :ref:`app_approtect` page with details on setting the Kconfig options and register values to enable AP-Protect.
   * The :ref:`companion_components` page with Secure Domain Firmware and System Controller Firmware components.

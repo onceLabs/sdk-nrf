@@ -67,7 +67,6 @@ While the board name is always present, other elements, such as the board revisi
 
 .. note::
     This board name scheme was introduced in the |NCS| before the v2.7.0 release following changes in Zephyr v3.6.0.
-    Read :ref:`hwmv1_to_v2_migration`, Zephyr's :ref:`zephyr:hw_model_v2`, and refer to the `conversion example Pull Request`_ in Zephyr upstream if you have to port a board to the new model.
 
 .. _app_boards_names_zephyr:
 
@@ -109,14 +108,6 @@ Also see the :ref:`zephyr:boards` section in the Zephyr documentation.
 |                   |            |                                                        |                                                                          |
 |                   |            |                                                        | ``nrf54h20dk/nrf54h20/cpuppr``                                           |
 +-------------------+------------+--------------------------------------------------------+--------------------------------------------------------------------------+
-| nRF54LV10 DK      | PCA10188   | ``nrf54lv10dk``                                        | ``nrf54lv10dk/nrf54lv10a/cpuapp``                                        |
-|                   |            |                                                        |                                                                          |
-|                   |            |                                                        | ``nrf54lv10dk/nrf54lv10a/cpuapp/ns`` (:ref:`TF-M <app_boards_spe_nspe>`) |
-|                   |            |                                                        |                                                                          |
-|                   |            |                                                        | ``nrf54lv10dk/nrf54lv10a/cpuflpr``                                       |
-|                   |            |                                                        |                                                                          |
-|                   |            |                                                        | ``nrf54lv10dk/nrf54lv10a/cpuflpr/xip``                                   |
-+-------------------+------------+--------------------------------------------------------+--------------------------------------------------------------------------+
 | nRF54LM20 DK      | PCA10184   | :zephyr:board:`nrf54lm20dk <nrf54lm20dk>`              | ``nrf54lm20dk/nrf54lm20a/cpuapp``                                        |
 |                   |            |                                                        |                                                                          |
 |                   |            |                                                        | ``nrf54lm20dk/nrf54lm20a/cpuapp/ns`` (:ref:`TF-M <app_boards_spe_nspe>`) |
@@ -124,6 +115,11 @@ Also see the :ref:`zephyr:boards` section in the Zephyr documentation.
 |                   |            |                                                        | ``nrf54lm20dk/nrf54lm20a/cpuflpr``                                       |
 |                   |            |                                                        |                                                                          |
 |                   |            |                                                        | ``nrf54lm20dk/nrf54lm20a/cpuflpr/xip``                                   |
+|                   |            |                                                        |                                                                          |
+|                   |            |                                                        +--------------------------------------------------------------------------+
+|                   |            |                                                        | ``nrf54lm20dk/nrf54lm20b/cpuapp``                                        |
+|                   |            |                                                        |                                                                          |
+|                   |            |                                                        | ``nrf54lm20dk/nrf54lm20b/cpuapp/ns`` (:ref:`TF-M <app_boards_spe_nspe>`) |
 +-------------------+------------+--------------------------------------------------------+--------------------------------------------------------------------------+
 | nRF54L15 DK       | PCA10156   | :zephyr:board:`nrf54l15dk <nrf54l15dk>`                | ``nrf54l15dk/nrf54l15/cpuapp``                                           |
 |                   |            |                                                        |                                                                          |
@@ -197,6 +193,18 @@ The following boards are defined in the :file:`nrf/boards/nordic/` folder.
 +-------------------+------------+----------------------------------------------------------+---------------------------------------------------------------------------+
 | Hardware platform | PCA number | Board name                                               | Board targets                                                             |
 +===================+============+==========================================================+===========================================================================+
+| nRF54LS05 DK      | PCA10214   | :ref:`nrf54ls05dk <board_nrf54ls05dk>`                   | ``nrf54ls05dk/nrf54ls05a/cpuapp``                                         |
+|                   |            |                                                          |                                                                           |
+|                   |            |                                                          | ``nrf54ls05dk/nrf54ls05b/cpuapp``                                         |
++-------------------+------------+----------------------------------------------------------+---------------------------------------------------------------------------+
+| nRF54LV10 DK      | PCA10188   | :ref:`nrf54lv10dk <board_nrf54lv10dk>`                   | ``nrf54lv10dk/nrf54lv10a/cpuapp``                                         |
+|                   |            |                                                          |                                                                           |
+|                   |            |                                                          | ``nrf54lv10dk/nrf54lv10a/cpuapp/ns`` (:ref:`TF-M <app_boards_spe_nspe>`)  |
+|                   |            |                                                          |                                                                           |
+|                   |            |                                                          | ``nrf54lv10dk/nrf54lv10a/cpuflpr``                                        |
+|                   |            |                                                          |                                                                           |
+|                   |            |                                                          | ``nrf54lv10dk/nrf54lv10a/cpuflpr/xip``                                    |
++-------------------+------------+----------------------------------------------------------+---------------------------------------------------------------------------+
 | nRF Desktop       | PCA20041   | :ref:`nrf52840gmouse <nrf_desktop>`                      | ``nrf52840gmouse/nrf52840``                                               |
 | Gaming Mouse      |            |                                                          |                                                                           |
 +-------------------+------------+----------------------------------------------------------+---------------------------------------------------------------------------+
@@ -224,10 +232,25 @@ The following boards are defined in the :file:`nrf/boards/nordic/` folder.
 |                   |            +----------------------------------------------------------+---------------------------------------------------------------------------+
 |                   |            | :ref:`thingy91x <ug_thingy91x>`                          | ``thingy91x/nrf5340/cpuapp``                                              |
 |                   |            |                                                          |                                                                           |
-|                   |            |                                                          | ``thingy91x/nrf5340/cpuapp/ns`` (:ref:`TF-M <app_boards_spe_nspe>`)       |
-|                   |            |                                                          |                                                                           |
 |                   |            |                                                          | ``thingy91x/nrf5340/cpunet``                                              |
 +-------------------+------------+----------------------------------------------------------+---------------------------------------------------------------------------+
+
+.. _nrf_boards:
+
+Board documentation in sdk-nrf
+******************************
+
+Out of the :ref:`app_boards_names_nrf`, the following boards have dedicated definition pages:
+
+.. toctree::
+   :maxdepth: 1
+   :glob:
+
+   ../boards/nordic/*/doc/index
+
+.. note::
+
+   Some of these board definitions may move to the sdk-zephyr repository in a future release.
 
 .. _shield_names_nrf:
 

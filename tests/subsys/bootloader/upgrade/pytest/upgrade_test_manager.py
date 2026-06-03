@@ -11,12 +11,12 @@ import logging
 from abc import ABC, abstractmethod
 from pathlib import Path
 
-from helpers import retry, timer
-from imgtool_wrapper import imgtool_sign
 from parameters import BuildParameters
 from twister_harness import DeviceAdapter, MCUmgr, Shell
 from twister_harness.helpers.shell import ShellMCUbootCommandParsed
 from twister_harness.helpers.utils import match_lines, match_no_lines
+from twister_harness_ext.utils.helpers import retry, timer
+from twister_harness_ext.utils.imgtool_wrapper import imgtool_sign
 
 logger = logging.getLogger(__name__)
 
@@ -234,6 +234,8 @@ class UpgradeTestWithMCUmgr(UpgradeTestManager):
     @timer
     def image_upload(self, image: Path, slot: int | None = None):
         """Upload image to device using MCUmgr."""
+        if not image.exists():
+            raise FileNotFoundError(f"File does not exists: {image}")
         logger.info("Upload image with mcumgr{}".format(f" to slot {slot}" if slot else ""))
         image_with_slot = f"{image} -e -n {slot}" if slot is not None else image
         self.mcumgr.image_upload(image_with_slot)

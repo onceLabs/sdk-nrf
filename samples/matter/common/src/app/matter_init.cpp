@@ -23,7 +23,7 @@
 #include "dfu/ota/ota_util.h"
 #endif
 
-#ifdef CONFIG_MCUMGR_TRANSPORT_BT
+#ifdef CONFIG_CHIP_DFU_OVER_BT_SMP
 #include "dfu/smp/dfu_over_smp.h"
 #endif
 
@@ -63,6 +63,8 @@
 #include <platform/nrfconnect/ExternalFlashManager.h>
 #include <setup_payload/OnboardingCodesUtil.h>
 
+#include <zephyr/logging/log.h>
+
 LOG_MODULE_DECLARE(app, CONFIG_CHIP_APP_LOG_LEVEL);
 
 using namespace ::chip::DeviceLayer;
@@ -92,7 +94,7 @@ chip::Crypto::PSAOperationalKeystore Nrf::Matter::InitData::sOperationalKeystore
 chip::DeviceLayer::KMUSessionKeystore Nrf::Matter::InitData::sKMUSessionKeystoreDefault{};
 #endif
 
-#ifdef CONFIG_CHIP_FACTORY_DATA
+#ifdef CONFIG_CHIP_FACTORY_DATA_NRFCONNECT_BACKEND
 FactoryDataProvider<InternalFlashFactoryData> Nrf::Matter::InitData::sFactoryDataProviderDefault{};
 #endif
 
@@ -263,7 +265,7 @@ void DoInitChipServer(intptr_t /* unused */)
 	Nrf::Matter::OtaConfirmNewImage();
 #endif
 
-#ifdef CONFIG_MCUMGR_TRANSPORT_BT
+#ifdef CONFIG_CHIP_DFU_OVER_BT_SMP
 	/* Initialize DFU over SMP */
 	Nrf::GetDFUOverSMP().Init();
 	Nrf::GetDFUOverSMP().ConfirmNewImage();
@@ -282,6 +284,9 @@ void DoInitChipServer(intptr_t /* unused */)
 	if (sLocalInitData.mFactoryDataProvider) {
 		sInitResult = sLocalInitData.mFactoryDataProvider->Init();
 		VerifyInitResultOrReturn(sInitResult, "FactoryDataProvider::Init() failed");
+	} else {
+		sInitResult = CHIP_ERROR_INTERNAL;
+		VerifyInitResultOrReturn(sInitResult, "No factory data provider configured");
 	}
 
 	SetDeviceInstanceInfoProvider(sLocalInitData.mFactoryDataProvider);
@@ -348,6 +353,10 @@ void DoInitChipServer(intptr_t /* unused */)
 	sInitResult = PlatformMgr().AddEventHandler(sLocalInitData.mEventHandler, 0);
 	VerifyInitResultOrReturn(sInitResult, "Cannot register CHIP event handler");
 
+	/* Set DeviceInfoProvider before Server::Init() so all related clusters see a valid provider. */
+	if (sLocalInitData.mDeviceInfoProvider == nullptr) {
+		sLocalInitData.mDeviceInfoProvider = &Nrf::Matter::InitData::sDeviceInfoProviderDefault;
+	}
 	SetDeviceInfoProvider(sLocalInitData.mDeviceInfoProvider);
 
 	sLocalInitData.mServerInitParams->dataModelProvider =
@@ -447,7 +456,7 @@ FactoryDataProviderBase *GetFactoryDataProvider()
 {
 	return sLocalInitData.mFactoryDataProvider;
 }
-#endif
+#endif /* CONFIG_CHIP_FACTORY_DATA */
 
 PersistentStorageDelegate *GetPersistentStorageDelegate()
 {

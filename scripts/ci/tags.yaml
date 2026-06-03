@@ -44,7 +44,7 @@
 #    from sdk-mcuboot: bootloader/mcuboot etc.
 #    Paths should match location after checking out sdk-nrf (+ west update)
 
-bluetooth:
+ci_samples_bluetooth:
   files:
     - modules/crypto/mbedtls/
     - modules/crypto/oberon-psa-crypto/
@@ -53,14 +53,13 @@ bluetooth:
     - nrf/cmake/
     - nrf/drivers/mpsl/
     - nrf/include/bluetooth/
+    - nrf/modules/memfault-firmware-sdk/
     - nrf/samples/bluetooth/
     - nrf/subsys/bluetooth/
     - nrf/subsys/mpsl/
     - nrf/subsys/nrf_rpc/
     - nrf/subsys/nrf_security/
     - nrf/sysbuild/
-    - nrf/tests/bluetooth/
-    - nrf/tests/subsys/bluetooth/
     - nrfxlib/crypto/
     - nrfxlib/mpsl/fem/include/
     - nrfxlib/mpsl/include/
@@ -100,10 +99,22 @@ ci_samples_net: &ci_net
     - nrf/lib/modem_info/
     - nrf/lib/modem_key_mgmt/
     - nrf/lib/nrf_modem_lib/
-    - nrf/lib/pdn/
     - nrf/modules/cjson/
     - nrf/modules/trusted-firmware-m/
     - nrf/samples/net/
+    - nrf/samples/zephyr/net/dns_resolve/
+    - nrf/samples/zephyr/net/ipv4_autoconf/
+    - nrf/samples/zephyr/net/mdns_responder/
+    - nrf/samples/zephyr/net/mqtt_publisher/
+    - nrf/samples/zephyr/net/mqtt_sn_publisher/
+    - nrf/samples/zephyr/net/sockets/coap_server/
+    - nrf/samples/zephyr/net/sockets/echo_async/
+    - nrf/samples/zephyr/net/sockets/echo_client/
+    - nrf/samples/zephyr/net/sockets/echo_server/
+    - nrf/samples/zephyr/net/sockets/http_get/
+    - nrf/samples/zephyr/net/sockets/sntp_client/
+    - nrf/samples/zephyr/net/syslog_net/
+    - nrf/samples/zephyr/net/telnet/
     - nrf/subsys/dfu/
     - nrf/subsys/fw_info/
     - nrf/subsys/net/
@@ -296,6 +307,12 @@ ci_samples_tfm: &ci_tfm
 
 ci_tests_tfm: *ci_tfm
 
+ci_tests_subsys_sd:
+  files:
+    - nrf/drivers/sdhc/
+    - nrf/tests/zephyr/subsys/sd/
+    - nrfxlib/softperipheral/sEMMC/
+
 ci_tests_subsys_suit:
   files:
     - modules/lib/suit-generator/
@@ -320,9 +337,6 @@ ci_samples_nfc:
   files:
     - nrf/include/nfc/
     - nrf/lib/st25r3911b/
-    - nrf/samples/bluetooth/central_nfc_pairing/
-    - nrf/samples/bluetooth/peripheral_hids_keyboard/
-    - nrf/samples/bluetooth/peripheral_nfc_pairing/
     - nrf/samples/nfc/
     - nrf/subsys/nfc/
     - nrfxlib/nfc/
@@ -331,7 +345,7 @@ ci_samples_nrf_compress:
   files:
     - bootloader/mcuboot/
     - modules/lib/zcbor/
-    - nrf/samples/nrf_compress/
+    - nrf/samples/dfu/compressed_update/
     - nrf/subsys/nrf_compress/
     - zephyr/subsys/storage/
 
@@ -401,7 +415,8 @@ ci_samples_cellular:
     - modules/lib/hostap/
     - modules/lib/nrf_wifi/
     - modules/lib/zcbor/
-    - nrf/boards/nordic/
+    - nrf/boards/nordic/thingy91/
+    - nrf/boards/nordic/thingy91x/
     - nrf/cmake/
     - nrf/drivers/hw_cc3xx/
     - nrf/ext/curl/
@@ -430,7 +445,6 @@ ci_samples_cellular:
     - nrf/lib/modem_key_mgmt/
     - nrf/lib/nrf_modem_lib/
     - nrf/lib/ntn/
-    - nrf/lib/pdn/
     - nrf/lib/sms/
     - nrf/lib/wave_gen/
     - nrf/modules/cjson/
@@ -451,7 +465,9 @@ ci_samples_cellular:
     - nrfxlib/crypto/
     - nrfxlib/nrf_modem/
     - nrfxlib/nrf_wifi/
-    - zephyr/boards/nordic/
+    - zephyr/boards/nordic/nrf9151dk/
+    - zephyr/boards/nordic/nrf9160dk/
+    - zephyr/boards/nordic/nrf9161dk/
     - zephyr/cmake/
     - zephyr/drivers/bluetooth/
     - zephyr/drivers/console/
@@ -465,7 +481,7 @@ ci_samples_cellular:
     - zephyr/modules/hostap/
     - zephyr/modules/nrf_wifi/
     - zephyr/share/
-    - zephyr/soc/nordic/
+    - zephyr/soc/nordic/nrf91/
     - zephyr/subsys/bluetooth/
     - zephyr/subsys/dfu/
     - zephyr/subsys/fs/
@@ -477,6 +493,12 @@ ci_samples_cellular:
     - zephyr/subsys/settings/
     - zephyr/subsys/shell/
     - zephyr/subsys/storage/
+
+ci_samples_peripheral_ppi:
+  files:
+    - modules/hal/nordic/nrfx/
+    - nrf/samples/peripheral/ppi_seq_spi/
+    - nrf/drivers/ppi_seq/
 
 ci_samples_peripheral_radio_test:
   files:
@@ -547,14 +569,6 @@ ci_samples_esb:
     - nrf/subsys/mpsl/
     - nrfxlib/crypto/
     - nrfxlib/mpsl/
-    - zephyr/soc/nordic/
-
-ci_samples_edge_impulse:
-  files:
-    - nrf/drivers/sensor/sensor_sim/
-    - nrf/lib/edge_impulse/
-    - nrf/lib/wave_gen/
-    - nrf/samples/edge_impulse/
     - zephyr/soc/nordic/
 
 ci_tests_subsys_bootloader:
@@ -637,39 +651,6 @@ ci_tests_drivers_nrfx_integration_test:
     - nrf/tests/drivers/nrfx_integration_test/
     - zephyr/modules/hal_nordic/
 
-ci_applications_machine_learning:
-  files:
-    - nrf/applications/ipc_radio/
-    - nrf/applications/machine_learning/
-    - nrf/boards/shields/pca63565/
-    - nrf/boards/shields/pca63566/
-    - nrf/cmake/
-    - nrf/drivers/mpsl/
-    - nrf/drivers/sensor/sensor_sim/
-    - nrf/lib/edge_impulse/
-    - nrf/lib/wave_gen/
-    - nrf/samples/nrf5340/netboot/
-    - nrf/subsys/app_event_manager/
-    - nrf/subsys/bluetooth/
-    - nrf/subsys/bootloader/
-    - nrf/subsys/caf/
-    - nrf/subsys/event_manager_proxy/
-    - nrf/subsys/mpsl/
-    - nrf/subsys/pcd/
-    - nrf/sysbuild/
-    - zephyr/cmake/
-    - zephyr/drivers/sensor/adi/adxl362/
-    - zephyr/drivers/sensor/bosch/bme680/
-    - zephyr/drivers/sensor/bosch/bmi270/
-    - zephyr/drivers/sensor/bosch/bmm150/
-    - zephyr/drivers/sensor/voltage_divider/
-    - zephyr/share/
-    - zephyr/subsys/bluetooth/
-    - zephyr/subsys/ipc/
-    - zephyr/subsys/mgmt/
-    - zephyr/subsys/net/
-    - zephyr/subsys/usb/
-
 ci_applications_nrf_desktop:
   files:
     - bootloader/mcuboot/
@@ -677,7 +658,10 @@ ci_applications_nrf_desktop:
     - modules/lib/zcbor/
     - nrf/applications/ipc_radio/
     - nrf/applications/nrf_desktop/
-    - nrf/boards/
+    - nrf/boards/nordic/common/
+    - nrf/boards/nordic/nrf52*
+    - nrf/boards/nordic/nrf54*
+    - nrf/boards/shields/nrf21540ek/
     - nrf/cmake/
     - nrf/drivers/mpsl/
     - nrf/drivers/sensor/paw3212/
@@ -687,6 +671,8 @@ ci_applications_nrf_desktop:
     - nrf/include/caf/
     - nrf/include/sensor/
     - nrf/scripts/hid_configurator/
+    - nrf/soc/nordic/common/
+    - nrf/soc/nordic/nrf54*
     - nrf/subsys/app_event_manager/
     - nrf/subsys/bluetooth/
     - nrf/subsys/bootloader/
@@ -700,7 +686,9 @@ ci_applications_nrf_desktop:
     - nrfxlib/crypto/
     - nrfxlib/mpsl/
     - nrfxlib/softdevice_controller/
-    - zephyr/boards/nordic/
+    - zephyr/boards/nordic/nrf52*
+    - zephyr/boards/nordic/nrf53*
+    - zephyr/boards/nordic/nrf54*
     - zephyr/cmake/
     - zephyr/drivers/bluetooth/
     - zephyr/drivers/entropy/
@@ -708,7 +696,10 @@ ci_applications_nrf_desktop:
     - zephyr/drivers/usb/
     - zephyr/include/zephyr/bluetooth/
     - zephyr/share/
-    - zephyr/soc/nordic/
+    - zephyr/soc/nordic/common/
+    - zephyr/soc/nordic/nrf52*
+    - zephyr/soc/nordic/nrf53*
+    - zephyr/soc/nordic/nrf54*
     - zephyr/subsys/bluetooth/
     - zephyr/subsys/dfu/
     - zephyr/subsys/fs/
@@ -722,11 +713,11 @@ ci_applications_nrf_desktop:
     - zephyr/subsys/storage/
     - zephyr/subsys/usb/
 
-ci_applications_nrf5340_audio:
+ci_applications_nrf_audio:
   files:
     - modules/lib/cmsis-dsp/
     - nrf/applications/ipc_radio/
-    - nrf/applications/nrf5340_audio/
+    - nrf/applications/nrf_audio/
     - nrf/lib/pcm_mix/
     - nrf/lib/pcm_stream_channel_modifier/
     - nrf/lib/sample_rate_converter/
@@ -843,6 +834,12 @@ ci_tests_lib_hw_id:
     - nrf/lib/hw_id/
     - nrf/tests/lib/hw_id/
 
+ci_tests_drivers_ppi_seq:
+  files:
+    - modules/hal/nordic/nrfx/
+    - nrf/tests/drivers/ppi_seq/
+    - nrf/drivers/ppi_seq/
+
 ci_tests_subsys_debug:
   files:
     - nrf/subsys/debug/
@@ -873,6 +870,52 @@ ci_samples_event_manager_proxy:
     - nrf/subsys/event_manager_proxy/
     - zephyr/subsys/ipc/ipc_service/
 
+ci_tests_samples_bluetooth:
+  files:
+    - nrf/include/bluetooth/
+    - nrf/subsys/bluetooth/
+    - nrf/tests/samples/bluetooth/
+    - zephyr/drivers/bluetooth/
+    - zephyr/include/zephyr/bluetooth/
+    - zephyr/samples/bluetooth/hci_ipc/
+    - zephyr/subsys/bluetooth/
+
+ci_samples_zephyr_bluetooth:
+  files:
+    - nrf/samples/zephyr/bluetooth/
+    - zephyr/samples/bluetooth/beacon/
+    - zephyr/samples/bluetooth/hci_uart/
+    - zephyr/samples/bluetooth/peripheral_hr/
+
+ci_samples_mcuboot:
+  files:
+    - nrf/include/bluetooth/
+    - nrf/samples/mcuboot/
+    - nrf/subsys/bluetooth/
+    - zephyr/drivers/bluetooth/
+    - zephyr/include/mgmt/mcumgr/
+    - zephyr/include/zephyr/bluetooth/
+    - zephyr/subsys/bluetooth/
+    - zephyr/subsys/mgmt/mcumgr/
+
+ci_tests_bluetooth_tester:
+  files:
+    - nrf/include/bluetooth/mesh/
+    - nrf/subsys/bluetooth/mesh/
+    - nrf/tests/bluetooth/tester/mmdl/
+    - nrf/tests/zephyr/bluetooth/tester/host/
+    - zephyr/include/zephyr/bluetooth/mesh/
+    - zephyr/subsys/bluetooth/mesh/
+
+ci_tests_bluetooth_iso:
+  files:
+    - nrf/include/bluetooth/
+    - nrf/subsys/bluetooth/
+    - nrf/tests/bluetooth/iso/
+    - zephyr/drivers/bluetooth/
+    - zephyr/include/zephyr/bluetooth/
+    - zephyr/subsys/bluetooth/
+
 ci_tests_subsys_audio_module:
   files:
     - nrf/subsys/audio_module/
@@ -880,6 +923,13 @@ ci_tests_subsys_audio_module:
     - nrf/subsys/audio/
     - nrf/tests/subsys/audio/
     - nrf/include/audio_defines.h
+
+ci_tests_subsys_bluetooth_fast_pair:
+  files:
+    - nrf/include/bluetooth/fast_pair/
+    - nrf/include/bluetooth/services/fast_pair/
+    - nrf/subsys/bluetooth/fast_pair/
+    - nrf/tests/subsys/bluetooth/fast_pair/
 
 ci_tests_subsys_bluetooth_controller:
   files:
@@ -890,6 +940,31 @@ ci_tests_subsys_bluetooth_cs_de:
   files:
     - nrf/subsys/bluetooth/cs_de/
     - nrf/tests/subsys/bluetooth/cs_de/
+
+ci_tests_subsys_bluetooth_enocean:
+  files:
+    - nrf/subsys/bluetooth/enocean.c
+    - nrf/tests/subsys/bluetooth/enocean/
+    - zephyr/subsys/bluetooth/common/addr.c
+    - zephyr/subsys/bluetooth/common/bt_str.c
+
+ci_tests_subsys_bluetooth_rpc_gatt_service:
+  files:
+    - nrf/tests/subsys/bluetooth/rpc_gatt_service/
+    - zephyr/subsys/bluetooth/rpc/common/
+
+ci_tests_subsys_bluetooth_gatt_dm:
+  files:
+    - nrf/subsys/bluetooth/gatt_dm.c
+    - nrf/tests/subsys/bluetooth/gatt_dm/
+
+ci_tests_subsys_bluetooth_mesh:
+  files:
+    - nrf/include/bluetooth/mesh/
+    - nrf/subsys/bluetooth/mesh/
+    - nrf/tests/subsys/bluetooth/mesh/
+    - zephyr/include/zephyr/bluetooth/mesh/
+    - zephyr/subsys/bluetooth/mesh/
 
 ci_tests_subsys_mpsl:
   files:
@@ -916,15 +991,10 @@ ci_tests_subsys_nfc:
 ci_tests_lib_nrf_modem_lib:
   files:
     - nrf/lib/nrf_modem_lib/
-    - nrf/lib/pdn/
     - nrf/tests/lib/nrf_modem_lib/
     - nrf/tests/mocks/nrf_modem_at/
+    - nrfxlib/nrf_modem/
     - zephyr/subsys/net/
-
-ci_tests_lib_edge_impulse:
-  files:
-    - nrf/lib/edge_impulse/
-    - nrf/tests/lib/edge_impulse/
 
 ci_tests_drivers_timer:
   files:
@@ -1046,6 +1116,12 @@ ci_tests_lib_qos:
     - nrf/lib/qos/
     - nrf/tests/lib/qos/
 
+ci_tests_lib_nrf_802154_callbacks_dispatcher:
+  files:
+    - nrf/lib/nrf_802154_callbacks_dispatcher/
+    - nrf/tests/lib/nrf_802154_callbacks_dispatcher/
+    - nrfxlib/nrf_802154/common/include/
+
 ci_tests_lib_pcm_mix:
   files:
     - nrf/lib/pcm_mix/
@@ -1130,7 +1206,6 @@ ci_tests_lib_pcm_stream_channel_modifier:
 
 ci_tests_lib_pdn:
   files:
-    - nrf/lib/pdn/
     - nrf/tests/lib/
 
 ci_tests_lib_ram_pwrdn:
@@ -1162,7 +1237,7 @@ ci_tests_drivers_lpuart:
     - nrf/subsys/debug/
     - nrf/tests/drivers/lpuart/
     - zephyr/boards/nordic/
-    - zephyr/drivers/
+    - zephyr/drivers/serial/
 
 ci_tests_drivers_flash:
   files:
@@ -1173,17 +1248,26 @@ ci_tests_drivers_flash:
     - nrfxlib/nrf_rpc/
     - zephyr/drivers/flash/
 
+ci_tests_drivers_dect:
+  files:
+    - nrf/include/net/dect/
+    - nrf/drivers/dect/
+    - nrf/subsys/net/l2_dect/
+    - nrf/subsys/net/lib/dect/
+    - nrf/tests/drivers/dect/
+    - nrfxlib/nrf_modem/include/nrf_modem_dect.h
+
 ci_tests_unity:
   files:
     - nrf/tests/unity/
     - ncs/test/cmock/
     - test/cmock/
 
-ci_tests_nrf5340_audio:
+ci_tests_nrf_audio:
   files:
     - modules/lib/cmsis-dsp/
-    - nrf/applications/nrf5340_audio/
-    - nrf/tests/nrf5340_audio/
+    - nrf/applications/nrf_audio/
+    - nrf/tests/nrf_audio/
     - nrfxlib/lc3/
 
 ci_tests_modules_lib_zcbor:
@@ -1249,25 +1333,20 @@ ci_tests_benchmarks_spi_endless:
 ci_tests_benchmarks_current_consumption:
   files:
     - modules/hal/nordic/nrfx/
-    - nrf/include/nfc/
-    - nrf/subsys/nfc/
     - nrf/tests/benchmarks/current_consumption/
     - nrf/tests/benchmarks/pm_states/
     - nrf/tests/benchmarks/power_consumption/
-    - nrfxlib/nfc/
-    - zephyr/boards/nordic/
-    - zephyr/drivers/clock_control/
-    - zephyr/drivers/gpio/
-    - zephyr/drivers/serial/
+    - zephyr/boards/nordic/nrf54*
     - zephyr/dts/vendor/nordic/
-    - zephyr/drivers/adc/
-    - zephyr/drivers/gpio/
-    - zephyr/drivers/flash/
-    - zephyr/drivers/i2c/
-    - zephyr/drivers/spi/
-    - zephyr/drivers/counter/
     - zephyr/soc/nordic/
-    - zephyr/drivers/sensor/nordic/temp/
+  files-exclude:
+    - zephyr/soc/nordic/nrf51/
+    - zephyr/soc/nordic/nrf52/
+    - zephyr/soc/nordic/nrf53/
+    - zephyr/soc/nordic/nrf9*
+    - zephyr/dts/vendor/nordic/nrf52*
+    - zephyr/dts/vendor/nordic/nrf53*
+    - zephyr/dts/vendor/nordic/nrf9*
 
 ci_tests_benchmarks_early_logging:
   files:
@@ -1395,9 +1474,10 @@ ci_tests_drivers_nrf_wifi:
   files:
     - modules/lib/hostap/
     - modules/lib/nrf_wifi/
-    - nrf/boards/nordic/nrf7120pdk/
+    - nrf/boards/nordic/nrf7120dk/
     - nrf/soc/nordic/nrf71/
     - nrf/tests/drivers/nrf_wifi/
+    - zephyr/drivers/wifi/
     - zephyr/modules/nrf_wifi/
     - zephyr/subsys/net/
 
@@ -1436,9 +1516,13 @@ ci_samples_sdfw:
 ci_samples_dect:
   files:
     - nrf/include/modem/
+    - nrf/include/net/dect/
     - nrf/lib/modem_info/
     - nrf/lib/nrf_modem_lib/
-    - nrf/samples/dect/dect_phy/
+    - nrf/samples/dect/
+    - nrf/drivers/dect/
+    - nrf/subsys/net/l2_dect/
+    - nrf/subsys/net/lib/dect/
     - nrfxlib/nrf_modem/
     - zephyr/drivers/hwinfo/
 
@@ -1595,6 +1679,11 @@ ci_samples_zephyr_subsys_ipc_ipc_service_icmsg:
     - nrf/samples/zephyr/subsys/ipc/ipc_service/icmsg/
     - zephyr/samples/subsys/ipc/ipc_service/icmsg/
 
+ci_samples_zephyr_subsys_ipc_ipc_service_multi_endpoint:
+  files:
+    - nrf/samples/zephyr/subsys/ipc/ipc_service/multi_endpoint/
+    - zephyr/samples/subsys/ipc/ipc_service/multi_endpoint/
+
 ci_samples_zephyr_drivers_audio_dmic:
   files:
     - nrf/samples/zephyr/drivers/audio/dmic/
@@ -1604,6 +1693,11 @@ ci_samples_zephyr_drivers_regulator:
   files:
     - nrf/drivers/regulator/
     - nrf/samples/zephyr/drivers/regulator/
+
+ci_tests_zephyr_arch_arm_arm_irq_advanced_features:
+  files:
+    - nrf/tests/zephyr/arch/arm/arm_irq_advanced_features/
+    - zephyr/tests/arch/arm/arm_irq_advanced_features/
 
 ci_tests_zephyr_drivers_audio_dmic_api:
   files:
@@ -1635,10 +1729,31 @@ ci_samples_zephyr_drivers_i2c:
     - nrf/samples/zephyr/drivers/i2c/
     - zephyr/samples/drivers/i2c/
 
+ci_tests_zephyr_drivers_mbox:
+  files:
+    - nrf/tests/zephyr/drivers/mbox/
+    - zephyr/tests/drivers/mbox
+
 ci_samples_zephyr_drivers_mbox:
   files:
     - nrf/samples/zephyr/drivers/mbox/
     - zephyr/samples/drivers/mbox/
+
+ci_samples_zephyr_boards_nordic_clock_control:
+  files:
+    - nrf/samples/zephyr/boards/nordic/clock_control/
+    - zephyr/samples/boards/nordic/clock_control/
+
+ci_samples_zephyr_boards_nordic_nrf_sys_event:
+  files:
+    - nrf/samples/zephyr/boards/nordic/nrf_sys_event/
+    - zephyr/samples/boards/nordic/nrf_sys_event/
+
+ci_samples_zephyr_boards_nordic_nrfx:
+  files:
+    - nrf/samples/zephyr/boards/nordic/nrfx/
+    - zephyr/modules/hal_nordic/
+    - zephyr/samples/boards/nordic/nrfx/
 
 ci_samples_zephyr_boards_nordic_spis_wakeup:
   files:
@@ -1675,6 +1790,21 @@ ci_tests_zephyr_boards_nrf_comp:
   files:
     - nrf/tests/zephyr/boards/nrf/comp/
     - zephyr/tests/boards/nrf/comp/
+
+ci_tests_zephyr_boards_nrf_dmm:
+  files:
+    - nrf/tests/zephyr/boards/nrf/dmm/
+    - zephyr/tests/boards/nrf/dmm/
+
+ci_tests_zephyr_boards_nrf_mram_latency:
+  files:
+    - nrf/tests/zephyr/boards/nrf/mram_latency/
+    - zephyr/tests/boards/nrf/mram_latency/
+
+ci_tests_zephyr_boards_nrf_gppi:
+  files:
+    - nrf/tests/zephyr/boards/nrf/gppi/
+    - zephyr/tests/boards/nrf/gppi/
 
 ci_tests_zephyr_drivers_gpio:
   files:
@@ -1742,10 +1872,15 @@ ci_tests_zephyr_drivers_clock_control:
     - nrf/tests/zephyr/drivers/clock_control/
     - zephyr/tests/drivers/clock_control/
 
+ci_tests_zephyr_kernel_sleep:
+  files:
+    - nrf/tests/zephyr/kernel/sleep/
+    - zephyr/tests/kernel/sleep/
+
 ci_tests_zephyr_kernel_timer_timer_behavior:
   files:
     - nrf/tests/zephyr/kernel/timer/timer_behavior/
-    - tests/zephyr/kernel/timer/timer_behavior/
+    - zephyr/tests/kernel/timer/timer_behavior/
 
 ci_tests_zephyr_boards_nrf_i2c:
   files:
@@ -1826,7 +1961,7 @@ ci_samples_zephyr_smp_svr_mini_boot:
   files:
     - bootloader/mcuboot/
     - modules/crypto/
-    - nrf/samples/zephyr/smp_svr_mini_boot/
+    - nrf/samples/dfu/smp_svr_mini_boot/
     - nrf/subsys/nrf_security/
     - zephyr/samples/subsys/mgmt/mcumgr/smp_svr/
     - zephyr/subsys/bluetooth/
@@ -1869,3 +2004,36 @@ ci_tests_subsys_swo:
 ci_tests_drivers_can:
   files:
     - zephyr/drivers/can/
+
+ci_tests_subsys_west_debug:
+  files:
+    - nrf/tests/subsys/west_debug/
+    - zephyr/boards/nordic/
+    - nrf/boards/nordic/nrf54*
+
+ci_tests_subsys_west_flash:
+  files:
+    - nrf/tests/subsys/west_flash/
+    - zephyr/boards/nordic/
+    - nrf/boards/nordic/nrf54*
+
+ci_tests_subsys_app_protect:
+  files:
+    - nrf/tests/subsys/app_protect/
+    - zephyr/boards/nordic/
+    - nrf/boards/nordic/nrf54*
+
+ci_tests_zephyr_board_nrf_throttling:
+  files:
+    - nrf/tests/zephyr/boards/nrf/rram_throttling/
+    - zephyr/tests/boards/nrf/rram_throttling/
+
+ci_tests_zephyr_application_development_ram_context_for_isr:
+  files:
+    - nrf/tests/zephyr/application_development/ram_context_for_isr/
+    - zephyr/tests/application_development/ram_context_for_isr/
+
+ci_samples_zephyr_tfm_integration:
+  files:
+    - nrf/samples/zephyr/tfm_integration/
+    - zephyr/samples/tfm_integration/

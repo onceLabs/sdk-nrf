@@ -1,20 +1,28 @@
 family:
   - name: nordic_nrf
     series:
-      - name: nrf71
+      - name: nrf54l
         socs:
-          - name: nrf7120
+          - name: nrf54lc10a
             cpuclusters:
               - name: cpuapp
               - name: cpuflpr
-      - name: nrf54l
-        socs:
+          - name: nrf54ls05a
+            cpuclusters:
+              - name: cpuapp
           - name: nrf54ls05b
             cpuclusters:
               - name: cpuapp
           - name: nrf54lv10a
             cpuclusters:
               - name: cpuapp
+              - name: cpuflpr
+      - name: nrf92
+        socs:
+          - name: nrf9251
+            cpuclusters:
+              - name: cpuapp
+              - name: cpuppr
               - name: cpuflpr
 runners:
   run_once:
@@ -24,10 +32,19 @@ runners:
         run: first
         groups:
           - qualifiers:
+              - nrf54lc10a/cpuapp
+              - nrf54lc10a/cpuflpr
+          - qualifiers:
               - nrf54lv10a/cpuapp
               - nrf54lv10a/cpuflpr
           - qualifiers:
+              - nrf54ls05a/cpuapp
+          - qualifiers:
               - nrf54ls05b/cpuapp
+          - qualifiers:
+              - nrf9251/cpuapp
+              - nrf9251/cpuppr
+              - nrf9251/cpuflpr
     '--erase':
       - runners:
           - jlink
@@ -35,24 +52,35 @@ runners:
         run: first
         groups:
           - qualifiers:
+              - nrf54lc10a/cpuapp
+              - nrf54lc10a/cpuflpr
+          - qualifiers:
               - nrf54lv10a/cpuapp
               - nrf54lv10a/cpuflpr
           - qualifiers:
-              - nrf54ls05b/cpuapp
-    '--reset':
-      - runners:
-          - nrfutil_next
-        run: last
-        groups:
+              - nrf54ls05a/cpuapp
           - qualifiers:
-              - nrf7120/cpuapp
-              - nrf7120/cpuflpr
+              - nrf54ls05b/cpuapp
+          - qualifiers:
+              - nrf9251/cpuapp
+              - nrf9251/cpuppr
+              - nrf9251/cpuflpr
+    '--reset':
       - runners:
           - nrfutil
         run: last
         groups:
           - qualifiers:
+              - nrf54lc10a/cpuapp
+              - nrf54lc10a/cpuflpr
+          - qualifiers:
               - nrf54lv10a/cpuapp
               - nrf54lv10a/cpuflpr
           - qualifiers:
+              - nrf54ls05a/cpuapp
+          - qualifiers:
               - nrf54ls05b/cpuapp
+          - qualifiers:
+              - nrf9251/cpuapp
+              - nrf9251/cpuppr
+              - nrf9251/cpuflpr

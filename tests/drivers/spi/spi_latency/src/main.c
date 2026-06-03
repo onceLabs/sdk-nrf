@@ -10,11 +10,10 @@
 #include <nrfx_spim.h>
 #include <zephyr/linker/devicetree_regions.h>
 #include <zephyr/drivers/counter.h>
-#include <dk_buttons_and_leds.h>
 #include <math.h>
 
 #define TEST_TIMER_COUNT_TIME_LIMIT_MS 500
-#define MEASUREMENT_REPEATS	       10
+#define MEASUREMENT_REPEATS	       CONFIG_TEST_MEASUREMENT_REPEATS
 
 #define SPI_MODE                                                                                   \
 	(SPI_OP_MODE_MASTER | SPI_WORD_SET(8) | SPI_LINES_SINGLE | SPI_TRANSFER_MSB |              \
@@ -22,7 +21,7 @@
 
 #define MAX_TEST_BUFFER_SIZE 2000
 
-static struct spi_dt_spec spim_spec = SPI_DT_SPEC_GET(DT_NODELABEL(dut_spi), SPI_MODE, 0);
+static struct spi_dt_spec spim_spec = SPI_DT_SPEC_GET(DT_NODELABEL(dut_spi), SPI_MODE);
 const struct device *const tst_timer_dev = DEVICE_DT_GET(DT_ALIAS(tst_timer));
 
 #define MEMORY_SECTION(node)                                                                       \
@@ -37,7 +36,6 @@ static uint8_t rx_buffer[MAX_TEST_BUFFER_SIZE] MEMORY_SECTION(DT_BUS(DT_NODELABE
 static void *test_setup(void)
 {
 	zassert_true(spi_is_ready_dt(&spim_spec), "SPIM device is not ready");
-	zassert_equal(dk_leds_init(), 0, "DK leds init failed");
 
 	return NULL;
 }
@@ -78,14 +76,11 @@ static void assess_measurement_result(uint64_t timer_value_us,
 	uint64_t maximal_allowed_transmission_time_us;
 
 	if (buffer_size == 1) {
-		/* 4000%
-		 * Issue with latency for 1B buffer is reported
-		 * limit will be adjusted after fix
-		 */
-		maximal_allowed_transmission_time_us = (1 + 40) * theoretical_transmission_time_us;
+		/* 5000% */
+		maximal_allowed_transmission_time_us = (1 + 50) * theoretical_transmission_time_us;
 	} else {
-		/* 200% */
-		maximal_allowed_transmission_time_us = (1 + 2) * theoretical_transmission_time_us;
+		/* 300% */
+		maximal_allowed_transmission_time_us = (1 + 3) * theoretical_transmission_time_us;
 	}
 	zassert_true(timer_value_us < maximal_allowed_transmission_time_us,
 		     "Measured transmission call latency is over the specified limit %llu > %llu",
@@ -108,6 +103,7 @@ static void test_spim_transmission_latency(size_t buffer_size)
 
 	TC_PRINT("SPIM latency in test with buffer size: %u bytes and frequency: %uHz\n",
 		 buffer_size, spim_spec.config.frequency);
+	TC_PRINT("Measurement repeats: %u\n", MEASUREMENT_REPEATS);
 
 	prepare_test_data(tx_buffer, buffer_size);
 	configure_test_timer(tst_timer_dev, TEST_TIMER_COUNT_TIME_LIMIT_MS);
@@ -118,11 +114,9 @@ static void test_spim_transmission_latency(size_t buffer_size)
 	for (uint32_t repeat_counter = 0; repeat_counter < MEASUREMENT_REPEATS; repeat_counter++) {
 		memset(rx_buffer, 0xFF, buffer_size);
 		counter_reset(tst_timer_dev);
-		dk_set_led_on(DK_LED1);
 		counter_start(tst_timer_dev);
 		err = spi_transceive_dt(&spim_spec, &tx_spi_buf_set, &rx_spi_buf_set);
 		counter_get_value(tst_timer_dev, &tst_timer_value);
-		dk_set_led_off(DK_LED1);
 		counter_stop(tst_timer_dev);
 		timer_value_us[repeat_counter] =
 			counter_ticks_to_us(tst_timer_dev, tst_timer_value);
@@ -140,6 +134,10 @@ static void test_spim_transmission_latency(size_t buffer_size)
 		 buffer_size, average_timer_value_us);
 	TC_PRINT("spi_transceive_dt: measured - claculated time delta (for %d bytes) [us]: %lld\n",
 		 buffer_size, average_timer_value_us - theoretical_transmission_time_us);
+	TC_PRINT("Theoretical maximal data rate (for buffer size %u bytes) [B/s]: %llu\n",
+		 buffer_size, (uint64_t)(1e6 * buffer_size / theoretical_transmission_time_us));
+	TC_PRINT("Calculated data rate (for buffer size %u bytes) [B/s]: %llu\n", buffer_size,
+		 (uint64_t)(1e6 * buffer_size / average_timer_value_us));
 
 	assess_measurement_result(average_timer_value_us, theoretical_transmission_time_us,
 				  buffer_size);

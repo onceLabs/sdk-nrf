@@ -43,6 +43,16 @@ config SB_VALIDATION_INFO_VERSION
 	  Used to ensure binary compatibility.
 	  For more info, see FW_INFO_MAGIC_COMMON.
 
+config SB_VALIDATION_INFO_TOTAL_SIZE_CHECK
+	bool "Image size - destination slot verification"
+	depends on !SOC_NRF5340_CPUNET
+	default y
+	help
+	  Check if firmware in source slot fits into the destination slot.
+	  This requires NSIB with S0/S1 slots available, as the check is
+	  done for these two.
+	  Not available on nRF5340 CPUNET as there is only S0 available.
+
 config SB_VALIDATION_METADATA_OFFSET
 	int "Offset at which to store validation metadata"
 	default 0
@@ -86,6 +96,17 @@ config SB_VALIDATE_FW_HASH
 	help
 	  Hash validation (not secure). Only meant for nRF5340 network core
 	  since the app core will do the signature validation.
+
+config SB_LCS_AWARE
+	bool "LCS-aware validation"
+	depends on NRF_LCS
+	default y
+	help
+	  If enabled, the bootloader will check the lifecycle state (LCS) of the
+	  device and only validate firmware signature if the LCS is PROVISIONING
+	  or SECURED.
+	  This is meant to be used together with PSA RoT provisioning, but can be
+	  used in other scenarios as well.
 
 if SECURE_BOOT_VALIDATION
 

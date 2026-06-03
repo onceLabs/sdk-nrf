@@ -7,12 +7,16 @@
 #include <zephyr/types.h>
 #include <zephyr/kernel.h>
 #include <zephyr/sys/printk.h>
+#if USE_PARTITION_MANAGER
 #include <pm_config.h>
+#else
+#include <zephyr/storage/flash_map.h>
+#endif
 #include <fw_info.h>
 #if defined(CONFIG_FPROTECT)
 #include <fprotect.h>
 #else
-#ifndef CONFIG_SOC_SERIES_NRF54LX
+#ifndef CONFIG_SOC_SERIES_NRF54L
 #warning "FPROTECT not enabled, the bootloader will be unprotected."
 #endif
 #endif
@@ -26,6 +30,49 @@
 #else
 #error "No NRFX memory backend selected"
 #endif
+#ifdef CONFIG_SB_LCS_AWARE
+#include <nrf_lcs/nrf_lcs.h>
+#endif
+
+/* When searching for fw_info, we get slot address as a base. The slot address,
+ * equivalent to an offset of the partition the slot resides on, is the beginning
+ * of a binary, which also includes non-executable header used by bootloaders.
+ * The fw_info is offset, using linker script, within rom_start section
+ * which is already, itself, offset by the header, if a header exists.
+ * This means that fw_info is not placed at offset selected by
+ * CONFIG_FW_INFO_OFFSET, in application configuration, but at the offset
+ * equivalent to CONFIG_FW_INFO_OFFSET + CONFIG_ROM_START_OFFSET,
+ * where CONFIG_ROM_START_OFFSET is also taken from application image.
+ * We can not use CONFIG_ROM_START_OFFSET here, because here it is set for this
+ * bootloader, and probably 0, so we have to rely on information set specific
+ * for platform for Secure Bootloader via CONFIG_SB_IMAGE_BOOT_OFFSET,
+ * or take it from Partition Manager padding.
+ */
+#if USE_PARTITION_MANAGER
+/* S0/S1 both have the same pad size */
+#ifdef PM_S0_PAD_SIZE
+#define APP_HEADER_SKIP	PM_S0_PAD_SIZE
+#else
+#define APP_HEADER_SKIP	0
+#endif
+#else
+#if CONFIG_MCUBOOT_MCUBOOT_IMAGE_NUMBER == -1
+#define APP_HEADER_SKIP	0
+#else
+#define APP_HEADER_SKIP	CONFIG_SB_IMAGE_BOOT_OFFSET
+#endif
+#endif
+
+#if defined(CONFIG_FPROTECT)
+/* Invoked from B0, FPROTECT will only protect B0 partition */
+#if USE_PARTITION_MANAGER
+static const uint32_t b0_offset = PM_B0_ADDRESS;
+static const uint32_t b0_size = PM_B0_SIZE;
+#else
+static const uint32_t b0_offset = PARTITION_OFFSET(b0_partition);
+static const uint32_t b0_size = PARTITION_SIZE(b0_partition);
+#endif
+#endif
 
 #if defined(CONFIG_HW_UNIQUE_KEY_LOAD)
 #include <zephyr/init.h>
@@ -33,13 +80,23 @@
 
 #define HUK_FLAG_OFFSET 0xFFC /* When this word is set, expect HUK to be written. */
 
+/* huk_flag_addr is actually address in CPU address space, not offset within
+ * flash device.
+ */
+#if USE_PARTITION_MANAGER
+static const uint32_t huk_flag_addr = PM_HW_UNIQUE_KEY_PARTITION_ADDRESS + HUK_FLAG_OFFSET;
+#else
+static const uint32_t huk_flag_addr = PARTITION_ADDRESS(hw_unique_key_partition);
+#endif
+
+
 int load_huk(void)
 {
 	if (!hw_unique_key_is_written(HUK_KEYSLOT_KDR)) {
-		uint32_t huk_flag_addr = PM_HW_UNIQUE_KEY_PARTITION_ADDRESS + HUK_FLAG_OFFSET;
-
+		/* Directly reading flag via CPU address space */
 		if (*(uint32_t *)huk_flag_addr == 0xFFFFFFFF) {
 			printk("First boot, expecting app to write HUK.\n");
+			/* Write done via NRFX API */
 #if defined(CONFIG_NRFX_NVMC)
 			nrfx_nvmc_word_write(huk_flag_addr, 0);
 #elif defined(CONFIG_NRFX_RRAMC)
@@ -76,7 +133,7 @@ static void validate_and_boot(const struct fw_info *fw_info, counter_t slot)
 	}
 
 	printk("Attempting to boot from address 0x%x.\r\n",
-		fw_info->address);
+		fw_info->boot_address);
 
 	if (!bl_validate_firmware_local(fw_info->address,
 					fw_info)) {
@@ -124,7 +181,7 @@ int main(void)
 {
 
 #if defined(CONFIG_FPROTECT)
-	int err = fprotect_area(PM_B0_ADDRESS, PM_B0_SIZE);
+	int err = fprotect_area(b0_offset, b0_size);
 
 	if (err) {
 		printk("Failed to protect B0 flash, cancel startup.\r\n");
@@ -134,17 +191,44 @@ int main(void)
 	printk("Fprotect disabled. No protection applied.\r\n");
 #endif
 
-	uint32_t s0_addr = s0_address_read();
-	uint32_t s1_addr = s1_address_read();
+#ifdef CONFIG_SB_LCS_AWARE
+	printk("LCS-awareness enabled. Current LCS: %x\n\r", nrf_lcs_get());
+
+	switch (nrf_lcs_get()) {
+	case NRF_LCS_ASSEMBLY_AND_TEST:
+	case NRF_LCS_PSA_ROT_PROVISIONING:
+	case NRF_LCS_SECURED:
+		/* Boot and update logic is allowed only in these three states. */
+		break;
+
+	default:
+		printk("Device in an unbootable state: %x\n\r", nrf_lcs_get());
+		return 0;
+	}
+#else
+	printk("LCS-awareness disabled.\n\r");
+#endif /* CONFIG_SB_LCS_AWARE */
+
+	/* Get slot/partition start address and offset it with
+	 * application header size.
+	 */
+	uint32_t s0_addr = s0_address_read() + APP_HEADER_SKIP;
+	uint32_t s1_addr = s1_address_read() + APP_HEADER_SKIP;
 	const struct fw_info *s0_info = fw_info_find(s0_addr);
 	const struct fw_info *s1_info = fw_info_find(s1_addr);
 
-	if (!s1_info || (s0_info->version >= s1_info->version)) {
+	if (s0_info && s1_info) {
+		if (s0_info->version >= s1_info->version) {
+			validate_and_boot(s0_info, BOOT_SLOT_0);
+			validate_and_boot(s1_info, BOOT_SLOT_1);
+		} else {
+			validate_and_boot(s1_info, BOOT_SLOT_1);
+			validate_and_boot(s0_info, BOOT_SLOT_0);
+		}
+	} else if (s0_info) {
 		validate_and_boot(s0_info, BOOT_SLOT_0);
+	} else if (s1_info) {
 		validate_and_boot(s1_info, BOOT_SLOT_1);
-	} else {
-		validate_and_boot(s1_info, BOOT_SLOT_1);
-		validate_and_boot(s0_info, BOOT_SLOT_0);
 	}
 
 	printk("No bootable image found. Aborting boot.\r\n");

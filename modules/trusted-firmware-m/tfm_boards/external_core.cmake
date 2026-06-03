@@ -22,31 +22,14 @@ if(TARGET tfm_api_ns)
     set(EXTERNAL_CRYPTO_CORE_HANDLED_TFM_API_NS True)
     target_include_directories(tfm_api_ns
             PUBLIC
-                    ${OBERON_PSA_CORE_PATH}/include
+                    ${ZEPHYR_OBERON_PSA_CRYPTO_MODULE_DIR}/include
                     ${INTERFACE_INC_DIR}/crypto_keys
     )
 endif()
 
-# Duplicates that can be removed
-#set(TFM_MBEDCRYPTO_CONFIG_PATH ${MBEDTLS_CFG_FILE})
-#set(TFM_MBEDCRYPTO_PSA_CRYPTO_CONFIG_PATH ${MBEDTLS_PSA_CRYPTO_CONFIG_FILE})
-#set(TFM_MBEDCRYPTO_PSA_CRYPTO_USER_CONFIG_PATH ${MBEDTLS_PSA_CRYPTO_USER_CONFIG_FILE})
-
-# Note: This is a duplicate from nrf_security/CMakeLists.txt
-#       with additions of the install-target for Oberon-psa-core includes
 if(TARGET psa_interface)
     set(EXTERNAL_CRYPTO_CORE_HANDLED_PSA_INTERFACE True)
-    target_include_directories(psa_interface
-        INTERFACE
-            ${NRF_SECURITY_ROOT}/include
-            $<BUILD_INTERFACE:${OBERON_PSA_CORE_PATH}/include>
-            # Oberon library
-            ${OBERON_PSA_CORE_PATH}/library
-            # Mbed TLS (mbedcrypto) PSA headers
-            ${ARM_MBEDTLS_PATH}/library
-            ${ARM_MBEDTLS_PATH}/include
-            ${ARM_MBEDTLS_PATH}/include/library
-    )
+    include(${NRF_SECURITY_DIR}/cmake/psa_interface_include_directories.cmake)
 endif()
 
 # Constructing config libraries in partition/crypto/CMakeLists.txt
@@ -56,8 +39,7 @@ if(TARGET psa_crypto_config)
     set(EXTERNAL_CRYPTO_CORE_HANDLED_PSA_CRYPTO_CONFIG True)
     target_compile_definitions(psa_crypto_config
         INTERFACE
-            MBEDTLS_CONFIG_FILE="${MBEDTLS_CONFIG_FILE}"
-            MBEDTLS_PSA_CRYPTO_CONFIG_FILE="${MBEDTLS_PSA_CRYPTO_CONFIG_FILE}"
+            TF_PSA_CRYPTO_CONFIG_FILE="${CONFIG_TF_PSA_CRYPTO_CONFIG_FILE}"
             # Give a signal that we are inside TF-M build to prevent check_config.h
             # complaining about lacking legacy features for Mbed TLS wrapper APIs, TLS/DTLS and X.509.
             INSIDE_TFM_BUILD
@@ -66,8 +48,8 @@ if(TARGET psa_crypto_config)
     target_include_directories(psa_crypto_config
         INTERFACE
             ${PSA_CRYPTO_CONFIG_INTERFACE_PATH}
-            ${NRF_SECURITY_ROOT}/include
-            ${OBERON_PSA_CORE_PATH}/include
+            ${NRF_SECURITY_DIR}/include
+            ${ZEPHYR_OBERON_PSA_CRYPTO_MODULE_DIR}/include
             ${NRF_DIR}/include/tfm
     )
 endif()
@@ -77,16 +59,15 @@ if(TARGET psa_crypto_library_config)
     set(EXTERNAL_CRYPTO_CORE_HANDLED_PSA_CRYPTO_LIBRARY_CONFIG True)
     target_compile_definitions(psa_crypto_library_config
         INTERFACE
-            MBEDTLS_CONFIG_FILE="${MBEDTLS_CONFIG_FILE}"
-            MBEDTLS_PSA_CRYPTO_CONFIG_FILE="${MBEDTLS_PSA_CRYPTO_CONFIG_FILE}"
-            MBEDTLS_PSA_CRYPTO_USER_CONFIG_FILE="${MBEDTLS_PSA_CRYPTO_USER_CONFIG_FILE}"
+            TF_PSA_CRYPTO_CONFIG_FILE="${CONFIG_TF_PSA_CRYPTO_CONFIG_FILE}"
+            TF_PSA_CRYPTO_USER_CONFIG_FILE="${CONFIG_TF_PSA_CRYPTO_USER_CONFIG_FILE}"
     )
 
     target_include_directories(psa_crypto_library_config
         INTERFACE
             ${PSA_CRYPTO_CONFIG_LIBRARY_PATH}
-            ${NRF_SECURITY_ROOT}/include
-            ${OBERON_PSA_CORE_PATH}/include
+            ${NRF_SECURITY_DIR}/include
+            ${ZEPHYR_OBERON_PSA_CRYPTO_MODULE_DIR}/include
             ${NRF_DIR}/include/tfm
     )
 
@@ -111,7 +92,7 @@ if(TARGET ${MBEDTLS_TARGET_PREFIX}mbedcrypto)
     target_include_directories(${MBEDTLS_TARGET_PREFIX}mbedcrypto
         PUBLIC
             # The following is required for psa/error.h
-            $<BUILD_INTERFACE:${OBERON_PSA_CORE_PATH}/include>
+            $<BUILD_INTERFACE:${ZEPHYR_OBERON_PSA_CRYPTO_MODULE_DIR}/include>
     )
 endif()
 
@@ -119,8 +100,7 @@ if(TARGET tfm_sprt)
     set(EXTERNAL_CRYPTO_CORE_HANDLED_TFM_SPRT True)
     target_compile_definitions(tfm_sprt
         PRIVATE
-            MBEDTLS_CONFIG_FILE="${MBEDTLS_CONFIG_FILE}"
-            MBEDTLS_PSA_CRYPTO_CONFIG_FILE="${MBEDTLS_PSA_CRYPTO_CONFIG_FILE}"
+            TF_PSA_CRYPTO_CONFIG_FILE="${CONFIG_TF_PSA_CRYPTO_CONFIG_FILE}"
             INSIDE_TFM_BUILD
     )
 
@@ -142,5 +122,6 @@ if(TARGET platform_s)
             $<$<BOOL:${CONFIG_NRF_SECURE_APPROTECT_LOCK}>:ENABLE_SECUREAPPROTECT> # nRF54L15/nRF54L10
             $<$<BOOL:${CONFIG_NRF_SECURE_APPROTECT_USER_HANDLING}>:ENABLE_SECURE_APPROTECT_USER_HANDLING>
             $<$<BOOL:${CONFIG_NRF_SECURE_APPROTECT_USER_HANDLING}>:ENABLE_AUTHENTICATED_SECUREAPPROTECT> # nRF54L15/nRF54L10
+            $<$<BOOL:${CONFIG_NRF91_ANOMALY_36_WORKAROUND}>:NRF91_ERRATA_36_ENABLE_WORKAROUND> #nRF91
     )
 endif()

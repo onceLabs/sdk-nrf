@@ -3,9 +3,9 @@ python:
 git:
   version: 2.52.0
 cmake:
-  version: 3.21.0
+  version: 4.2.1
 ninja:
-  version: 1.10.2
+  version: 1.13.2
 gperf:
   version: 3.1
 dtc:
@@ -17,8 +17,8 @@ gn:
 nanopb:
   version: 0.4.6
 zephyr-sdk:
-  version: 0.17.0
-  architectures: # https://github.com/zephyrproject-rtos/sdk-ng/releases/tag/v0.17.0
+  version: 1.0.1
+  architectures: # https://github.com/zephyrproject-rtos/sdk-ng/releases/tag/v1.0.1
     - arm-zephyr-eabi
     - riscv64-zephyr-elf
 ccache:
@@ -28,8 +28,8 @@ dfu_util:
 doxygen:
   version: 1.12.0
 pip:
-  version: 24.2
+  version: 26.1.1
 nrfutil:
   version: 8.1.1
   subcommands:
-    device: 2.15.2
+    device: 2.19.0

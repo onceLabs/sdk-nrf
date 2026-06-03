@@ -4,18 +4,17 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
  */
 
-/** @file
- * @brief Lib KMU header.
- */
-
 #ifndef __LIB_KMU_H
 #define __LIB_KMU_H
 
-/**
- * @defgroup lib_kmu Lib Key Management Unit
- * @brief Lib KMU
- *
+/** @file
+ * @addtogroup cracen_kmu_hal
  * @{
+ * @brief Low-level HAL for provisioning, pushing, blocking, revoking, and querying KMU slots.
+ *
+ * @note These APIs are for internal use only. Applications must use the
+ *          PSA Crypto API (psa_* functions) instead of calling these functions
+ *          directly.
  */
 
 #include <stdint.h>
@@ -24,21 +23,6 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-
-/* DLT-4257 and DLT-4470*/
-#if defined(CONFIG_SOC_NRF54LM20A) || defined(CONFIG_SOC_NRF54LV10A)
-#undef CRACEN_PROTECTED_RAM_AES_KEY0
-#undef CRACEN_PROTECTED_RAM_AES_KEY1
-
-#if defined(CONFIG_SOC_NRF54LM20A)
-#define CRACEN_PROTECTED_RAM_AES_KEY0 0x2007FF00
-#define CRACEN_PROTECTED_RAM_AES_KEY1 0x2007FF20
-#elif defined(CONFIG_SOC_NRF54LV10A)
-#define CRACEN_PROTECTED_RAM_AES_KEY0 0x2002FF00
-#define CRACEN_PROTECTED_RAM_AES_KEY1 0x2002FF20
-#endif
-
-#endif /* CONFIG_SOC_NRF54LM20A || CONFIG_SOC_NRF54LV10A */
 
 /** @def LIB_KMU_SUCCESS
  *

@@ -1,5 +1,5 @@
 #
-# Copyright (c) 2025 Nordic Semiconductor
+# Copyright (c) 2026 Nordic Semiconductor
 #
 # SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 #
@@ -7,7 +7,6 @@
 # nrf documentation build configuration file
 
 import os
-import re
 import sys
 from pathlib import Path
 
@@ -21,11 +20,12 @@ import utils
 
 ZEPHYR_BASE = utils.get_projdir("zephyr")
 MCUBOOT_BASE = utils.get_projdir("mcuboot")
+MBEDTLS_BASE = NRF_BASE / ".." / "modules" / "crypto" / "mbedtls"
 
 # General configuration --------------------------------------------------------
 
 project = "nRF Connect SDK"
-copyright = "2019-2025, Nordic Semiconductor"
+copyright = "2019-2026, Nordic Semiconductor"
 author = "Nordic Semiconductor"
 version = release = os.environ.get("DOCSET_VERSION")
 
@@ -57,6 +57,7 @@ extensions = [
     "page_filter",
     "sphinxcontrib.plantuml",
     "sphinxcontrib.programoutput",
+    "sphinxcontrib.jquery"
 ]
 
 linkcheck_ignore = [
@@ -91,7 +92,7 @@ html_last_updated_fmt = "%b %d, %Y"
 html_show_sourcelink = True
 html_show_sphinx = False
 
-html_theme_options = {"docset": "nrf", "docsets": utils.ALL_DOCSETS}
+html_theme_options = {"docset": "nrf", "docsets": utils.ALL_DOCSETS, "logo_url": "https://docs.nordicsemi.com/"}
 
 # Options for intersphinx ------------------------------------------------------
 
@@ -143,17 +144,11 @@ doxyrunner_projects = {
 # create mbedtls config header (needed for Doxygen)
 _doxyrunner_outdir.mkdir(exist_ok=True, parents=True)
 
-fin_path = NRF_BASE / "subsys" / "nrf_security" / "configs" / "legacy_crypto_config.h.template"
+fin_path = MBEDTLS_BASE / "include" / "mbedtls" / "mbedtls_config.h"
 fout_path = _doxyrunner_outdir / "mbedtls_doxygen_config.h"
 
 with open(fin_path) as fin, open(fout_path, "w") as fout:
-    fout.write(
-        re.sub(
-            r"#cmakedefine ([A-Z0-9_-]+)",
-            r"#define \1",
-            fin.read()
-        )
-    )
+    fout.write(fin.read())
 
 # -- Options for doxybridge plugin ---------------------------------------------
 
@@ -186,6 +181,7 @@ external_content_contents = [
     (NRF_BASE / "doc" / "nrf", "*"),
     (NRF_BASE, "applications/**/*.rst"),
     (NRF_BASE, "applications/**/doc"),
+    (NRF_BASE, "boards/nordic/**/doc/*.rst"),
     (NRF_BASE, "samples/**/*.rst"),
     (NRF_BASE, "scripts/**/*.rst"),
     (NRF_BASE, "tests/**/*.rst"),
@@ -243,4 +239,5 @@ def setup(app):
     app.add_css_file("css/nrf.css")
 
     utils.add_google_analytics(app, html_theme_options)
+    utils.add_kapa_search(app)
     utils.add_announcement_banner(html_theme_options)

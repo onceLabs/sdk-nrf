@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
  */
 
+#include <zephyr/devicetree.h>
 #include <zephyr/logging/log.h>
 #include <zephyr/sys/util.h>
 #include <zephyr/kernel.h>
@@ -13,15 +14,10 @@
 #include <hal/nrf_power.h>
 #elif defined(CONFIG_SOC_NRF5340_CPUAPP)
 #include <hal/nrf_vmc.h>
-#elif defined(CONFIG_SOC_SERIES_NRF54LX)
+#elif defined(CONFIG_SOC_SERIES_NRF54L)
 #include <hal/nrf_memconf.h>
 #else
 #error "RAM power-down library is not supported on the current platform"
-#endif
-
-#if CONFIG_RAM_POWER_ADJUST_ON_HEAP_RESIZE
-#include <zephyr/init.h>
-#include <zephyr/sys/heap_listener.h>
 #endif
 
 #if defined(CONFIG_PARTITION_MANAGER_ENABLED)
@@ -54,7 +50,7 @@ static const struct ram_bank banks[] = {
 	{ .start = 0x20000000UL, .section_count = 6, .section_size = 0x8000 },
 #elif defined(CONFIG_SOC_NRF54L05_CPUAPP)
 	{ .start = 0x20000000UL, .section_count = 3, .section_size = 0x8000 },
-#elif defined(CONFIG_SOC_NRF54LM20A_ENGA_CPUAPP)
+#elif defined(CONFIG_SOC_NRF54LM20A_CPUAPP) || defined(CONFIG_SOC_NRF54LM20B_CPUAPP)
 	{ .start = 0x20000000UL, .section_count = 16, .section_size = 0x8000 },
 #elif defined(CONFIG_SOC_NRF52840) || defined(CONFIG_SOC_NRF52833)
 	{ .start = 0x20000000UL, .section_count = 2, .section_size = 0x1000 },
@@ -95,7 +91,7 @@ static void ram_bank_power_down(uint8_t bank_id, uint8_t first_section_id, uint8
 	uint32_t mask = GENMASK(VMC_RAM_POWER_S0POWER_Pos + last_section_id,
 				VMC_RAM_POWER_S0POWER_Pos + first_section_id);
 	nrf_vmc_ram_block_power_clear(NRF_VMC, bank_id, mask);
-#elif defined(CONFIG_SOC_SERIES_NRF54LX)
+#elif defined(CONFIG_SOC_SERIES_NRF54L)
 	uint32_t mask = GENMASK(MEMCONF_POWER_CONTROL_MEM0_Pos + last_section_id,
 				MEMCONF_POWER_CONTROL_MEM0_Pos + first_section_id);
 	nrf_memconf_ramblock_control_mask_enable_set(NRF_MEMCONF, bank_id, mask, false);
@@ -115,7 +111,7 @@ static void ram_bank_power_up(uint8_t bank_id, uint8_t first_section_id, uint8_t
 	uint32_t mask = GENMASK(VMC_RAM_POWER_S0POWER_Pos + last_section_id,
 				VMC_RAM_POWER_S0POWER_Pos + first_section_id);
 	nrf_vmc_ram_block_power_set(NRF_VMC, bank_id, mask);
-#elif defined(CONFIG_SOC_SERIES_NRF54LX)
+#elif defined(CONFIG_SOC_SERIES_NRF54L)
 	uint32_t mask = GENMASK(MEMCONF_POWER_CONTROL_MEM0_Pos + last_section_id,
 				MEMCONF_POWER_CONTROL_MEM0_Pos + first_section_id);
 	nrf_memconf_ramblock_control_mask_enable_set(NRF_MEMCONF, bank_id, mask, true);
@@ -175,8 +171,16 @@ static uintptr_t ram_end_addr(void)
 {
 #if !defined(CONFIG_PARTITION_MANAGER_ENABLED)
 	const struct ram_bank *last_bank = &banks[RAM_BANK_COUNT - 1];
+	uintptr_t bank_table_end = last_bank->start + ram_bank_size(last_bank);
 
-	return last_bank->start + ram_bank_size(last_bank);
+#if DT_HAS_CHOSEN(zephyr_sram)
+	uintptr_t sram_chosen_end =
+		DT_REG_ADDR(DT_CHOSEN(zephyr_sram)) + DT_REG_SIZE(DT_CHOSEN(zephyr_sram));
+
+	return MIN(bank_table_end, sram_chosen_end);
+#else
+	return bank_table_end;
+#endif
 #else
 	return PM_SRAM_PRIMARY_END_ADDRESS;
 #endif
@@ -225,31 +229,3 @@ void power_up_unused_ram(void)
 {
 	power_up_ram(RAM_IMAGE_END_ADDR, ram_end_addr());
 }
-
-#if CONFIG_RAM_POWER_ADJUST_ON_HEAP_RESIZE
-
-static void libc_heap_resize_cb(uintptr_t heap_id, void *old_heap_end, void *new_heap_end)
-{
-	ARG_UNUSED(heap_id);
-
-	if (new_heap_end > old_heap_end) {
-		power_up_ram(RAM_IMAGE_END_ADDR, (uintptr_t)new_heap_end);
-	} else if (new_heap_end < old_heap_end) {
-		power_down_ram((uintptr_t)new_heap_end, ram_end_addr());
-	}
-}
-
-static HEAP_LISTENER_RESIZE_DEFINE(heap_listener, HEAP_ID_LIBC, libc_heap_resize_cb);
-
-static int ram_power_init(void)
-{
-
-	power_down_unused_ram();
-	heap_listener_register(&heap_listener);
-
-	return 0;
-}
-
-SYS_INIT(ram_power_init, APPLICATION, CONFIG_KERNEL_INIT_PRIORITY_DEFAULT);
-
-#endif

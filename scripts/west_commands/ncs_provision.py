@@ -17,16 +17,45 @@ import generate_psa_key_attributes as psa_attr_generator
 import yaml
 from west.commands import WestCommand
 
-KEY_SLOTS: dict[str, list[int]] = {
+KEY_TYPES = ["UROT_PUBKEY", "BL_PUBKEY", "APP_PUBKEY", "PROT_RAM_INV_SLOTS"]
+KMU_KEY_SLOTS: dict[str, list[int]] = {
     "UROT_PUBKEY": [226, 228, 230],
     "BL_PUBKEY": [242, 244, 246],
     "APP_PUBKEY": [202, 204, 206],
+    "PROT_RAM_INV_SLOTS": [248],
 }
-POLICIES = ["revokable", "lock", "lock-last"]
-NRF54L15_KEY_POLICIES: dict[str, str] = {
+ITS_KEY_SLOTS: dict[str, list[int]] = {
+    "UROT_PUBKEY": [],
+    "BL_PUBKEY": [
+        0x40022100,
+        0x40022101,
+        0x40022102,
+        0x40022103
+    ],
+    "APP_PUBKEY": [],
+}
+
+POLICIES = ["revokable", "lock", "lock-last", "rotatable"]
+KMU_KEY_POLICIES: dict[str, str] = {
     "revokable": psa_attr_generator.PsaKeyPersistence.PERSISTENCE_REVOKABLE,
     "lock": psa_attr_generator.PsaKeyPersistence.PERSISTENCE_READ_ONLY,
+    "rotatable": psa_attr_generator.PsaKeyPersistence.PERSISTENCE_DEFAULT,
 }
+ITS_KEY_POLICIES: dict[str, str] = {
+    "revokable": psa_attr_generator.PsaKeyPersistence.PERSISTENCE_DEFAULT,
+    "rotatable": psa_attr_generator.PsaKeyPersistence.PERSISTENCE_DEFAULT,
+}
+
+KMU_KEY_STORAGE_SOC_PREFIXES = ("nrf54l", "nrf7120")
+ITS_KEY_STORAGE_SOC_PREFIXES = ("nrf54h",)
+
+
+def uses_kmu_key_storage(soc: str) -> bool:
+    return soc.startswith(KMU_KEY_STORAGE_SOC_PREFIXES)
+
+
+def uses_its_key_storage(soc: str) -> bool:
+    return soc.startswith(ITS_KEY_STORAGE_SOC_PREFIXES)
 
 
 @dataclass
@@ -34,6 +63,7 @@ class SlotParams:
     id: int
     keyfile: str
     lifetime: psa_attr_generator.PsaKeyPersistence
+    keytype: psa_attr_generator.PsaKeyType
 
 
 class NrfutilWrapper:
@@ -50,8 +80,8 @@ class NrfutilWrapper:
         self.dry_run = dry_run
         self.output_dir = output_dir or tempfile.mkdtemp(prefix="nrfutil_")
 
-    def run_command(self):
-        command = self._build_command()
+    def run_command(self, soc: str):
+        command = self._build_command(soc)
         print(" ".join(command), file=sys.stderr)
         if self.dry_run:
             return
@@ -62,32 +92,61 @@ class NrfutilWrapper:
         else:
             print("Uploaded!", file=sys.stderr)
 
-    def _make_json_file(self) -> str:
+    def _make_json_file(self, soc: str) -> str:
         """Generate PSA key attribute file, see generate_psa_key_attributes.py for details"""
-        output_file = (
-            Path(self.output_dir).joinpath("keyfile.json").resolve().expanduser()
-        )
+
+        if uses_kmu_key_storage(soc):
+            location = psa_attr_generator.PsaKeyLocation.LOCATION_CRACEN_KMU
+        else:
+            location = psa_attr_generator.PsaKeyLocation.LOCATION_LOCAL_STORAGE
 
         for slot in self.slots:
-            attr = psa_attr_generator.PlatformKeyAttributes(
-                key_type=psa_attr_generator.PsaKeyType.ECC_PUBLIC_KEY_TWISTED_EDWARDS,
-                identifier=slot.id,
-                location=psa_attr_generator.PsaKeyLocation.LOCATION_CRACEN_KMU,
-                persistence=slot.lifetime,
-                key_usage=psa_attr_generator.PsaKeyUsage.VERIFY,
-                algorithm=psa_attr_generator.PsaAlgorithm.EDDSA_PURE,
-                key_bits=255,
-                cracen_usage=psa_attr_generator.PsaCracenUsageScheme.RAW,
-            )
-
-            with open(slot.keyfile, "rb") as key_file:
-                psa_attr_generator.generate_attr_file(
-                    attributes=attr, key_file=output_file, key_from_file=key_file
+            if slot.keytype == psa_attr_generator.PsaKeyType.AES:
+                attr = psa_attr_generator.PlatformKeyAttributes(
+                    key_type=psa_attr_generator.PsaKeyType.AES,
+                    identifier=slot.id,
+                    location=location,
+                    persistence=slot.lifetime,
+                    key_usage=psa_attr_generator.PsaKeyUsage.ENCRYPT,
+                    algorithm=psa_attr_generator.PsaAlgorithm.CTR,
+                    key_bits=256,
+                    cracen_usage=psa_attr_generator.PsaCracenUsageScheme.PROTECTED,
                 )
+
+                output_file = (
+                    Path(self.output_dir).joinpath("prot_ram_inv_slots.json").resolve().expanduser()
+                )
+
+                psa_attr_generator.generate_attr_file(
+                    attributes=attr, key_file=output_file, trng_key=True
+                )
+            elif slot.keytype == psa_attr_generator.PsaKeyType.ECC_PUBLIC_KEY_TWISTED_EDWARDS:
+                attr = psa_attr_generator.PlatformKeyAttributes(
+                    key_type=psa_attr_generator.PsaKeyType.ECC_PUBLIC_KEY_TWISTED_EDWARDS,
+                    identifier=slot.id,
+                    location=location,
+                    persistence=slot.lifetime,
+                    key_usage=psa_attr_generator.PsaKeyUsage.VERIFY,
+                    algorithm=psa_attr_generator.PsaAlgorithm.EDDSA_PURE,
+                    key_bits=255,
+                    cracen_usage=psa_attr_generator.PsaCracenUsageScheme.RAW,
+                )
+
+                output_file = (
+                    Path(self.output_dir).joinpath("keyfile.json").resolve().expanduser()
+                )
+
+                with open(slot.keyfile, "rb") as key_file:
+                    psa_attr_generator.generate_attr_file(
+                        attributes=attr, key_file=output_file, key_from_file=key_file
+                    )
+            else:
+                sys.exit(f"Unsupported key type: {slot.keytype}")
+
         return str(output_file)
 
-    def _build_command(self) -> list[str]:
-        json_file_path = self._make_json_file()
+    def _build_command(self, soc: str) -> list[str]:
+        json_file_path = self._make_json_file(soc)
         command = [
             "nrfutil",
             "device",
@@ -128,7 +187,7 @@ class NcsProvision(WestCommand):
             """),
             formatter_class=argparse.RawDescriptionHelpFormatter,
         )
-        group = upload_parser.add_mutually_exclusive_group(required=True)
+        group = upload_parser.add_mutually_exclusive_group()
         group.add_argument(
             "-i", "--input", metavar="PATH", help="Upload keys from YAML file"
         )
@@ -142,7 +201,7 @@ class NcsProvision(WestCommand):
         )
         upload_parser.add_argument(
             "--keyname",
-            choices=KEY_SLOTS.keys(),
+            choices=KEY_TYPES,
             # default value for backward compatibility
             default="UROT_PUBKEY",
             type=lambda x: x.upper(),
@@ -163,7 +222,17 @@ class NcsProvision(WestCommand):
         upload_parser.add_argument(
             "-s",
             "--soc",
-            help="Deprecated, is not used anymore."
+            type=str,
+            choices=[
+                "nrf54l05", "nrf54l10", "nrf54l15",
+                "nrf54lm20a", "nrf54lm20b",
+                "nrf54lv10a", "nrf54lc10a",
+                "nrf54ls05b",
+                "nrf7120",
+                "nrf54h20"
+            ],
+            default="nrf54l15",
+            help="SoC"
         )
         upload_parser.add_argument("--dev-id", help="Device serial number")
         upload_parser.add_argument(
@@ -186,8 +255,20 @@ class NcsProvision(WestCommand):
             self._upload_keys(args)
 
     def _upload_keys(self, args: argparse.Namespace) -> None:
+        if args.keys is None and args.input is None and args.keyname != "PROT_RAM_INV_SLOTS":
+            sys.exit("error: one of the arguments -i/--input -k/--key is required")
+
         slots: list[SlotParams] = []
-        if args.input:
+        data: list[dict[str, Any]] = []
+
+        if args.keyname == "PROT_RAM_INV_SLOTS":
+            for id in KMU_KEY_SLOTS["PROT_RAM_INV_SLOTS"]:
+                slots.append(SlotParams(
+                    id=id,
+                    keyfile=None,
+                    lifetime=KMU_KEY_POLICIES["rotatable"],
+                    keytype=psa_attr_generator.PsaKeyType.AES))
+        elif args.input:
             data = self._read_keys_params_from_file(args.input)
         else:
             data = self._read_keys_params_from_args(args)
@@ -201,11 +282,11 @@ class NcsProvision(WestCommand):
             output_dir=args.build_dir,
             dry_run=args.dry_run,
         )
-        runner.run_command()
+        runner.run_command(args.soc)
 
     @staticmethod
     def _read_keys_params_from_args(args: argparse.Namespace) -> list[dict[str, Any]]:
-        data = [dict(keyname=args.keyname, policy=args.policy, keys=args.keys)]
+        data = [dict(keyname=args.keyname, policy=args.policy, keys=args.keys, soc=args.soc)]
         return data
 
     def _read_keys_params_from_file(self, filename: str) -> list[dict[str, Any]]:
@@ -218,23 +299,42 @@ class NcsProvision(WestCommand):
                 sys.exit("Invalid input file format")
         return data
 
-    def _generate_slots(self, keyname: str, keys: str, policy: str) -> list[SlotParams]:
+    def _generate_slots(self, keyname: str, keys: str, policy: str, soc: str) -> list[SlotParams]:
         """Return list of SlotParams for given keys."""
-        if len(keys) > len(KEY_SLOTS[keyname]):
+        if uses_kmu_key_storage(soc):
+            key_slots = KMU_KEY_SLOTS[keyname]
+        elif uses_its_key_storage(soc):
+            key_slots = ITS_KEY_SLOTS[keyname]
+
+        if len(keys) > len(key_slots):
             sys.exit(
                 "Error: requested upload of more keys than there are designated slots."
             )
         slots: list[SlotParams] = []
         for slot_idx, keyfile in enumerate(keys):
-            if policy == "lock-last":
+            if policy == "lock-last" and uses_kmu_key_storage(soc):
                 if slot_idx == (len(keys) - 1):
-                    key_policy = NRF54L15_KEY_POLICIES["lock"]
+                    key_policy = KMU_KEY_POLICIES["lock"]
                 else:
-                    key_policy = NRF54L15_KEY_POLICIES["revokable"]
-            else:
-                key_policy = NRF54L15_KEY_POLICIES[policy]
-            slot_id = KEY_SLOTS[keyname][slot_idx]
-            slot = SlotParams(id=slot_id, keyfile=keyfile, lifetime=key_policy)
+                    key_policy = KMU_KEY_POLICIES["revokable"]
+            elif uses_kmu_key_storage(soc):
+                key_policy = KMU_KEY_POLICIES[policy]
+            elif policy.startswith("lock"):
+                sys.exit("Locking policy is not supported for ITS keys.")
+            elif uses_its_key_storage(soc):
+                key_policy = ITS_KEY_POLICIES[policy]
+
+            slot_id = key_slots[slot_idx]
+
+            # Key policy in ITS is statically assigned to the key ID ranges
+            if uses_its_key_storage(soc):
+                if policy == "revokable" and not 0x40002000 <= slot_id <= 0x4FFFFFFF:
+                    sys.exit("Revokable policy key ID out of range.")
+                elif policy == "rotatable" and not 0x1 <= slot_id <= 0x3FFFFFFF:
+                    sys.exit("Rotatable policy key ID out of range.")
+
+            key_type = psa_attr_generator.PsaKeyType.ECC_PUBLIC_KEY_TWISTED_EDWARDS
+            slot = SlotParams(id=slot_id, keyfile=keyfile, lifetime=key_policy, keytype=key_type)
             slots.append(slot)
         return slots
 
@@ -248,7 +348,7 @@ class NcsProvision(WestCommand):
                 return False
             if {"keyname", "keys", "policy"} != set(item.keys()):
                 return False
-            if item["keyname"] not in KEY_SLOTS:
+            if item["keyname"] not in KEY_TYPES:
                 return False
             if item["policy"] not in POLICIES:
                 return False

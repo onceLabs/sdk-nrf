@@ -8,7 +8,7 @@ set(NRF_BOARD_SELECTED True)
 
 add_subdirectory(${Trusted\ Firmware\ M_SOURCE_DIR}/platform/ext/target/nordic_nrf/common/nrf7120 nrf7120)
 
-add_subdirectory(.. tfm_board)
+add_subdirectory(${TFM_BOARDS_NRF_DIR} tfm_board)
 
 target_include_directories(platform_s
   PUBLIC
@@ -17,13 +17,13 @@ target_include_directories(platform_s
 
 target_sources(platform_s
   PRIVATE
-  ${ZEPHYR_NRF_MODULE_DIR}/soc/nordic/nrf71/soc.c
+  ${ZEPHYR_BASE}/soc/nordic/nrf71/soc.c
   )
 
 target_include_directories(platform_s
   PRIVATE
   ${ZEPHYR_BASE}/modules/cmsis/
-  ${ZEPHYR_NRF_MODULE_DIR}/soc/nordic/nrf71
+  ${ZEPHYR_BASE}/soc/nordic/nrf71
   ${ZEPHYR_BASE}/soc/nordic/common
   )
 
@@ -34,9 +34,9 @@ install(FILES       ${CMAKE_CURRENT_LIST_DIR}/ns/cpuarch_ns.cmake
 install(FILES       config.cmake
         DESTINATION ${INSTALL_PLATFORM_NS_DIR})
 
-install(FILES       ../common/config.cmake
+install(FILES       ${TFM_BOARDS_NRF_DIR}/common/config.cmake
         DESTINATION ${INSTALL_PLATFORM_NS_DIR}/../common/)
 
-install(DIRECTORY   ${Trusted\ Firmware\ M_SOURCE_DIR}/platform/ext/target/nordic_nrf/nrf7120pdk_nrf7120_cpuapp/tests
+install(DIRECTORY   ${Trusted\ Firmware\ M_SOURCE_DIR}/platform/ext/target/nordic_nrf/nrf7120dk_nrf7120_cpuapp/tests
         DESTINATION ${INSTALL_PLATFORM_NS_DIR}
 )

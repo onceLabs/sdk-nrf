@@ -319,11 +319,12 @@ clock_control:
   files:
     - zephyr/drivers/clock_control/
     - zephyr/dts/bindings/clock/
-    - zephyr/include/zephyr/dt-bindings/clock/
     - zephyr/include/zephyr/drivers/clock_control.h
-    - zephyr/include/zephyr/dt-bindings/clock/
-    - zephyr/tests/drivers/clock_control/
     - zephyr/include/zephyr/drivers/clock_control/
+    - zephyr/include/zephyr/dt-bindings/clock/
+    - zephyr/include/zephyr/dt-bindings/clock/
+    - zephyr/samples/boards/nordic/clock_control/
+    - zephyr/tests/drivers/clock_control/
 
 comparator:
   files:
@@ -548,13 +549,16 @@ interrupt:
     - zephyr/tests/drivers/interrupt_controller/
     - zephyr/tests/drivers/build_all/interrupt_controller/
 
-ipc:
+ipc: &tag_ipc
   files:
     - zephyr/drivers/ipm/
-    - zephyr/samples/drivers/ipm/
     - zephyr/dts/bindings/ipm/
-    - zephyr/tests/drivers/ipm/
     - zephyr/include/zephyr/drivers/ipm.h
+    - zephyr/samples/drivers/ipm/
+    - zephyr/samples/subsys/ipc/
+    - zephyr/tests/drivers/ipm/
+
+ipm: *tag_ipc
 
 kscan:
   files:
@@ -731,7 +735,7 @@ heap: &tag_heap
 
 multi_heap: *tag_heap
 
-logging:
+logging: &tag_logging
   files:
     - zephyr/include/zephyr/logging/
     - zephyr/include/zephyr/sys/mpsc_pbuf.h
@@ -743,6 +747,8 @@ logging:
     - zephyr/tests/subsys/logging/
     - zephyr/scripts/logging/
     - zephyr/tests/lib/spsc_pbuf/
+
+xsi.system.logging: *tag_logging
 
 settings:
   files:
@@ -963,6 +969,10 @@ modem_pipe: *tag_modem
 
 modem_ppp: *tag_modem
 
+modem_ubx: *tag_modem
+
+modem: *tag_modem
+
 littlefs:
   files:
     - zephyr/subsys/fs/Kconfig.littlefs
@@ -1028,6 +1038,8 @@ pm: &tag_pm
 
 power: *tag_pm
 
+power_domain: *tag_pm
+
 sensing:
   files:
     - zephyr/dts/bindings/sensor/zephyr,sensing.yaml
@@ -1072,11 +1084,11 @@ external:
 nvs:
   files:
     - zephyr/drivers/flash/
-    - zephyr/samples/subsys/nvs/
-    - zephyr/subsys/fs/nvs/
+    - zephyr/samples/subsys/kvss/nvs/
+    - zephyr/subsys/kvss/nvs/
     - zephyr/subsys/mem_mgmt/
     - zephyr/subsys/storage/flash_map/
-    - zephyr/tests/subsys/fs/nvs/
+    - zephyr/tests/subsys/kvss/nvs/
 
 openamp:
   files:
@@ -1181,10 +1193,10 @@ snippets:
 
 zms:
   files:
-    - zephyr/subsys/fs/zms/
-    - zephyr/include/zephyr/fs/zms.h
-    - zephyr/samples/subsys/fs/zms/
-    - zephyr/tests/subsys/fs/zms/
+    - zephyr/subsys/kvss/zms/
+    - zephyr/include/zephyr/kvss/zms.h
+    - zephyr/samples/subsys/kvss/zms/
+    - zephyr/tests/subsys/kvss/zms/
 
 arch:
   files:
@@ -1193,3 +1205,175 @@ arch:
     - zephyr/arch/common/
     - zephyr/include/zephyr/arch/common/
     - zephyr/tests/arch/common/
+
+data_structures:
+  files:
+    - zephyr/include/zephyr/sys/min_heap.h
+    - zephyr/lib/min_heap/
+    - zephyr/samples/data_structures/
+
+prometheus:
+  files:
+    - zephyr/include/zephyr/net/prometheus/
+    - zephyr/samples/net/prometheus/
+    - zephyr/subsys/net/lib/prometheus/
+    - zephyr/tests/net/lib/prometheus/
+
+net.socket:
+  files:
+    - zephyr/samples/net/sockets/
+    - zephyr/subsys/net/lib/sockets/
+    - zephyr/tests/net/socket/
+
+uuid:
+  files:
+    - zephyr/include/zephyr/sys/uuid.h
+    - zephyr/lib/uuid/
+    - zephyr/samples/subsys/uuid/
+    - zephyr/tests/lib/uuid/
+
+video:
+  files:
+    - zephyr/drivers/video/
+    - zephyr/dts/bindings/video/
+    - zephyr/include/zephyr/drivers/video-controls.h
+    - zephyr/include/zephyr/drivers/video.h
+    - zephyr/include/zephyr/dt-bindings/video/
+    - zephyr/samples/drivers/video/
+    - zephyr/tests/drivers/*/video/
+    - zephyr/tests/drivers/video/
+
+psa.secure_storage:
+  files:
+    - zephyr/include/zephyr/psa/
+    - zephyr/samples/psa/
+    - zephyr/subsys/secure_storage/
+    - zephyr/tests/subsys/secure_storage/
+
+mfd:
+  files:
+    - zephyr/drivers/mfd/
+    - zephyr/dts/bindings/mfd/
+    - zephyr/include/zephyr/drivers/mfd/
+    - zephyr/include/zephyr/dt-bindings/mfd/
+    - zephyr/tests/drivers/build_all/mfd/
+
+ieee802154:
+  files:
+    - zephyr/drivers/ieee802154/
+    - zephyr/include/zephyr/drivers/ieee802154/
+    - zephyr/include/zephyr/net/ieee802154_radio.h
+    - zephyr/tests/drivers/build_all/ieee802154/
+
+haptics:
+  files:
+    - zephyr/drivers/haptics/
+    - zephyr/dts/bindings/haptics/
+    - zephyr/include/zephyr/drivers/haptics.h
+    - zephyr/include/zephyr/drivers/haptics/
+    - zephyr/samples/drivers/haptics/
+    - zephyr/tests/drivers/build_all/haptics/
+
+audio:
+  files:
+    - zephyr/doc/hardware/peripherals/audio/
+    - zephyr/drivers/audio/
+    - zephyr/include/zephyr/audio/
+    - zephyr/samples/drivers/audio/
+    - zephyr/tests/drivers/audio/
+    - zephyr/tests/drivers/build_all/audio/
+
+cpu_freq:
+  files:
+    - zephyr/dts/bindings/p_state/
+    - zephyr/include/zephyr/cpu_freq/
+    - zephyr/subsys/cpu_freq/
+    - zephyr/tests/subsys/cpu_freq/
+
+crc:
+  files:
+    - zephyr/drivers/crc/
+    - zephyr/dts/bindings/crc/
+    - zephyr/include/zephyr/drivers/crc.h
+    - zephyr/include/zephyr/sys/crc.h
+    - zephyr/samples/drivers/crc/
+    - zephyr/subsys/crc/
+    - zephyr/tests/drivers/crc/
+    - zephyr/tests/subsys/crc/
+
+flash_circural_buffer:
+  files:
+    - zephyr/include/zephyr/fs/
+    - zephyr/subsys/fs/fcb/
+    - zephyr/tests/subsys/fs/fcb/
+
+nvmem:
+  files:
+    - zephyr/dts/bindings/nvmem/
+    - zephyr/include/zephyr/devicetree/nvmem.h
+    - zephyr/include/zephyr/nvmem.h
+    - zephyr/subsys/nvmem/
+    - zephyr/tests/subsys/nvmem/
+
+cpu_load:
+  files:
+    - zephyr/include/zephyr/debug/cpu_load.h
+    - zephyr/subsys/debug/cpu_load.c
+    - zephyr/tests/subsys/debug/cpu_load/
+
+auxdisplay:
+  files:
+    - zephyr/drivers/auxdisplay/*
+    - zephyr/dts/bindings/auxdisplay/*
+    - zephyr/include/zephyr/drivers/auxdisplay.h
+    - zephyr/samples/drivers/auxdisplay/
+    - zephyr/samples/drivers/auxdisplay_*/
+    - zephyr/tests/drivers/build_all/auxdisplay/
+
+codec:
+  files:
+    - zephyr/drivers/audio/
+    - zephyr/include/zephyr/audio/codec.h
+    - zephyr/samples/drivers/audio/codec/
+
+nrfx:
+  files:
+    - modules/hal/nordic/nrfx/
+
+nrfs:
+  files:
+    - modules/hal/nordic/nrfs/
+    - zephyr/tests/boards/nrf/nrfs/
+
+rtk:
+  files:
+    - zephyr/include/zephyr/gnss/rtk/
+    - zephyr/subsys/gnss/rtk/
+    - zephyr/tests/subsys/gnss/rtk/
+
+emul:
+  files:
+    - zephyr/tests/subsys/emul/
+    - zephyr/include/zephyr/drivers/emul*
+
+assert_custom_header:
+  files:
+    - zephyr/sys/__assert.h
+    - zephyr/tests/subsys/debug/assert_custom_header/
+
+kconfigoptions:
+  files:
+    - zephyr/tests/misc/kconfigoptions/
+
+sysbuild_snippets:
+  files:
+    - zephyr/tests/cmake/sysbuild_snippets/
+
+nrf_ironside:
+  files:
+    - zephyr/samples/boards/nordic/nrf_ironside/
+    - zephyr/modules/hal_nordic/ironside/
+
+footprint:
+  files:
+    - zephyr/samples/basic/minimal/

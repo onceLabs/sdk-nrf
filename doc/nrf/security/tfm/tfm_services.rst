@@ -32,6 +32,12 @@ The platform service also exposes the following |NCS| specific APIs for the non-
     /* Check if S0 is the active B1 slot. */
     int tfm_platform_s0_active(uint32_t s0_address, uint32_t s1_address, bool *s0_active);
 
+    /* Writes a word to the secure memory as long as the address permissions allow it. */
+    enum tfm_platform_err_t tfm_platform_mem_write32(uint32_t addr, uint32_t value, uint32_t mask, uint32_t *result);
+
+    /* Reads data from the secure memory as long as the address range permissions allow it. */
+    enum tfm_platform_err_t tfm_platform_mem_read(void *destination, uint32_t addr, size_t len, uint32_t *result);
+
 See :ref:`lib_tfm_ioctl_api` for more information about APIs available for the non-secure application.
 
 For more information about the general features of the TF-M Platform partition, see `TF-M Platform`_.
@@ -54,7 +60,7 @@ System OFF service
 The System OFF service is one of the TF-M platform services specific to the |NCS|.
 It allows the non-secure application to request the system to enter the System OFF mode using a secure service call.
 
-The System OFF mode is part of the power and clock management system and is available on selected Nordic Semiconductor devices, including the nRF54L Series.
+The System OFF mode is part of the power and clock management system and is available on selected Nordic Semiconductor devices, including the nRF54L Series devices that support TF-M.
 For more details about the System OFF mode, see the device datasheet, for example the `nRF54L15 Power and clock management`_ page.
 
 To enable the System OFF service in the |NCS|, enable the :kconfig:option:`CONFIG_TFM_NRF_SYSTEM_OFF_SERVICE` Kconfig option.
@@ -87,9 +93,6 @@ Encrypted ITS
 
 TF-M ITS encryption is a data protection mechanism in Internal Trusted Storage.
 It provides transparent encryption using a Master Key Encryption Key (MKEK) stored in hardware, with unique encryption keys derived for each file.
-
-.. note::
-   |encrypted_its_not_supported_on_nrf54lm20|
 
 To enable TF-M ITS encryption, set the :kconfig:option:`CONFIG_TFM_ITS_ENCRYPTED` Kconfig option.
 
@@ -159,11 +162,11 @@ Crypto service
 ==============
 
 The :ref:`TF-M Crypto Service <ug_crypto_architecture_implementation_standards_tfm>` is one of :ref:`ug_tfm_architecture_rot_services_platform`.
-It implements the PSA Crypto APIs (`PSA Certified Crypto API`_) and provides cryptographic services to other TF-M partitions and to the non-secure application.
+It implements the PSA Crypto APIs (`PSA Certified Crypto API 1.4.0`_) and provides cryptographic services to other TF-M partitions and to the non-secure application.
 
 To enable the crypto service, set the :kconfig:option:`CONFIG_TFM_PARTITION_CRYPTO` Kconfig option.
 
-You can configure the service directly using the ``CONFIG_TFM_CRYPTO_*`` Kconfig options found in the :file:`zephyr/modules/trusted-firmware-m/Kconfig.tfm.crypto_modules` file.
+You can configure the service directly using the ``CONFIG_TFM_CRYPTO_*`` Kconfig options found in the :file:`zephyr/modules/trusted-firmware-m/Kconfig.tfm.crypto` file.
 However, it is recommended to use the ``CONFIG_PSA_WANT_*`` Kconfig options to enable the required algorithms and key types.
 These will enable the required ``CONFIG_TFM_CRYPTO_*`` Kconfig options.
 

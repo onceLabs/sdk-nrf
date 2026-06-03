@@ -1,0 +1,6 @@
+# Copyright (c) 2026 Nordic Semiconductor ASA
+# SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+
+description: Nordic nRF92 Wi-Fi
+
+compatible: "nordic,nrf92-wifi"

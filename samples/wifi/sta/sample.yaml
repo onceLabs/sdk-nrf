@@ -40,7 +40,6 @@ tests:
     extra_args: SHIELD=nrf7002ek
     integration_platforms:
       - nrf5340dk/nrf5340/cpuapp
-      - nrf52840dk/nrf52840
     platform_allow:
       - nrf5340dk/nrf5340/cpuapp
       - nrf52840dk/nrf52840
@@ -56,7 +55,6 @@ tests:
     build_only: true
     extra_args: SHIELD=nrf7002ek_nrf7001
     integration_platforms:
-      - nrf5340dk/nrf5340/cpuapp
       - nrf52840dk/nrf52840
     platform_allow:
       - nrf5340dk/nrf5340/cpuapp
@@ -116,8 +114,10 @@ tests:
       - sta_SHIELD="nrf7002eb2"
     integration_platforms:
       - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
     platform_allow:
       - nrf54lm20dk/nrf54lm20a/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
     tags:
       - ci_build
       - sysbuild

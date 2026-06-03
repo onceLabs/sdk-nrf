@@ -32,7 +32,7 @@ extern "C" {
  * ::SX_PK_CMD_IK_PTMULT, ::SX_PK_CMD_IK_EXIT
  *
  * @param[in,out] req The acceleration request obtained
- * through sx_pk_acquire_req()
+ * through sx_pk_acquire_hw()
  * @param[in] key Index of key to be used for IK operation
  * @param[out] inputs List of input slots that will be filled in.
  * See inputslots.h for predefined lists of input slots per operation.
@@ -150,25 +150,6 @@ struct sx_pk_config_rng {
 	 */
 	int personalization_sz;
 };
-
-/** Reconfigure internal RNG of IK (advanced)
- *
- * This function shall be called after the key derivation and can be run
- * multiple times. Each time it will change the personalization string
- * for the internal RNG of IK.
- *
- * @remark This is an experimental function and might disappear in
- * newer versions. Normally users can ignore this function and use the default
- * RNG settings.
- *
- * @param[in,out] cnx Connection structure obtained through sx_pk_open() at
- * startup
- * @param[in] cfg Rng configuration structure to provide personalization string
- *
- * @return ::SX_OK
- * @return ::SX_ERR_OPERAND_TOO_LARGE when personalization string is too large
- */
-int sx_pk_ik_rng_reconfig(struct sx_pk_cnx *cnx, struct sx_pk_config_rng *cfg);
 
 #ifdef __cplusplus
 }

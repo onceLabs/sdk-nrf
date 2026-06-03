@@ -12,6 +12,7 @@ set(NRF_BOARD_SELECTED True)
 set(partition_includes
   partition
   ${CMAKE_BINARY_DIR}/../zephyr/include/generated
+  ${ZEPHYR_BASE}/include
 )
 
 set(board_includes
@@ -93,7 +94,7 @@ if(${TFM_PARTITION_CRYPTO})
     # are included before any other PSA-related headers.
     if((NRF_SOC_VARIANT MATCHES "nrf54l1[05]") OR
        (NRF_SOC_VARIANT MATCHES "nrf54lv10a") OR
-       (NRF_SOC_VARIANT MATCHES "nrf54lm20a") OR
+       (NRF_SOC_VARIANT MATCHES "nrf54lm20[ab]") OR
        (NRF_SOC_VARIANT MATCHES "nrf7120"))
       target_link_libraries(platform_crypto_keys
         PRIVATE
@@ -116,7 +117,8 @@ if(${TFM_PARTITION_CRYPTO})
   target_link_libraries(platform_crypto_keys
     PUBLIC
     platform_s
-    # Link with tfm_sprt to get the include path for tfm_sp_log.h
+    # Link with tfm_sprt to get the include path for tfm_log_unpriv.h
+    # and to pull in the LOG_LEVEL_UNPRIV definition that header requires.
     tfm_sprt
   )
 
@@ -127,7 +129,7 @@ if(${TFM_PARTITION_CRYPTO})
     )
   endif()
 
-  if(EXISTS platform_cc3xx)
+  if(TARGET platform_cc3xx)
     target_link_libraries(platform_s PRIVATE platform_cc3xx)
   endif()
 
@@ -154,6 +156,11 @@ endif()
 if(TFM_CPU_FREQ_MHZ)
   target_compile_definitions(platform_s PUBLIC NRF_CONFIG_CPU_FREQ_MHZ=${TFM_CPU_FREQ_MHZ})
 endif()
+
+if(NOT DEFINED TFM_MCUBOOT_OFFSET)
+  set(TFM_MCUBOOT_OFFSET 0)
+endif()
+target_compile_definitions(platform_region_defs INTERFACE TFM_MCUBOOT_OFFSET=${TFM_MCUBOOT_OFFSET})
 
 if(CONFIG_NRF_TRACE_PORT)
   target_compile_definitions(platform_s PUBLIC ENABLE_TRACE)
@@ -204,7 +211,7 @@ if(LOG_MEMORY_PROTECTION)
 endif()
 
 if(PSA_CRYPTO_EXTERNAL_CORE)
-  include(${TARGET_PLATFORM_PATH}/../external_core.cmake)
+  include(${TFM_BOARDS_NRF_DIR}/external_core.cmake)
 endif()
 
 #======================= Non Secure image ===========================
@@ -214,7 +221,7 @@ install(FILES ns/CMakeLists.txt
 )
 
 if(TFM_PARTITION_PLATFORM)
-  file(COPY board/device_cfg.h board/RTE_Device.h
+  install(FILES board/device_cfg.h board/RTE_Device.h
     DESTINATION ${INSTALL_INTERFACE_INC_DIR}
   )
 endif()
@@ -225,12 +232,10 @@ file(COPY ${CMAKE_CURRENT_LIST_DIR}/common
 
 if((NRF_SOC_VARIANT MATCHES "nrf54l1[05]") OR
    (NRF_SOC_VARIANT MATCHES "nrf54lv10a") OR
-   (NRF_SOC_VARIANT MATCHES "nrf54lm20a") OR
+   (NRF_SOC_VARIANT MATCHES "nrf54lm20[ab]") OR
    (NRF_SOC_VARIANT MATCHES "nrf7120"))
-  file(COPY ${ZEPHYR_NRF_MODULE_DIR}/subsys/nrf_security/src/drivers/cracen/cracenpsa/include/cracen_psa_key_ids.h
-    DESTINATION ${INSTALL_INTERFACE_INC_DIR}
-  )
-  file(COPY ${ZEPHYR_NRF_MODULE_DIR}/subsys/nrf_security/src/drivers/cracen/cracenpsa/include/cracen_psa_kmu.h
+  install(FILES ${ZEPHYR_NRF_MODULE_DIR}/subsys/nrf_security/src/drivers/cracen/cracenpsa/include/cracen_psa_key_ids.h
+                ${ZEPHYR_NRF_MODULE_DIR}/subsys/nrf_security/src/drivers/cracen/cracenpsa/include/cracen_psa_kmu.h
     DESTINATION ${INSTALL_INTERFACE_INC_DIR}
   )
 endif()

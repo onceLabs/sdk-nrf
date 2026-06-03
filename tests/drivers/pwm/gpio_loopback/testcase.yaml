@@ -13,12 +13,15 @@ common:
 tests:
   drivers.pwm.gpio_loopback:
     platform_allow:
+      - nrf5340dk/nrf5340/cpuapp
       - nrf54h20dk/nrf54h20/cpuapp
       - nrf54l15dk/nrf54l15/cpuapp
       - nrf54lm20dk/nrf54lm20a/cpuapp
-      - nrf54ls05dk@0.0.0/nrf54ls05b/cpuapp
+      - nrf54lm20dk/nrf54lm20b/cpuapp
+      - nrf54ls05dk/nrf54ls05a/cpuapp
       - nrf54ls05dk/nrf54ls05b/cpuapp
-      - nrf7120pdk/nrf7120/cpuapp
+      - nrf7120dk/nrf7120/cpuapp
+      - nrf9251dk/nrf9251/cpuapp
     integration_platforms:
       - nrf54h20dk/nrf54h20/cpuapp
 
@@ -56,3 +59,17 @@ tests:
     extra_args:
       - DTC_OVERLAY_FILE="boards/nrf54h20dk_nrf54h20_cpuapp_fast_p7_7.overlay"
       - CONFIG_TEST_PWM_PERIOD_USEC=10000
+
+  drivers.pwm.gpio_loopback.cpuflpr:
+    sysbuild: true
+    required_snippets:
+      - nordic-log-stm
+    platform_allow:
+      - nrf54h20dk/nrf54h20/cpuflpr
+    integration_platforms:
+      - nrf54h20dk/nrf54h20/cpuflpr
+    extra_args:
+      - DTC_OVERLAY_FILE="boards/nrf54h20dk_nrf54h20_cpuflpr.overlay"
+      - vpr_launcher_EXTRA_DTC_OVERLAY_FILE="${ZEPHYR_NRF_MODULE_DIR}/tests/drivers/pwm/gpio_loopback/boards/nrf54h20dk_nrf54h20_cpuflpr_launcher.overlay"
+      - vpr_launcher_SNIPPET=nordic-log-stm
+      - vpr_launcher_CONFIG_BOOT_BANNER=n

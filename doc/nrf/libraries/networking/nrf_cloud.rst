@@ -13,13 +13,13 @@ The current implementation supports the following technologies:
 
 * GNSS, TEMP, and other application-specific sensor data
 * Cellular and Wi-Fi® location data
-* TLS-secured MQTT, TLS-secured REST, or DTLS-secured CoAP as the communication protocol
-* JSON as the data format for MQTT and REST
+* TLS-secured MQTT or DTLS-secured CoAP as the communication protocol
+* JSON as the data format for MQTT
 * CBOR and JSON as the data format for CoAP
 
 .. note::
    The remainder of this document describes the nRF Cloud library's MQTT connectivity support.
-   See the :ref:`lib_nrf_cloud_rest` library and the :ref:`lib_nrf_cloud_coap` library for other connectivity options.
+   See the :ref:`lib_nrf_cloud_coap` library for extended information on CoAP connectivity.
 
 .. _lib_nrf_cloud_init:
 
@@ -57,95 +57,60 @@ This procedure involves a TLS handshake that might take up to three seconds.
 The API blocks for the duration of the handshake.
 
 The cloud uses the certificates of the device for authentication.
-See :ref:`nrf9160_ug_updating_cloud_certificate` and the :ref:`modem_key_mgmt` library for more information on modem credentials.
+See :ref:`modem_key_mgmt` library for more information on modem credentials.
 The device ID is also the MQTT client ID.
 There are multiple configuration options for the device or client ID.
 See :ref:`configuration_device_id` for more information.
 
 As the next step, the API subscribes to an MQTT topic to start receiving requests from the cloud.
 
-Associating
-***********
-This section applies to devices onboarding using JITP.
-
-Every time nRF Cloud starts a communication session with a device, it verifies whether the device is uniquely associated with a user.
-If not, the user association procedure is triggered.
-
-The following message sequence chart shows the flow of events and the expected application responses to each event during the user association procedure:
-
-.. msc::
-   hscale = "1.3";
-   Module,Application;
-   Module<<Application      [label="nrf_cloud_connect() returns successfully"];
-   Module>>Application      [label="NRF_CLOUD_EVT_TRANSPORT_CONNECTED"];
-   Module>>Application      [label="NRF_CLOUD_EVT_USER_ASSOCIATION_REQUEST"];
-    ---                     [label="Add the device to nRF Cloud account"];
-   Module>>Application      [label="NRF_CLOUD_EVT_USER_ASSOCIATED"];
-   Module<<Application      [label="nrf_cloud_disconnect() returns successfully"];
-   Module>>Application      [label="NRF_CLOUD_EVT_TRANSPORT_DISCONNECTED"];
-   Module<<Application      [label="nrf_cloud_connect() returns successfully"];
-   Module>>Application      [label="NRF_CLOUD_EVT_TRANSPORT_CONNECTED"];
-   Module>>Application      [label="NRF_CLOUD_EVT_USER_ASSOCIATED"];
-   Module>>Application      [label="NRF_CLOUD_EVT_READY"];
-
-The chart shows the sequence of successful user association of an unassociated device.
-
-.. note::
-
-   Currently, nRF Cloud requires that communication is re-established to update the device's permission to send user data.
-   The application must disconnect using the :c:func:`nrf_cloud_disconnect` function and then reconnect using :c:func:`nrf_cloud_connect`.
-
-When the device is successfully associated with a user on the cloud, subsequent connections to the cloud (also across power cycles) occur in the following sequence:
-
-.. msc::
-   hscale = "1.3";
-   Module,Application;
-   Module<<Application      [label="nrf_cloud_connect() returns successfully"];
-   Module>>Application      [label="NRF_CLOUD_EVT_TRANSPORT_CONNECTED"];
-   Module>>Application      [label="NRF_CLOUD_EVT_USER_ASSOCIATED"];
-   Module>>Application      [label="NRF_CLOUD_EVT_READY"];
-
-After receiving the :c:enumerator:`NRF_CLOUD_EVT_READY` event, the application can start sending sensor data to the cloud.
-
 .. _nrf_cloud_onboarding:
 
 nRF Cloud onboarding options
 ============================
 
-You can add a device to an nRF Cloud account in the following three ways:
+You can add a device to an nRF Cloud account in the following ways:
 
-* Using the :ref:`lib_nrf_provisioning` service and `nRF Cloud Auto-onboarding`_: once the process completes, the device will be listed in your account.
-* Using JITP with factory-installed certificates for Nordic development kits and Thingys: provide the device ID and PIN to nRF Cloud as indicated on the sticker.
-* Using scripted provisioning and onboarding: upload the :file:`onboard.csv` file to nRF Cloud's **Bulk Onboard** screen or use the REST API.
+* Using `nRF Cloud Utils`_ for provisioning and onboarding - Follow the instructions in the README section for single or bulk onboarding.
+* Using the :ref:`lib_nrf_provisioning` service and `nRF Cloud Auto-onboarding`_ - Once the process completes, the device will be listed in your account.
 
-See: the `nRF Cloud Provisioning`_ documentation and the :ref:`nrf_cloud_multi_service_provisioning_onboarding` section of the :ref:`nrf_cloud_multi_service` sample documentation for more information.
+Refer to the `Adding a device to your account`_ section of the nRF Cloud documentation for more information.
 
 .. _configuration_device_id:
 
 Configuration options for device ID
 ===================================
 
-* :kconfig:option:`CONFIG_NRF_CLOUD_CLIENT_ID_SRC_IMEI` - If you enable this option, the ID is automatically generated using a prefix and the modem's IMEI (``<prefix><IMEI>``).
-  This is the default.
-  You can configure the prefix by using :kconfig:option:`CONFIG_NRF_CLOUD_CLIENT_ID_PREFIX`.
-  The default format of the prefix is ``nrf-`` and it is valid only for Nordic devices such as Thingy:91, Thingy:91 X, or an nRF91 Series DK.
-  For custom hardware, use a prefix other than ``nrf-`` by modifying :kconfig:option:`CONFIG_NRF_CLOUD_CLIENT_ID_PREFIX`.
+The recommended source is the device UUID, which matches the device ID that nRF Cloud provisioning tools default to.
+The library selects one of two UUID retrieval paths depending on the target SoC, so most applications can leave the default unchanged.
 
-* :kconfig:option:`CONFIG_NRF_CLOUD_CLIENT_ID_SRC_INTERNAL_UUID` - If you enable this option, the ID is automatically generated using the modem's 128-bit internal UUID, which results in a 36 character string of hexadecimal values in the 8-4-4-4-12 UUID format.
+* :kconfig:option:`CONFIG_NRF_CLOUD_CLIENT_ID_SRC_INTERNAL_UUID` - Default on an nRF9160 device.
+  The ID is the modem's internal UUID, extracted from the ``iss`` claim of a modem-signed JWT.
+  This path is required on an nRF9160 device to remain compatible with field devices provisioned through older nrfcloud-utils flows, which derived the device ID from the same JWT ``iss`` value.
+  Selecting this option automatically enables :kconfig:option:`CONFIG_MODEM_JWT`.
+  Requires modem firmware v1.3.0 or later.
 
-  * This option requires modem firmware v1.3.0 or higher.
-  * This option is required when using `auto-onboarding <nRF Cloud Auto-onboarding_>`_.
-  * This option only takes effect if the :kconfig:option:`CONFIG_MODEM_JWT` Kconfig option is also enabled.
-    If the :kconfig:option:`CONFIG_MODEM_JWT` Kconfig option is not set to ``y``, the default :kconfig:option:`CONFIG_NRF_CLOUD_CLIENT_ID_SRC_IMEI` Kconfig option will be selected instead.
+* :kconfig:option:`CONFIG_NRF_CLOUD_CLIENT_ID_SRC_MDM_DEVICE_UUID` - Default on the nRF91x1 and future SoCs.
+  The ID is the modem's device UUID, retrieved using the ``AT%DEVICEUUID`` command.
+  This path does not depend on :kconfig:option:`CONFIG_MODEM_JWT`, which reduces the code size in MQTT-only builds.
+  Supported by mfw_nrf91x1 (v2.0.0 or later), mfw_nrf9151-ntn, and mfw-nr+_nrf91x1 (v2.0.0 or later).
 
 * :kconfig:option:`CONFIG_NRF_CLOUD_CLIENT_ID_SRC_COMPILE_TIME` - If you enable this option, the ID is set at compile time using the value specified by :kconfig:option:`CONFIG_NRF_CLOUD_CLIENT_ID`.
 
-* :kconfig:option:`CONFIG_NRF_CLOUD_CLIENT_ID_SRC_HW_ID` - If you enable this option, the ID is automatically generated using a unique hardware ID (for example, a MAC address).
-  You can choose the required hardware ID using the ``HW_ID_LIBRARY_SOURCE`` Kconfig choice.
-  See the :ref:`lib_hw_id` library documentation for details.
+* :kconfig:option:`CONFIG_NRF_CLOUD_CLIENT_ID_SRC_RUNTIME` - If you enable this option, the ID is set at runtime using the :c:func:`nrf_cloud_client_id_runtime_set` function.
+  If the nRF Cloud library is used directly, you can also set the NULL-terminated ID string in the :c:struct:`nrf_cloud_init_param` structure when calling the :c:func:`nrf_cloud_init` function.
 
-* :kconfig:option:`CONFIG_NRF_CLOUD_CLIENT_ID_SRC_RUNTIME` - If you enable this option, the ID is set at runtime.
-  If the nRF Cloud library is used directly, set the NULL-terminated ID string in the :c:struct:`nrf_cloud_init_param` structure when calling the :c:func:`nrf_cloud_init` function.
+* :kconfig:option:`CONFIG_NRF_CLOUD_CLIENT_ID_SRC_IMEI` - Deprecated.
+  Use the default UUID source for new applications.
+  If you enable this option, the ID is generated using a prefix and the modem's IMEI (``<prefix><IMEI>``).
+  Fleet operators with IMEI-provisioned devices already in the field can continue to use this option.
+  The prefix is configured with :kconfig:option:`CONFIG_NRF_CLOUD_CLIENT_ID_PREFIX` and defaults to ``nrf-``, which is reserved for Nordic devices such as the Thingy:91, Thingy:91 X, and nRF91 Series DK.
+  For custom hardware, set :kconfig:option:`CONFIG_NRF_CLOUD_CLIENT_ID_PREFIX` to a different value to avoid using the reserved ``nrf-`` prefix.
+
+* :kconfig:option:`CONFIG_NRF_CLOUD_CLIENT_ID_SRC_HW_ID` - Deprecated.
+  Use the default UUID source for new applications.
+  If you enable this option, the ID is generated using a unique hardware ID (for example, a MAC address).
+  See the :ref:`lib_hw_id` library documentation for details.
 
 .. _lib_nrf_cloud_fota:
 
@@ -155,7 +120,7 @@ Firmware over-the-air (FOTA) updates
 The nRF Cloud library supports FOTA updates for your nRF91 Series device.
 The :kconfig:option:`CONFIG_NRF_CLOUD_FOTA` Kconfig option is enabled by default when :kconfig:option:`CONFIG_NRF_CLOUD_MQTT` is set.
 This enables FOTA functionality in the application.
-FOTA support for applications using CoAP or REST is enabled with the :kconfig:option:`CONFIG_NRF_CLOUD_FOTA_POLL` Kconfig option.
+FOTA support for applications using CoAP is enabled with the :kconfig:option:`CONFIG_NRF_CLOUD_FOTA_POLL` Kconfig option.
 
 nRF Cloud FOTA enables the following additional features and libraries:
 
@@ -259,7 +224,6 @@ The following enhancements to this library can be used to interact with `nRF Clo
 * Assisted GNSS - :ref:`lib_nrf_cloud_agnss`
 * Predicted GPS - :ref:`lib_nrf_cloud_pgps`
 * Cellular Positioning - :ref:`lib_nrf_cloud_cell_pos`
-* nRF Cloud REST  - :ref:`lib_nrf_cloud_rest`
 
 .. _nrf_cloud_api:
 
@@ -285,7 +249,7 @@ nRF Cloud common definitions
 
 .. doxygengroup:: nrf_cloud_defs
 
-nRF Cloud FOTA poll for REST and CoAP
+nRF Cloud FOTA poll for CoAP
 ****************************************
 
 | Header file: :file:`include/net/nrf_cloud_fota_poll.h`

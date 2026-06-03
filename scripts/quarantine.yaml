@@ -3,108 +3,120 @@
 # https://docs.zephyrproject.org/latest/guides/test/twister.html#quarantine
 
 - scenarios:
-    - sample.matter.light_bulb.aws
-  platforms:
-    - nrf7002dk/nrf5340/cpuapp
-  comment: "https://nordicsemi.atlassian.net/browse/NCSDK-31774"
-
-- scenarios:
-    - applications.matter_bridge.br_ble.smp_dfu
-    - applications.matter_bridge.br_ble.memory_profiling
-    - applications.matter_bridge.memory_profiling
-  platforms:
-    - nrf7002dk/nrf5340/cpuapp
-    - nrf5340dk/nrf5340/cpuapp
-  comment: "Variant does not fit in FLASH area - it should be probably removed in the future"
-
-- scenarios:
-    - sample.find_my.*
-    - test.find_my.*
-  platforms:
-    - nrf54h20dk@0.9.0/nrf54h20/cpuapp
-  comment: "Needs alignment to work with IronSide SE"
-
-- scenarios:
-    - application.jwt.*
-  platforms:
-    - nrf54h20dk@0.9.0/nrf54h20/cpuapp
-  comment: "Needs OTP service to be implemented in IronSide SE"
-
-- scenarios:
-    - sample.bluetooth.fast_pair.*
-  platforms:
-    - nrf54h20dk@0.9.0/nrf54h20/cpuapp
-  comment: "Needs alignment to work with IronSide SE"
-
-- scenarios:
-    - sample.nrf7002_eb.thingy53.shell
-  platforms:
-    - thingy53/nrf5340/cpuapp
-  comment: "https://nordicsemi.atlassian.net/browse/NCSDK-35521"
-
-- scenarios:
-    - benchmarks.multicore.idle_twim.nrf54h20dk_cpuapp_cpurad.s2ram
-  platforms:
-    - nrf54h20dk@0.9.0/nrf54h20/cpuppr
-  comment: "Needs newer toolchain or dtc due to RAM overflow error"
-
-- scenarios:
-    - sample.persistent_key_usage.secure_storage
-    - sample.persistent_key_usage.trusted_storage
-    - sample.psa.its.secure_storage.entropy_driver
-    - sample.psa.its.secure_storage.entropy_not_secure
-    - sample.psa.persistent_key.secure_storage.entropy_driver
-    - sample.psa.persistent_key.secure_storage.entropy_not_secure
-    - secure_storage.psa.crypto.secure_storage
-    - secure_storage.psa.its.secure_storage.custom.store
-    - secure_storage.psa.its.secure_storage.store.settings
-    - secure_storage.psa.its.secure_storage.store.settings.64-bit_uids
-  platforms:
-    - nrf54ls05dk@0.0.0/nrf54ls05b/cpuapp
-  comment: "https://nordicsemi.atlassian.net/browse/NCSDK-35676"
-
-- scenarios:
-    - sample.benchmark.coremark.heap_memory
-    - sample.benchmark.coremark.multiple_threads
-  platforms:
-    - nrf54h20dk@0.9.0/nrf54h20/cpuapp
-  comment: "https://nordicsemi.atlassian.net/browse/NCSDK-31463"
-
-- scenarios:
     - mcuboot.upgrade.encryption.ecdsa_p256
   platforms:
     - nrf52840dk/nrf52840
   comment: "https://nordicsemi.atlassian.net/browse/NCSDK-29460"
 
 - scenarios:
-    - bootloader.bl_validation
+    - sample.dect.dect_shell.nrf_cloud_mqtt
   platforms:
-    - nrf9160dk_nrf9160
-  comment: "https://nordicsemi.atlassian.net/browse/NCSDK-36569"
+    - nrf9151dk/nrf9151/ns
+  comment: "https://nordicsemi.atlassian.net/browse/NCSDK-38328"
+
+- scenarios:
+    - nrf.extended.drivers.uart.async_dual
+    - nrf.extended.drivers.uart.async_dual.busy_sim
+    - nrf.extended.drivers.uart.async_dual.pm_runtime
+    - nrf.extended.drivers.uart.async_dual.pm_runtime.busy_sim
+    - nrf.extended.drivers.uart.async_dual.pm_runtime.explicit
+  platforms:
+    - nrf9251dk@0.1.0/nrf9251/cpuppr
+  comment: "https://nordicsemi.atlassian.net/browse/NRFX-9628"
+
+- scenarios:
+    - nrf.extended.sample.boards.nrf.clock_control.global_hsfll
+    - nrf.extended.sample.boards.nrf.clock_control.global_hsfll.req_low_freq_n
+    - nrf.extended.sample.boards.nrf.clock_control.lfclk
+  platforms:
+    - nrf9251dk@0.1.0/nrf9251/cpuapp
+  comment: "https://nordicsemi.atlassian.net/browse/NRFX-9393"
+
+- scenarios:
+    - nrf.extended.drivers.clock.nrf_clock_control
+  platforms:
+    - nrf9251dk@0.1.0/nrf9251/cpuapp
+  comment: "https://nordicsemi.atlassian.net/browse/NRFX-9455"
+
+- scenarios:
+    - nrf.extended.sample.ipc.icmsg.nrf54h_nrf92_no_multithreading
+    - drivers.grtc.test_mcuboot_grtc_no_uninit
+    - drivers.grtc.test_mcuboot_grtc_uninit
+  platforms:
+    - nrf9251dk@0.1.0/nrf9251/cpuapp
+  comment: "https://nordicsemi.atlassian.net/browse/NRFX-9465"
+
+- scenarios:
+    - drivers.hpf.gpio.loopback.icbmsg
+    - drivers.hpf.gpio.loopback.icmsg
+    - drivers.hpf.gpio.loopback.mbox
+    - drivers.mspi.hpf_app_fault_timer.emul_mspi_dev
+    - drivers.mspi.error_cases.hpf
+    - drivers.mspi.mspi_with_spis.nrf54lv10_lc10.hpf
+    - drivers.mspi.hpf_trap_handler.lv10_lc10
+    - nrf.extended.sample.basic.blinky.hpf.gpio.icbmsg
+    - nrf.extended.sample.basic.blinky.hpf.gpio.icmsg
+    - nrf.extended.sample.basic.blinky.hpf.gpio.mbox
+  platforms:
+    - nrf54lc10dk@0.8.0/nrf54lc10a/cpuapp
+  comment: "no HPF for nrf54lc10 at the moment"
+
+- scenarios:
+    - benchmarks.current_consumption.beacon_idle.nrf54l
+    - benchmarks.current_consumption.beacon_idle.nrf54l.lfrc
+    - benchmarks.current_consumption.beacon_vs_vdd
+    - benchmarks.current_consumption.beacon_vs_vdd.nrf54l_lfrc
+    - benchmarks.peripheral_stress_test.nrf54lv10_lc10.mcuboot
+    - benchmarks.peripheral_stress_test.nrf54lv10_lc10.mcuboot.lto
+    - sample.benchmarks.peripheral_stress_test.nrf54lv10_lc10
+    - sample.benchmarks.peripheral_stress_test.nrf54lv10_lc10.mcuboot
+    - sample.benchmarks.peripheral_stress_test.nrf54lv10_lc10.mcuboot.lto
+  platforms:
+    - nrf54lc10dk@0.8.0/nrf54lc10a/cpuapp
+  comment: "no MPSL for nrf54lc10 at the moment"
+
+- scenarios:
+    - nrf.extended.drivers.clock.clock_control_onoff
+    - nrf.extended.drivers.clock.nrf5_clock_calibration
+    - nrf.extended.drivers.clock.nrf_lf_clock_start_rc_available
+    - nrf.extended.drivers.clock.nrf_lf_clock_start_rc_no_wait
+    - nrf.extended.drivers.clock.nrf_lf_clock_start_rc_stable
+    - nrf.extended.drivers.clock.nrf_lf_clock_start_synth_available
+    - nrf.extended.drivers.clock.nrf_lf_clock_start_synth_no_wait
+    - nrf.extended.drivers.clock.nrf_lf_clock_start_synth_stable
+    - nrf.extended.drivers.clock.nrf_lf_clock_start_xtal_available
+    - nrf.extended.drivers.clock.nrf_lf_clock_start_xtal_no_wait
+    - nrf.extended.drivers.clock.nrf_lf_clock_start_xtal_stable
+    - nrf.extended.drivers.comparator.gpio_loopback.nrf_comp
+    - nrf.extended.drivers.comparator.gpio_loopback.nrf_lpcomp
+  platforms:
+    - nrf54lc10dk@0.8.0/nrf54lc10a/cpuapp/ns
+  comment: "no TFM for nrf54lc10 at the moment"
+
+- scenarios:
+    - nrf.extended.drivers.counter.basic_api
+  platforms:
+    - nrf9251dk@0.1.0/nrf9251/cpuflpr/xip
+  comment: "https://nordicsemi.atlassian.net/browse/NRFX-9630"
+
+- scenarios:
+    - drivers.timer.grtc_timer_lfrc.nrf54h
+  platforms:
+    - nrf9251dk@0.1.0/nrf9251/cpuapp
+  comment: "https://nordicsemi.atlassian.net/browse/NRFX-9631"
 
 - scenarios:
     - sample.debug.memfault
     - sample.debug.memfault.etb
   platforms:
-    - nrf7002dk/nrf5340/cpuapp
-  comment: "https://nordicsemi.atlassian.net/browse/NRFX-8480"
+    - nrf9160dk@0.14.0/nrf9160/ns
+    - nrf9161dk@0.9.0/nrf9161/ns
+  comment: "https://nordicsemi.atlassian.net/browse/NCSDK-39678"
 
 - scenarios:
-    - sample.bluetooth.peripheral_mds
+    - sample.debug.memfault
+    - sample.debug.memfault.etb
+    - sample.debug.memfault.modem_trace_to_memfault
   platforms:
-    - nrf5340dk/nrf5340/cpuapp
-  comment: "https://nordicsemi.atlassian.net/browse/NRFX-8480"
-
-- scenarios:
-    - sample.peripheral.radio_test
-  platforms:
-    - nrf54ls05dk@0.0.0/nrf54ls05b/cpuapp
-  comment: "https://nordicsemi.atlassian.net/browse/NCSDK-36650"
-
-- scenarios:
-    - drivers.audio.pdm_loopback.nrf7120.auxpll.44k1hz
-    - drivers.audio.pdm_loopback.nrf7120.auxpll.48khz
-    - drivers.audio.pdm_loopback.nrf7120.1280khz
-  platforms:
-    - nrf7120pdk/nrf7120/cpuapp
-  comment: "https://nordicsemi.atlassian.net/browse/NRFX-8621 GPPI changes also by NCS 3.2"
+    - nrf9151dk/nrf9151/ns
+  comment: "https://nordicsemi.atlassian.net/browse/NCSDK-39678"

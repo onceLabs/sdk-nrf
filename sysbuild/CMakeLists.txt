@@ -64,6 +64,18 @@ function(include_hpf)
   include(${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/hpf.cmake)
 endfunction()
 
+function(b0_image_name var)
+  if(SB_CONFIG_PARTITION_MANAGER)
+    set(${var} s1_image PARENT_SCOPE)
+  else()
+    if(SB_CONFIG_BOOTLOADER_MCUBOOT)
+      set(${var} mcuboot_s1_variant PARENT_SCOPE)
+    else()
+      set(${var} ${DEFAULT_IMAGE}_s1_variant PARENT_SCOPE)
+    endif()
+  endif()
+endfunction()
+
 function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
   cmake_parse_arguments(PRE_CMAKE "" "" "IMAGES" ${ARGN})
   restore_ncs_vars()
@@ -89,6 +101,8 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
     endif()
   endforeach()
 
+  b0_image_name(s1_image_name)
+
   if(SB_CONFIG_BOOTLOADER_MCUBOOT)
     find_program(IMGTOOL imgtool.py HINTS ${ZEPHYR_MCUBOOT_MODULE_DIR}/scripts/ NAMES imgtool NAMES_PER_DIR)
   endif()
@@ -104,10 +118,10 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
   endif()
 
   # Calculate the secure board target when building for non-secure board targets
-  string(REPLACE "/" ";" split_board_qualifiers "${BOARD_QUALIFIERS}")
+  string(REPLACE "/" ";" split_board_qualifiers ";${BOARD_QUALIFIERS}")
   list(GET split_board_qualifiers 1 target_soc)
 
-  if(SB_CONFIG_SOC_SERIES_NRF53X OR SB_CONFIG_SOC_SERIES_NRF54LX)
+  if(SB_CONFIG_SOC_SERIES_NRF53 OR SB_CONFIG_SOC_SERIES_NRF54L)
     list(LENGTH split_board_qualifiers target_length)
 
     if("${target_length}" GREATER "3")
@@ -118,7 +132,7 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
         set(board_qualifiers_secure "${target_soc}/cpuapp")
       endif()
     endif()
-  elseif(SB_CONFIG_SOC_SERIES_NRF91X)
+  elseif(SB_CONFIG_SOC_SERIES_NRF91)
     list(LENGTH split_board_qualifiers target_length)
 
     if("${target_length}" GREATER "2")
@@ -129,7 +143,7 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
     endif()
   endif()
 
-# TODO: SB_CONFIG_SOC_SERIES_NRF54HX
+# TODO: SB_CONFIG_SOC_SERIES_NRF54H
 
   if(DEFINED board_qualifiers_secure)
     if(DEFINED BOARD_REVISION)
@@ -183,6 +197,11 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
       list(GET dfu_slots_cache_names ${index} current_cache_name)
       list(GET dfu_slots_output_names ${index} current_output_name)
       set(value -1)
+      set(image_list mcuboot;${updateable_images})
+
+      if(SB_CONFIG_SECURE_BOOT_APPCORE)
+        list(APPEND image_list b0)
+      endif()
 
       if(${current_sysbuild_kconfig})
         math(EXPR dfu_image_index "${dfu_image_index} + 1")
@@ -190,7 +209,7 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
         string(APPEND dfu_slots_output_text "   * ${current_output_name}: ${value}\n")
       endif()
 
-      foreach(image mcuboot;${updateable_images})
+      foreach(image ${image_list})
         set_config_int(${image} ${current_application_kconfig} ${value})
       endforeach()
 
@@ -271,6 +290,17 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
 
     if(SB_CONFIG_BOOT_IMG_HASH_ALG_SHA512 AND NOT (SB_CONFIG_MCUBOOT_SIGNATURE_USING_KMU AND SB_CONFIG_BOOT_SIGNATURE_TYPE_PURE))
       set_config_bool(mcuboot CONFIG_BOOT_IMG_HASH_ALG_SHA512 y)
+    endif()
+
+    if(SB_CONFIG_SOC_NRF54H20 AND SB_CONFIG_MCUBOOT_UPDATEABLE_IMAGES GREATER 1 AND
+      (SB_CONFIG_MCUBOOT_MODE_DIRECT_XIP OR SB_CONFIG_MCUBOOT_MODE_DIRECT_XIP_WITH_REVERT) AND
+      NOT (SB_CONFIG_MCUBOOT_SIGN_MERGED_BINARY OR SB_CONFIG_MCUBOOT_MANIFEST_UPDATES)
+    )
+      message(WARNING "If MCUboot is used on nRF54H20 without merged binary signing or manifest "
+        "updates, it will not be able to handle slot-specific dependencies. It may lead to security"
+        " weakness or vulnerability. "
+        "Please enable one of these features to ensure secure boot functionality."
+      )
     endif()
 
     if(SB_CONFIG_MCUBOOT_MANIFEST_UPDATES)
@@ -362,12 +392,28 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
       endforeach()
     endif()
 
+    if(SB_CONFIG_BOOT_SIGNATURE_TYPE_NONE)
+      set_config_bool(mcuboot CONFIG_BOOT_SIGNATURE_TYPE_NONE y)
+      set_config_bool(mcuboot CONFIG_PSA_CRYPTO y)
+    endif()
+
+    if(SB_CONFIG_SOC_SERIES_NRF53 OR SB_CONFIG_SOC_SERIES_NRF91 OR SB_CONFIG_SOC_SERIES_NRF52)
+      if(SB_CONFIG_BOOT_SIGNATURE_TYPE_RSA)
+        set_config_bool(mcuboot CONFIG_BOOT_SIGNATURE_TYPE_RSA y)
+        set_config_bool(mcuboot CONFIG_PSA_CRYPTO y)
+        set_config_bool(mcuboot CONFIG_PSA_CORE_LITE y)
+        set_config_bool(mcuboot CONFIG_PSA_CRYPTO_DRIVER_OBERON y)
+        set_config_bool(mcuboot CONFIG_PSA_CRYPTO_DRIVER_CC3XX n)
+        set_config_bool(mcuboot CONFIG_HW_CC3XX n)
+      endif()
+    endif()
+
     # The NRF54LX goes with PSA crypto by default
-    if(SB_CONFIG_SOC_SERIES_NRF54LX)
+    if(SB_CONFIG_SOC_SERIES_NRF54L)
       if(SB_CONFIG_BOOT_SIGNATURE_TYPE_NONE)
-        set_config_bool(mcuboot CONFIG_NRF_SECURITY y)
+        set_config_bool(mcuboot CONFIG_PSA_CRYPTO y)
       elseif(SB_CONFIG_BOOT_SIGNATURE_TYPE_ED25519)
-        set_config_bool(mcuboot CONFIG_NRF_SECURITY y)
+        set_config_bool(mcuboot CONFIG_PSA_CRYPTO y)
 
         # We are sure that ED25519 signature on MCUboot does not need these
         set_config_bool(mcuboot CONFIG_PSA_USE_CRACEN_AEAD_DRIVER n)
@@ -397,19 +443,32 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
         endif()
 
         # MCUboot uses hash function to identify key internally when KMU is disabled.
-        if(SB_CONFIG_MCUBOOT_SIGNATURE_USING_KMU AND SB_CONFIG_BOOT_SIGNATURE_TYPE_PURE)
+        # Don't use Cracen hash driver on nrf54ls05 as this SoC uses Cracen only for TRNG.
+        if((SB_CONFIG_MCUBOOT_SIGNATURE_USING_KMU AND SB_CONFIG_BOOT_SIGNATURE_TYPE_PURE) OR SB_CONFIG_SOC_NRF54LS05B)
           set_config_bool(mcuboot CONFIG_PSA_USE_CRACEN_HASH_DRIVER n)
         else()
           set_config_bool(mcuboot CONFIG_PSA_USE_CRACEN_HASH_DRIVER y)
         endif()
+      elseif(SB_CONFIG_BOOT_SIGNATURE_TYPE_RSA)
+        set_config_bool(mcuboot CONFIG_BOOT_SIGNATURE_TYPE_RSA y)
+        set_config_bool(mcuboot CONFIG_PSA_CRYPTO y)
+        set_config_bool(mcuboot CONFIG_PSA_CORE_LITE y)
+        set_config_bool(mcuboot CONFIG_BOOT_SIGNATURE_USING_KMU n)
       endif()
     endif()
 
-    if(SB_CONFIG_SOC_SERIES_NRF54HX)
+    if(SB_CONFIG_SOC_SERIES_NRF54H)
       if(SB_CONFIG_MCUBOOT_SIGNATURE_USING_ITS)
         set_config_bool(mcuboot CONFIG_NCS_BOOT_SIGNATURE_USING_ITS y)
       else()
         set_config_bool(mcuboot CONFIG_NCS_BOOT_SIGNATURE_USING_ITS n)
+      endif()
+      if(SB_CONFIG_NCS_MCUBOOT_LOAD_PERIPHCONF)
+        set_config_bool(mcuboot CONFIG_NCS_MCUBOOT_LOAD_PERIPHCONF y)
+        set_config_bool(mcuboot CONFIG_NRF_PERIPHCONF_GENERATE_ENTRIES_LOCK n)
+      else()
+        set_config_bool(mcuboot CONFIG_NCS_MCUBOOT_LOAD_PERIPHCONF n)
+        set_config_bool(mcuboot CONFIG_NRF_PERIPHCONF_GENERATE_ENTRIES_LOCK y)
       endif()
     endif()
 
@@ -432,15 +491,26 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
     if(SB_CONFIG_PARTITION_MANAGER OR SB_CONFIG_MCUBOOT_MODE_DIRECT_XIP
        OR SB_CONFIG_MCUBOOT_MODE_DIRECT_XIP_WITH_REVERT
        OR SB_CONFIG_MCUBOOT_COMPRESSED_IMAGE_SUPPORT
-       OR (SB_CONFIG_SOC_SERIES_NRF54LX AND SB_CONFIG_BOOT_ENCRYPTION)
        OR SB_CONFIG_MCUBOOT_HARDWARE_DOWNGRADE_PREVENTION
-       OR SB_CONFIG_MCUBOOT_MANIFEST_UPDATES)
+       # Do not use the upstream mcuboot.cmake on new platforms.
+       OR SB_CONFIG_SOC_SERIES_NRF54L
+       OR SB_CONFIG_SOC_SERIES_NRF54H OR SB_CONFIG_QSPI_XIP_SPLIT_IMAGE
+       # TF-M NS builds require signing tfm_merged.hex, not zephyr.hex.
+       OR SB_CONFIG_BOARD_IS_NON_SECURE)
+      if(SB_CONFIG_BOARD_IS_NON_SECURE)
+        set_config_bool(mcuboot CONFIG_BASE_BOARD_IS_NON_SECURE y)
+      else()
+        set_config_bool(mcuboot CONFIG_BASE_BOARD_IS_NON_SECURE n)
+      endif()
+
       # Use NCS signing script with support for PM or direct XIP (NCS specific features)
       if(SB_CONFIG_QSPI_XIP_SPLIT_IMAGE)
         set(${DEFAULT_IMAGE}_SIGNING_SCRIPT "${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/image_signing_split.cmake" CACHE INTERNAL "MCUboot signing script" FORCE)
 
-        if(SB_CONFIG_MCUBOOT_BUILD_DIRECT_XIP_VARIANT)
+        if(SB_CONFIG_PARTITION_MANAGER AND SB_CONFIG_MCUBOOT_BUILD_DIRECT_XIP_VARIANT)
           set(mcuboot_secondary_app_SIGNING_SCRIPT "${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/image_signing_split.cmake" CACHE INTERNAL "MCUboot signing script" FORCE)
+        elseif(SB_CONFIG_MCUBOOT_DIRECT_XIP_GENERATE_VARIANT)
+          set(${DEFAULT_IMAGE}_slot1_variant_SIGNING_SCRIPT "${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/image_signing_split.cmake" CACHE INTERNAL "MCUboot signing script" FORCE)
         endif()
 
         # Flash drivers are mandatory with QSPI XIP split image support
@@ -525,7 +595,7 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
 
       # nRF54H20 uses SDFW-based counters.
       # There is no need for a dedicated secure boot storage implementation.
-      if(NOT SB_CONFIG_SOC_SERIES_NRF54HX)
+      if(NOT SB_CONFIG_SOC_SERIES_NRF54H)
         set_config_bool(mcuboot CONFIG_SECURE_BOOT_STORAGE y)
         set_config_bool(mcuboot CONFIG_SECURE_BOOT_CRYPTO y)
       endif()
@@ -592,7 +662,7 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
       set_target_properties(b0 PROPERTIES BOARD ${board_target_secure})
 
       if(SB_CONFIG_BOOTLOADER_MCUBOOT)
-        set_target_properties(s1_image PROPERTIES BOARD ${board_target_secure})
+        set_target_properties(${s1_image_name} PROPERTIES BOARD ${board_target_secure})
       endif()
     endif()
 
@@ -613,9 +683,30 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
       if((NOT SB_CONFIG_SECURE_BOOT_SIGNATURE_TYPE_ECDSA AND SB_CONFIG_BOOT_SIGNATURE_TYPE_ECDSA_P256) OR (SB_CONFIG_SECURE_BOOT_SIGNATURE_TYPE_ECDSA AND NOT SB_CONFIG_BOOT_SIGNATURE_TYPE_ECDSA_P256))
         message(WARNING "MCUboot and secure boot (application core) are enabled but MCUboot signing key type is not set to ECDSA-P256, this is a non-optimal configuration if sharing of crypto functions is needed from b0 to MCUboot")
       endif()
+
+      if(NOT SB_CONFIG_PARTITION_MANAGER)
+        set(mcuboot_SIGNING_SCRIPT
+          "${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/image_signing_b0.cmake" CACHE INTERNAL
+          "b0 signing script" FORCE
+        )
+      endif()
     else()
       set_config_bool(${DEFAULT_IMAGE} CONFIG_SECURE_BOOT y)
       set_config_bool(${DEFAULT_IMAGE} CONFIG_FW_INFO y)
+
+      if(NOT SB_CONFIG_PARTITION_MANAGER)
+        set(${DEFAULT_IMAGE}_SIGNING_SCRIPT
+          "${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/image_signing_b0.cmake" CACHE INTERNAL
+          "b0 signing script" FORCE
+        )
+      endif()
+    endif()
+
+    if(SB_CONFIG_SECURE_BOOT_BUILD_S1_VARIANT_IMAGE AND NOT SB_CONFIG_PARTITION_MANAGER)
+      set(${s1_image_name}_SIGNING_SCRIPT
+        "${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/image_signing_b0.cmake" CACHE INTERNAL
+        "b0 signing script" FORCE
+      )
     endif()
 
     if(SB_CONFIG_SECURE_BOOT_MONOTONIC_COUNTER)
@@ -628,7 +719,7 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
       endif()
 
       if(SB_CONFIG_SECURE_BOOT_BUILD_S1_VARIANT_IMAGE)
-        set_config_bool(s1_image CONFIG_SB_MONOTONIC_COUNTER_IS_ENABLED y)
+        set_config_bool(${s1_image_name} CONFIG_SB_MONOTONIC_COUNTER_IS_ENABLED y)
       endif()
     else()
       set_config_bool(b0 CONFIG_SB_MONOTONIC_COUNTER_ROLLBACK_PROTECTION n)
@@ -640,7 +731,7 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
       endif()
 
       if(SB_CONFIG_SECURE_BOOT_BUILD_S1_VARIANT_IMAGE)
-        set_config_bool(s1_image CONFIG_SB_MONOTONIC_COUNTER_IS_ENABLED n)
+        set_config_bool(${s1_image_name} CONFIG_SB_MONOTONIC_COUNTER_IS_ENABLED n)
       endif()
     endif()
 
@@ -659,7 +750,7 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
 
     if(SB_CONFIG_SECURE_BOOT_SIGNATURE_TYPE_ED25519)
       if(SB_CONFIG_SECURE_BOOT_APPCORE_SIGNATURE_TYPE_HARDWARE)
-        set_config_bool(b0 CONFIG_NRF_SECURITY y)
+        set_config_bool(b0 CONFIG_PSA_CRYPTO y)
         set_config_bool(b0 CONFIG_SB_CRYPTO_PSA_ED25519 y)
       endif()
     elseif(SB_CONFIG_SECURE_BOOT_SIGNATURE_TYPE_ECDSA)
@@ -682,6 +773,13 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
   if(SB_CONFIG_SECURE_BOOT_NETCORE)
     if(NOT SB_CONFIG_NETCORE_NONE)
       set_config_bool(${SB_CONFIG_NETCORE_IMAGE_NAME} CONFIG_SECURE_BOOT y)
+
+      if(NOT SB_CONFIG_PARTITION_MANAGER)
+        set(${SB_CONFIG_NETCORE_IMAGE_NAME}_SIGNING_SCRIPT
+          "${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/image_signing_b0.cmake" CACHE INTERNAL
+          "b0n signing script" FORCE
+        )
+      endif()
     endif()
 
     # Apply configuration for hashing
@@ -707,15 +805,40 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
       if(SB_CONFIG_NETCORE_APP_UPDATE)
         set_config_bool(mcuboot CONFIG_PCD_APP y)
 
-        add_overlay_dts(
-          mcuboot
-          ${ZEPHYR_NRF_MODULE_DIR}/modules/mcuboot/flash_sim.overlay
-          )
-        if(SB_CONFIG_SECURE_BOOT_BUILD_S1_VARIANT_IMAGE)
+        if(SB_CONFIG_PARTITION_MANAGER)
           add_overlay_dts(
-            s1_image
-            ${ZEPHYR_NRF_MODULE_DIR}/modules/mcuboot/flash_sim.overlay
+            mcuboot
+            ${ZEPHYR_NRF_MODULE_DIR}/modules/mcuboot/flash_sim_mcuboot_pm.overlay
+          )
+
+          add_overlay_dts(
+            ${DEFAULT_IMAGE}
+            ${ZEPHYR_NRF_MODULE_DIR}/modules/mcuboot/flash_sim_pm.overlay
+          )
+
+          if(SB_CONFIG_SECURE_BOOT_BUILD_S1_VARIANT_IMAGE)
+            add_overlay_dts(
+              ${s1_image_name}
+              ${ZEPHYR_NRF_MODULE_DIR}/modules/mcuboot/flash_sim_mcuboot_pm.overlay
             )
+          endif()
+        else()
+          add_overlay_dts(
+            mcuboot
+            ${ZEPHYR_NRF_MODULE_DIR}/modules/mcuboot/flash_sim_mcuboot.overlay
+          )
+
+          if(SB_CONFIG_BOARD_IS_NON_SECURE)
+            add_overlay_dts(
+              ${DEFAULT_IMAGE}
+              ${ZEPHYR_NRF_MODULE_DIR}/modules/mcuboot/flash_sim_ns.overlay
+            )
+          else()
+            add_overlay_dts(
+              ${DEFAULT_IMAGE}
+              ${ZEPHYR_NRF_MODULE_DIR}/modules/mcuboot/flash_sim.overlay
+            )
+          endif()
         endif()
       else()
         set_config_bool(mcuboot CONFIG_PCD_APP n)
@@ -867,6 +990,45 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
          CACHE INTERNAL "MCUboot signing script" FORCE)
     endforeach()
   endif()
+
+  if(SB_CONFIG_NCS_MCUBOOT_LOAD_PERIPHCONF)
+    set_config_bool(uicr CONFIG_GEN_UICR_POLICY_PERIPHCONF_STAGE_INIT y)
+
+    UpdateableImage_Get(images ALL)
+    foreach(image ${images})
+      set_config_bool(${image} CONFIG_NRF_PERIPHCONF_SECTION_KEEP_BY_DEFAULT y)
+
+      if(NOT SB_CONFIG_MCUBOOT_SIGN_MERGED_BINARY)
+        set_config_bool(${image} CONFIG_NCS_MCUBOOT_PERIPHCONF_TLV y)
+      endif()
+    endforeach()
+
+    foreach(image ${PRE_CMAKE_IMAGES})
+      set_config_int(${image} CONFIG_NCS_MCUBOOT_PERIPHCONF_TLV_ID
+        ${SB_CONFIG_NCS_MCUBOOT_PERIPHCONF_TLV_ID}
+      )
+    endforeach()
+  endif()
+
+  if(SB_CONFIG_NCS_MCUBOOT_MPCCONF_STATIC_WRITE_PROTECTION)
+    set_config_bool(uicr CONFIG_GEN_UICR_MPCCONF y)
+    set_config_bool(uicr CONFIG_GEN_UICR_POLICY_MPCCONF_STAGE_INIT y)
+    set_config_bool(mcuboot CONFIG_NCS_MCUBOOT_MPCCONF_STATIC_WRITE_PROTECTION y)
+    set_config_bool(mcuboot CONFIG_NRF_MPCCONF_API_IN_RAM y)
+  endif()
+
+  if(SB_CONFIG_CRACEN_KMU_INVALIDATE_PROTECTED_RAM_SLOTS)
+    foreach(image ${PRE_CMAKE_IMAGES})
+      set_config_bool(${image} CONFIG_CRACEN_KMU_INVALIDATE_PROTECTED_RAM_SLOTS y)
+    endforeach()
+
+    include(${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/nrf54l_prot_ram_inv_slots.cmake)
+  else()
+    foreach(image ${PRE_CMAKE_IMAGES})
+      set_config_bool(${image} CONFIG_CRACEN_KMU_INVALIDATE_PROTECTED_RAM_SLOTS n)
+    endforeach()
+  endif()
+
 endfunction(${SYSBUILD_CURRENT_MODULE_NAME}_pre_cmake)
 
 function(${SYSBUILD_CURRENT_MODULE_NAME}_pre_image_cmake)
@@ -900,11 +1062,6 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_post_cmake)
     include(${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/fast_pair/hex.cmake)
   endif()
 
-  if(SB_CONFIG_MATTER_FACTORY_DATA_GENERATE)
-    include(${ZEPHYR_CONNECTEDHOMEIP_MODULE_DIR}/config/nrfconnect/chip-module/generate_factory_data_sysbuild.cmake)
-    nrfconnect_generate_factory_data()
-  endif()
-
   # Sign extra DFU images added via dfu_extra_add_binary()
   if(SB_CONFIG_MCUBOOT_EXTRA_IMAGES)
     include(${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/image_signing_extra.cmake)
@@ -915,17 +1072,25 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_post_cmake)
   # nRF54H20 uses SDFW-based counters.
   # There is no need to generate a provisioning hex file.
   if(SB_CONFIG_SECURE_BOOT OR (SB_CONFIG_MCUBOOT_HARDWARE_DOWNGRADE_PREVENTION AND NOT
-     SB_CONFIG_SOC_SERIES_NRF54HX))
+     SB_CONFIG_SOC_SERIES_NRF54H))
     include_provision_hex()
   endif()
 
-  if(SB_CONFIG_SECURE_BOOT_GENERATE_DEFAULT_KMU_KEYFILE OR SB_CONFIG_MCUBOOT_GENERATE_DEFAULT_KMU_KEYFILE)
+  if(SB_CONFIG_SECURE_BOOT_GENERATE_DEFAULT_KMU_KEYFILE OR
+     SB_CONFIG_MCUBOOT_GENERATE_DEFAULT_KEY_FILE
+  )
     include(${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/generate_default_keyfile.cmake)
   endif()
 
-  if(SB_CONFIG_MATTER_OTA)
-    include(${ZEPHYR_CONNECTEDHOMEIP_MODULE_DIR}/config/zephyr/ota-image_sysbuild.cmake)
-    if(SB_CONFIG_DFU_MULTI_IMAGE_PACKAGE_BUILD)
+  # Matter related configurations
+  if(SB_CONFIG_ZEPHYR_CONNECTEDHOMEIP_MODULE AND SB_CONFIG_MATTER)
+    if(SB_CONFIG_MATTER_FACTORY_DATA_GENERATE)
+      include(${ZEPHYR_CONNECTEDHOMEIP_MODULE_DIR}/config/nrfconnect/chip-module/generate_factory_data.cmake)
+      nrfconnect_generate_factory_data()
+    endif()
+
+    if(SB_CONFIG_MATTER_OTA AND SB_CONFIG_DFU_MULTI_IMAGE_PACKAGE_BUILD)
+      include(${ZEPHYR_CONNECTEDHOMEIP_MODULE_DIR}/config/zephyr/ota-image_sysbuild.cmake)
       chip_ota_image(chip-ota-image
         INPUT_FILES ${CMAKE_BINARY_DIR}/dfu_multi_image.bin
         OUTPUT_FILE ${CMAKE_BINARY_DIR}/${SB_CONFIG_MATTER_OTA_IMAGE_FILE_NAME}
@@ -945,8 +1110,17 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_post_cmake)
     include(${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/mcuboot_nrf54h20.cmake)
   endif()
 
+  if(SB_CONFIG_FIRMWARE_LOADER_UPDATE)
+    include(${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/image_signing_installer.cmake)
+  endif()
+
   if(SB_CONFIG_BOOTLOADER_MCUBOOT AND SB_CONFIG_MCUBOOT_MANIFEST_UPDATES)
     include(${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/mcuboot_manifest.cmake)
+  endif()
+
+  if(SB_CONFIG_NCS_MCUBOOT_LOAD_PERIPHCONF)
+    include(${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/ironside_se_tlv.cmake)
+    ironside_se_tlv_conf_post_cmake()
   endif()
 
   if(SB_CONFIG_DFU_ZIP)
@@ -1003,11 +1177,6 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_post_cmake)
       get_property(PM_MCUBOOT_SECONDARY_SIZE TARGET partition_manager PROPERTY PM_MCUBOOT_SECONDARY_SIZE)
     endif()
 
-    # If the network core image is enabled on nRF53, ensure it is flashed before the main application
-    if(SB_CONFIG_SUPPORT_NETCORE AND NOT SB_CONFIG_NETCORE_NONE)
-      sysbuild_add_dependencies(FLASH ${DEFAULT_IMAGE} ${SB_CONFIG_NETCORE_IMAGE_NAME})
-    endif()
-
     if(SB_CONFIG_QSPI_XIP_SPLIT_IMAGE AND SB_CONFIG_SOC_NRF52840)
       # Emit a warning to the user to not relocate interrupts as this can brick nRF52840 devices
       message(WARNING "
@@ -1020,6 +1189,22 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_post_cmake)
       ")
     endif()
   endif()
+
+  # If the network core image is enabled on nRF53, ensure it is flashed before the main application
+  if(SB_CONFIG_SUPPORT_NETCORE AND NOT SB_CONFIG_NETCORE_NONE)
+    sysbuild_add_dependencies(FLASH ${DEFAULT_IMAGE} ${SB_CONFIG_NETCORE_IMAGE_NAME})
+
+    if(SB_CONFIG_SECURE_BOOT_NETCORE)
+      # Also ensure b0n is flashed before the network core image
+      sysbuild_add_dependencies(FLASH ${SB_CONFIG_NETCORE_IMAGE_NAME} b0n)
+    endif()
+  endif()
+
+  if(SB_CONFIG_SECURE_BOOT_APPCORE AND NOT SB_CONFIG_PARTITION_MANAGER)
+    sysbuild_add_dependencies(FLASH ${DEFAULT_IMAGE} b0)
+    sysbuild_add_dependencies(FLASH app_provision b0)
+  endif()
+
   foreach(image ${IMAGES})
     configure_cache(IMAGE ${image})
   endforeach()
@@ -1030,7 +1215,7 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_post_cmake)
   ExternalProject_Get_Property(${DEFAULT_IMAGE} BINARY_DIR)
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${BINARY_DIR}/zephyr/.config)
 
-  if(NCS_SYSBUILD_PARTITION_MANAGER)
+  if(SB_CONFIG_PARTITION_MANAGER)
     if(SB_CONFIG_SECURE_BOOT AND SB_CONFIG_SECURE_BOOT_APPCORE AND SB_CONFIG_BOOTLOADER_MCUBOOT)
       ExternalProject_Get_Property(mcuboot BINARY_DIR)
       set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${BINARY_DIR}/zephyr/.config)
@@ -1043,14 +1228,20 @@ function(${SYSBUILD_CURRENT_MODULE_NAME}_post_cmake)
     endif()
   endif()
 
-  if(SB_CONFIG_SOC_NRF54LS05B_ENGA AND SB_CONFIG_PARTITION_MANAGER)
+  if(SB_CONFIG_SOC_NRF54LS05B AND SB_CONFIG_PARTITION_MANAGER)
     message(WARNING "nrf54ls05 needs to move away from partition manager, usage of PM is temporary")
   endif()
-endfunction(${SYSBUILD_CURRENT_MODULE_NAME}_post_cmake)
 
-# Enable use of partition manager with sysbuild.
-# Consider if this shoulc come through Sysbuild Kconfig flag.
-set(NCS_SYSBUILD_PARTITION_MANAGER TRUE)
+  if(SB_CONFIG_PARTITION_MANAGER)
+    message(WARNING "
+    -----------------------------------------------------------------------------------
+    --- WARNING: SB_CONFIG_PARTITION_MANAGER is enabled, partition manager has been ---
+    --- deprecated and boards should be updated to use DTS-based partitioning, see  ---
+    --- the migration guide for more details on this.                               ---
+    -----------------------------------------------------------------------------------
+    ")
+  endif()
+endfunction(${SYSBUILD_CURRENT_MODULE_NAME}_post_cmake)
 
 list(APPEND CMAKE_MODULE_PATH ${ZEPHYR_NRF_MODULE_DIR}/cmake/sysbuild/modules)
 include(ncs_sysbuild_extensions)
@@ -1063,5 +1254,10 @@ include(${CMAKE_CURRENT_LIST_DIR}/radio_loader.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/secureboot.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/mcuboot.cmake)
 include(${CMAKE_CURRENT_LIST_DIR}/firmware_loader_radio.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/firmware_loader_installer.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/nrf70.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/dfu_extra_images.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/bt_fast_pair.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/matter.cmake)
 
 store_ncs_vars()

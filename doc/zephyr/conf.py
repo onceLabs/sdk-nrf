@@ -1,5 +1,5 @@
 #
-# Copyright (c) 2025 Nordic Semiconductor
+# Copyright (c) 2026 Nordic Semiconductor
 #
 # SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 #
@@ -59,6 +59,8 @@ html_theme_options = {
     "docset": "zephyr",
     "docsets": utils.ALL_DOCSETS,
     "subtitle": "nRF Connect SDK",
+    "collapse_navigation": False,
+    "logo_url": "https://docs.nordicsemi.com/"
 }
 
 # Options for intersphinx ------------------------------------------------------
@@ -100,6 +102,9 @@ warnings_filter_silent = True
 
 kconfig_generate_db = False
 
+# -- Options for zephyr.domain -------------------------------------------------
+zephyr_hw_features_vendor_filter = ["nordic"]
+
 # -- Options for zephyr.gh_utils -----------------------------------------------
 
 gh_link_version = "main" if version.endswith("99") else f"v{version}"
@@ -112,4 +117,5 @@ def setup(app):
     app.add_css_file("css/zephyr.css")
 
     utils.add_google_analytics(app, html_theme_options)
+    utils.add_kapa_search(app)
     utils.add_announcement_banner(html_theme_options)

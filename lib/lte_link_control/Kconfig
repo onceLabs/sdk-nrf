@@ -4,9 +4,6 @@
 # SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
 #
 
-# Note: the naming of the Kconfig options is inconsistent in this file as a result of gradual
-# development. It will be fixed in a future version.
-
 menuconfig LTE_LINK_CONTROL
 	bool "LTE link control library"
 	select AT_PARSER
@@ -39,7 +36,6 @@ config LTE_LC_CONNECTION_STATUS_MODULE
 
 config LTE_LC_MODEM_EVENTS_MODULE
 	bool "Modem events module"
-	default y
 
 config LTE_LC_SYSTEM_MODE_MODULE
 	bool "System mode module"
@@ -114,16 +110,28 @@ config LTE_SHELL
 config LTE_LOCK_BANDS
 	bool "LTE band lock"
 	help
-	  Enable LTE band lock. Bands not enabled in LTE_LOCK_BAND_MASK
-	  are not used when this setting is enabled.
+	  Enable LTE band lock. Only configured bands are used when this setting is enabled.
+	  The allowed bands can be configured using the CONFIG_LTE_LOCK_BAND_MASK and
+	  CONFIG_LTE_LOCK_BAND_LIST options. If both are configured, the bands are combined
+	  from both options.
 
 if LTE_LOCK_BANDS
+
 config LTE_LOCK_BAND_MASK
 	string "LTE band lock mask bit string"
-	default "10000001000000001100"
 	help
-	  Bit string of enabled bands. LSB is band 1. Leading zeroes
-	  can be omitted. The maximum length is 88 characters.
+	  Bit string of enabled bands. LSB is band 1. Leading zeroes can be omitted.
+	  The maximum length is 88 characters, meaning this can be used with band numbers up to 88.
+
+config LTE_LOCK_BAND_LIST
+	string "LTE band list"
+	help
+	  List of enabled bands. Comma-separated list of band numbers.
+	  Can be used with all valid band numbers, including bands over 88.
+	  This is only supported by the following modem firmware:
+	  - mfw_nrf91x1 v2.0.3 or later
+	  - mfw_nrf9151-ntn
+
 endif # LTE_LOCK_BANDS
 
 config LTE_PLMN_SELECTION_OPTIMIZATION
@@ -358,33 +366,27 @@ config LTE_MODE_PREFERENCE_LTE_M
 	bool "LTE-M"
 	depends on LTE_NETWORK_MODE_LTE_M_NBIOT || LTE_NETWORK_MODE_LTE_M_NBIOT_GPS
 	help
-	  LTE-M is preferred over PLMN selection. The modem will prioritize to
-	  use LTE-M and switch over to a PLMN where LTE-M is available whenever
-	  possible.
+	  LTE-M preferred.
 
 config LTE_MODE_PREFERENCE_NBIOT
 	bool "NB-IoT"
 	depends on LTE_NETWORK_MODE_LTE_M_NBIOT || LTE_NETWORK_MODE_LTE_M_NBIOT_GPS
 	help
-	  NB-IoT is preferred over PLMN selection. The modem will prioritize to
-	  use NB-IoT and switch over to a PLMN where NB-IoT is available
-	  whenever possible.
+	  NB-IoT preferred.
 
 config LTE_MODE_PREFERENCE_LTE_M_PLMN_PRIO
 	bool "LTE-M, PLMN prioritized"
 	depends on LTE_NETWORK_MODE_LTE_M_NBIOT || LTE_NETWORK_MODE_LTE_M_NBIOT_GPS
 	help
-	  LTE-M is preferred, but PLMN selection is more important. The modem
-	  will prioritize to stay on home network and switch over to NB-IoT
-	  if LTE-M is not available.
+	  Network selection priorities override system priority, but if the same network or
+	  equal priority networks are found, LTE-M is preferred.
 
 config LTE_MODE_PREFERENCE_NBIOT_PLMN_PRIO
 	bool "NB-IoT, PLMN prioritized"
 	depends on LTE_NETWORK_MODE_LTE_M_NBIOT || LTE_NETWORK_MODE_LTE_M_NBIOT_GPS
 	help
-	  NB-IoT is preferred, but PLMN selection is more important. The modem
-	  will prioritize to stay on home network and switch over to LTE-M
-	  if NB-IoT is not available.
+	  Network selection priorities override system priority, but if the same network or
+	  equal priority networks are found, NB-IoT is preferred.
 
 endchoice
 
@@ -603,7 +605,6 @@ config LTE_LC_PDN_ESM_STRERROR
 endif # LTE_LC_PDN_MODULE
 
 module = LTE_LINK_CONTROL
-module-dep = LOG
 module-str = LTE link control library
 source "$(ZEPHYR_BASE)/subsys/logging/Kconfig.template.log_config"
 

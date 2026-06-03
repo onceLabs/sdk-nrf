@@ -17,9 +17,11 @@
 #include <zephyr/sys/byteorder.h>
 #include <zephyr/sys/util.h>
 #include <stdbool.h>
+#include <stdlib.h>
 #include <zephyr/sys/__assert.h>
 
 #include <sdc.h>
+#include <sdc_asserts.h>
 #include <sdc_soc.h>
 #include <sdc_hci.h>
 #include <sdc_hci_vs.h>
@@ -333,6 +335,23 @@ void sdc_assertion_handler(const char *const file, const uint32_t line)
 }
 
 #else /* !IS_ENABLED(CONFIG_BT_CTLR_ASSERT_HANDLER) */
+
+#if defined(CONFIG_LOG)
+const char *sdc_get_assertion_message(const char *const file, const uint32_t line)
+{
+	uint32_t file_id = atoi(file);
+
+	for (uint32_t i = 0; i < ARRAY_SIZE(sdc_assert_messages); i++) {
+		if (sdc_assert_messages[i].file_id == file_id &&
+		    sdc_assert_messages[i].line == line) {
+			return sdc_assert_messages[i].assert_msg;
+		}
+	}
+
+	return NULL;
+}
+#endif /* CONFIG_LOG */
+
 void sdc_assertion_handler(const char *const file, const uint32_t line)
 {
 	volatile char assert_file_id[11] = { 0 };
@@ -345,6 +364,11 @@ void sdc_assertion_handler(const char *const file, const uint32_t line)
 		(char *)assert_file_id, assert_line);
 #elif defined(CONFIG_LOG)
 	LOG_ERR("SoftDevice Controller ASSERT: %s, %d", (char *)assert_file_id, assert_line);
+	const char *failure_reason_msg =
+		sdc_get_assertion_message((char *)assert_file_id, assert_line);
+	if (failure_reason_msg) {
+		LOG_ERR("ASSERT REASON: %s", failure_reason_msg);
+	}
 	k_oops();
 #elif defined(CONFIG_PRINTK)
 	printk("SoftDevice Controller ASSERT: %s, %d\n", (char *)assert_file_id, assert_line);
@@ -507,10 +531,9 @@ static int data_packet_process(const struct device *dev, uint8_t *hci_buf)
 		return -ENOMEM;
 	}
 
-	LOG_DBG("Data: handle (0x%02x), PB(%01d), BC(%01d), len(%u)", handle,
-	       pb, bc, len);
+	LOG_DBG("Data: handle (0x%02x), PB(%01d), BC(%01d), len(%u)", handle, pb, bc, len);
 
-	net_buf_add_mem(data_buf, &hci_buf[0], len + sizeof(*hdr));
+	mpsl_memcpy(net_buf_add(data_buf, len + sizeof(*hdr)), &hci_buf[0], len + sizeof(*hdr));
 
 	struct hci_driver_data *driver_data = dev->data;
 
@@ -538,7 +561,7 @@ static int iso_data_packet_process(const struct device *dev, uint8_t *hci_buf)
 		return -ENOMEM;
 	}
 
-	net_buf_add_mem(data_buf, &hci_buf[0], len + sizeof(*hdr));
+	mpsl_memcpy(net_buf_add(data_buf, len + sizeof(*hdr)), &hci_buf[0], len + sizeof(*hdr));
 
 	struct hci_driver_data *driver_data = dev->data;
 
@@ -578,10 +601,14 @@ static bool event_packet_is_discardable(const uint8_t *hci_buf)
 		uint8_t subevent = hci_buf[2];
 
 		switch (subevent) {
+#ifdef CONFIG_BT_CTLR_SDC_QOS_CONN_EVENT_REPORT
 		case SDC_HCI_SUBEVENT_VS_QOS_CONN_EVENT_REPORT:
 			return true;
+#endif /* CONFIG_BT_CTLR_SDC_QOS_CONN_EVENT_REPORT */
+#ifdef CONFIG_BT_CTLR_SDC_CONN_ANCHOR_POINT_REPORT
 		case SDC_HCI_SUBEVENT_VS_CONN_ANCHOR_POINT_UPDATE_REPORT:
 			return true;
+#endif /* CONFIG_BT_CTLR_SDC_CONN_ANCHOR_POINT_REPORT */
 		default:
 			return false;
 		}
@@ -639,7 +666,8 @@ static int event_packet_process(const struct device *dev, uint8_t *hci_buf)
 		return -ENOBUFS;
 	}
 
-	net_buf_add_mem(evt_buf, &hci_buf[0], hdr->len + sizeof(*hdr));
+	mpsl_memcpy(net_buf_add(evt_buf, hdr->len + sizeof(*hdr)), &hci_buf[0],
+		    hdr->len + sizeof(*hdr));
 
 	struct hci_driver_data *driver_data = dev->data;
 
@@ -917,7 +945,16 @@ static void configure_supported_features(void)
 	}
 
 	if (IS_ENABLED(CONFIG_BT_CTLR_EXTENDED_FEAT_SET)) {
-		sdc_support_extended_feature_set();
+		if (IS_ENABLED(CONFIG_BT_CENTRAL)) {
+			sdc_support_extended_feature_set_central();
+		}
+		if (IS_ENABLED(CONFIG_BT_PERIPHERAL)) {
+			sdc_support_extended_feature_set_peripheral();
+		}
+	}
+
+	if (IS_ENABLED(CONFIG_BT_CTLR_LE_FLUSHABLE_ACL_DATA)) {
+		sdc_support_flushable_acl_data();
 	}
 
 	if (IS_ENABLED(CONFIG_BT_CTLR_CHANNEL_SOUNDING_TEST)) {
@@ -936,13 +973,23 @@ static void configure_supported_features(void)
 	}
 
 	if (IS_ENABLED(CONFIG_BT_CTLR_SDC_CS_ROLE_INITIATOR_ONLY) ||
-		IS_ENABLED(CONFIG_BT_CTLR_SDC_CS_ROLE_BOTH)) {
-		sdc_support_channel_sounding_initiator_role();
+	    IS_ENABLED(CONFIG_BT_CTLR_SDC_CS_ROLE_BOTH)) {
+		if (IS_ENABLED(CONFIG_BT_CENTRAL)) {
+			sdc_support_channel_sounding_initiator_role_central();
+		}
+		if (IS_ENABLED(CONFIG_BT_PERIPHERAL)) {
+			sdc_support_channel_sounding_initiator_role_peripheral();
+		}
 	}
 
 	if (IS_ENABLED(CONFIG_BT_CTLR_SDC_CS_ROLE_REFLECTOR_ONLY) ||
-		IS_ENABLED(CONFIG_BT_CTLR_SDC_CS_ROLE_BOTH)) {
-		sdc_support_channel_sounding_reflector_role();
+	    IS_ENABLED(CONFIG_BT_CTLR_SDC_CS_ROLE_BOTH)) {
+		if (IS_ENABLED(CONFIG_BT_CENTRAL)) {
+			sdc_support_channel_sounding_reflector_role_central();
+		}
+		if (IS_ENABLED(CONFIG_BT_PERIPHERAL)) {
+			sdc_support_channel_sounding_reflector_role_peripheral();
+		}
 	}
 
 	if (IS_ENABLED(CONFIG_BT_CTLR_SDC_LE_POWER_CLASS_1)) {
@@ -951,6 +998,10 @@ static void configure_supported_features(void)
 
 	if (IS_ENABLED(CONFIG_BT_CTLR_PRIVACY)) {
 		sdc_support_le_privacy();
+	}
+
+	if (IS_ENABLED(CONFIG_BT_CTLR_DTM)) {
+		sdc_support_direct_test_mode();
 	}
 }
 
@@ -1347,6 +1398,19 @@ static int hci_driver_open(const struct device *dev, bt_hci_recv_t recv_func)
 			CONFIG_BT_CTLR_SDC_CS_T_PM_LEN_DEFAULT
 	};
 	err = sdc_hci_cmd_vs_cs_params_set(&cs_params_set_t_pm_length);
+	if (err) {
+		MULTITHREADING_LOCK_RELEASE();
+		return -ENOTSUP;
+	}
+#endif /* CONFIG_BT_CTLR_CHANNEL_SOUNDING */
+
+#if defined(CONFIG_BT_CTLR_CHANNEL_SOUNDING)
+	sdc_hci_cmd_vs_cs_params_set_t cs_params_set_board_distance_offset = {
+		.cs_param_type = SDC_HCI_VS_CS_PARAM_TYPE_CS_BOARD_DISTANCE_OFFSET_SET,
+		.cs_param_data.cs_board_distance_offset_params.cs_board_distance_offset_cm =
+			CONFIG_BT_CTLR_SDC_CS_BOARD_DISTANCE_OFFSET,
+	};
+	err = sdc_hci_cmd_vs_cs_params_set(&cs_params_set_board_distance_offset);
 	if (err) {
 		MULTITHREADING_LOCK_RELEASE();
 		return -ENOTSUP;

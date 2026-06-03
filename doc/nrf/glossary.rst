@@ -195,8 +195,8 @@ Glossary
       In the |NCS|, this term is used in the context of `ARM TrustZone`_ and :ref:`app_boards_spe_nspe` (:term:`Non-Secure Processing Environment (NSPE)` and :term:`Secure Processing Environment (SPE)`).
 
    CRACEN
-      A hardware crypto accelerator within nRF54L Series devices, and the name of the :term:`cryptographic driver <Cryptographic driver>` in the |NCS|.
-      For more information, see :ref:`ug_nrf54l_crypto_kmu_cracen_peripherals` on the :ref:`ug_nrf54l_cryptography` page.
+      A hardware crypto accelerator within most of the nRF54L Series devices, and the name of the :term:`cryptographic driver <Cryptographic driver>` in the |NCS|.
+      For more information, see :ref:`ug_kmu_guides_cracen_overview`.
 
    Cryptographic driver
       A specialized component that implements specific cryptographic algorithms or provides access to hardware accelerators.
@@ -452,6 +452,10 @@ Glossary
    Just In Time Provisioning (JITP)
       A device is provisioned when it first tries to connect to the IoT broker and presents its device certificate.
       Before the first communication, the device is not known to the broker and is not stored in the fleet registry.
+
+      .. note::
+           JITP is deprecated.
+           Refer to `nRF Cloud Utils`_ for onboarding.
 
    Kconfig file
       A configuration file for a module or a sample, written in the :term:`Kconfig language` syntax.
@@ -751,7 +755,7 @@ Glossary
       The process of securely generating and storing credentials in a device, then uploading a device ID and device certificate to a cloud account so that the device is ready to connect to the cloud.
 
    Predicted GPS (P-GPS)
-      A form of assistance provided to devices trying to obtain a :term:`Global Navigation Satellite System (GNSS)` fix, where the device can download up to two weeks of predicted satellite Ephemerides data.
+      A form of assistance provided to devices trying to obtain a :term:`Global Navigation Satellite System (GNSS)` fix, where the device can download predicted satellite Ephemerides data for several days into the future.
       It enables devices to determine the exact orbital location of the satellite without connecting to the network every two hours with a trade-off of reduced accuracy of the calculated position over time.
       It is available through :term:`nRF Cloud`.
 

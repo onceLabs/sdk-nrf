@@ -78,7 +78,7 @@ Added the following features as experimental:
 
   * All standard SoC peripherals are supported.
   * Device Firmware Update (DFU) and bootloader support.
-  * :ref:`PSA Crypto APIs (HW accelerated) <ug_nrf54l_cryptography>` for cryptographic operations and key storage.
+  * :ref:`PSA Crypto APIs (HW accelerated) <ug_crypto_kmu_psa_key_programming_model>` for cryptographic operations and key storage.
   * Trusted Firmware-M providing secure processing environment.
   * Out-of-the-box support across many standard SDK samples.
 
@@ -270,9 +270,9 @@ Security
   * The :ref:`security_index` page with a table that lists the versions of security components implemented in the |NCS|.
   * The Trusted storage in the |NCS| page is now renamed to :ref:`secure_storage_in_ncs` and has been updated with new information about the secure storage configuration in the |NCS|.
   * The :ref:`ug_crypto_supported_features` page with the missing entries for the HMAC key type (:kconfig:option:`CONFIG_PSA_WANT_KEY_TYPE_HMAC`).
-  * The :ref:`ug_nrf54l_crypto_kmu_supported_key_types` section specific for the nRF54L Series devices to list the supported algorithms for each key type.
-  * The :ref:`ug_nrf54l_developing_provision_kmu` page with more detailed information about requirements for KMU provisioning and steps for provisioning KMU for development and production.
-    This also led to some updates to the :ref:`ug_nrf54l_crypto_kmu_storing_keys` section on the :ref:`ug_nrf54l_cryptography` page.
+  * The :ref:`ug_kmu_guides_supported_key_types` section specific for the nRF54L Series devices to list the supported algorithms for each key type.
+  * The :ref:`ug_kmu_guides` page with more detailed information about requirements for KMU provisioning and steps for provisioning KMU for development and production.
+    This also led to some updates to the :ref:`ug_kmu_guides_kmu_storing_keys` section on the :ref:`ug_crypto_kmu_psa_key_programming_model` page.
 
 * Removed:
 
@@ -286,7 +286,7 @@ Mbed TLS
 * Updated to version 3.6.5.
 
 Trusted Firmware-M
-==================
+------------------
 
 * Updated:
 
@@ -459,9 +459,9 @@ nRF5340 Audio
   * A way to store servers in RAM on the unicast client (gateway) side.
     The storage does a compare on server address to match multiple servers in a unicast group.
     This means that if another device appears with the same address, it is treated as the same server.
-  * Experimental support for stereo in :ref:`unicast server application<nrf53_audio_unicast_server_app_configuration_stereo>`.
+  * Experimental support for stereo in :ref:`unicast server application<nrf_audio_unicast_server_app_configuration_stereo>`.
   * The :ref:`Audio application API documentation <audio_api>` page.
-  * The :ref:`nrf53_audio_app_config_audio_app_options` page.
+  * The :ref:`nrf_audio_app_config_audio_app_options` page.
   * The API documentation in the header files listed on the :ref:`audio_api` page.
   * Ability to connect by address as a unicast client.
 
@@ -471,13 +471,13 @@ nRF5340 Audio
   * The unicast client (gateway) application now checks if a server has a resolvable address.
     If this has not been resolved, the discovery process starts in the identity resolved callback.
   * The power measurements to be disabled by default in the default debug versions of the applications.
-    To enable power measurements, see :ref:`nrf53_audio_app_configuration_power_measurements`.
+    To enable power measurements, see :ref:`nrf_audio_app_configuration_power_measurements`.
   * The audio application targeting the :zephyr:board:`nrf5340dk` to use pins **P1.5** to **P1.9** for the I2S interface instead of **P0.13** to **P0.17**.
     This change avoids conflicts with the onboard peripherals on the nRF5340 DK.
-  * The documentation pages with information about the :ref:`SD card playback module <nrf53_audio_app_overview_architecture_sd_card_playback>` and :ref:`how to enable it <nrf53_audio_app_configuration_sd_card_playback>`.
+  * The documentation pages with information about the :ref:`SD card playback module <nrf_audio_app_overview_architecture_sd_card_playback>` and :ref:`how to enable it <nrf_audio_app_configuration_sd_card_playback>`.
   * The API documentation in the header files listed on the :ref:`audio_api` page.
 
-* Removed the LC3 QDID from the :ref:`nrf53_audio_feature_support` page.
+* Removed the LC3 QDID from the :ref:`nrf_audio_feature_support` page.
   The QDID is now listed in the `nRF5340 Bluetooth DNs and QDIDs Compatibility Matrix`_.
 
 nRF Desktop
@@ -784,7 +784,7 @@ Cellular samples
     Use the sample from `Serial Modem`_ instead.
   * The deprecated LTE Sensor Gateway sample.
 
-* :ref:`nrf_cloud_rest_cell_location` sample:
+* Cellular: nRF Cloud REST cellular location sample:
 
   * Added runtime setting of the log level for the nRF Cloud logging feature.
 
@@ -796,17 +796,17 @@ Cellular samples
     * Support for NTN NB-IoT to the ``link sysmode`` and ``link edrx`` commands.
     * Support for Non-Terrestrial Network (NTN) helper functionality using the ``ntn`` command.
 
-  * Updated the PDN connection management to use the PDN functionality in the :ref:`lte_lc_readme` library instead of the :ref:`pdn_readme` library.
+  * Updated the PDN connection management to use the PDN functionality in the :ref:`lte_lc_readme` library instead of the PDN library.
 
 * :ref:`pdn_sample` sample:
 
-  * Updated the PDN functionality to use the PDN management in the :ref:`lte_lc_readme` library instead of the :ref:`pdn_readme` library.
+  * Updated the PDN functionality to use the PDN management in the :ref:`lte_lc_readme` library instead of the PDN library.
 
 * :ref:`gnss_sample` sample:
 
   * Added TLS support for connection to the SUPL server.
 
-* :ref:`nrf_cloud_multi_service` sample:
+* nRF Cloud multi-service sample:
 
   * Fixed an issue where sporadically the application would get stuck waiting for the device to connect to the Internet, caused by an incorrect :ref:`Connection Manager <zephyr:conn_mgr_overview>` initialization.
   * Deprecated the sample.
@@ -816,7 +816,7 @@ Cryptography samples
 
 * Added:
 
-  * Support for the ``nrf54lv10dk/nrf54lv10a/cpuapp`` and ``nrf54lv10dk/nrf54lv10a/cpuapp/ns`` board targets to all samples (except :ref:`crypto_test`).
+  * Support for the ``nrf54lv10dk/nrf54lv10a/cpuapp`` and ``nrf54lv10dk/nrf54lv10a/cpuapp/ns`` board targets to all samples (except Cryptography tests).
   * Support for the ``nrf54h20dk/nrf54h20/cpuapp`` board target to the :ref:`crypto_persistent_key` sample, demonstrating use of Internal Trusted Storage (ITS) on the nRF54H20 DK.
   * Support for the ``nrf54lm20dk/nrf54lm20a/cpuapp/ns`` board target in all supported cryptography samples.
   * Support for the ``nrf54lm20dk/nrf54lm20a/cpuapp`` board target in the following samples:
@@ -1001,7 +1001,7 @@ Binary libraries
 
   * Updated the glue layer to manage PDN connections using the PDN management functionality in the :ref:`lte_lc_readme` library when the :kconfig:option:`CONFIG_LTE_LC_PDN_MODULE` Kconfig option is enabled, or direct AT commands otherwise.
 
-  * Removed the dependency on the deprecated :ref:`pdn_readme` library.
+  * Removed the dependency on the deprecated PDN library.
 
 Bluetooth libraries and services
 --------------------------------
@@ -1064,7 +1064,7 @@ Modem libraries
   * Added the :c:func:`nrf_modem_lib_trace_peek_at` function to the :c:struct:`nrf_modem_lib_trace_backend` interface to peek trace data at a byte offset without consuming it.
     Support for this API has been added to the flash trace backend.
 
-  * Updated the PDN functionality to use the PDN management in the :ref:`lte_lc_readme` library instead of the :ref:`pdn_readme` library.
+  * Updated the PDN functionality to use the PDN management in the :ref:`lte_lc_readme` library instead of the PDN library.
 
   * Removed the deprecated ``CONFIG_NRF_MODEM_LIB_TRACE_BACKEND_UART_ZEPHYR`` Kconfig option.
 
@@ -1072,7 +1072,7 @@ Modem libraries
 
   * Fixed an issue where an unquoted string parameter in the middle of a response would not be parsed correctly.
 
-* :ref:`pdn_readme`:
+* PDN library:
 
   * Deprecated the library.
     Use the PDN management functionality in the :ref:`lte_lc_readme` library instead.
@@ -1089,7 +1089,7 @@ Libraries for networking
 
   * :ref:`lib_aws_fota`
   * :ref:`lib_fota_download`
-  * :ref:`lib_ftp_client`
+  * FTP client
 
 * Removed the Download client library.
   Use the :ref:`lib_downloader` library instead.
@@ -1110,7 +1110,7 @@ Libraries for networking
 
   * Fixed multiple bugs and enhanced error handling.
 
-* :ref:`lib_nrf_cloud_rest` library:
+* nRF Cloud REST library:
 
   * Deprecated the library.
     Use the :ref:`lib_nrf_cloud_coap` library instead.
@@ -1119,7 +1119,7 @@ Libraries for networking
 
   * Fixed occasional message truncation notifying that the download is complete.
 
-* :ref:`lib_nrf_cloud_log` library:
+* nRF Cloud Logging library library:
 
   * Updated by adding a missing CONFIG prefix.
 
@@ -1185,7 +1185,7 @@ Memfault integration
     Previously, this option had no default value.
   * Simplified the options for ``CONFIG_MEMFAULT_NCS_DEVICE_ID_*``, which sets the Memfault Device Serial. The default is now :kconfig:option:`CONFIG_MEMFAULT_NCS_DEVICE_ID_HW_ID`, which uses the :ref:`lib_hw_id` library to provide a unique device ID.
     See the `Migration guide for nRF Connect SDK v3.2.0`_ for more information.
-  * The LTE-related integration to obtain PDN information and events through the PDN management functionality in the :ref:`lte_lc_readme` library instead of the :ref:`pdn_readme` library.
+  * The LTE-related integration to obtain PDN information and events through the PDN management functionality in the :ref:`lte_lc_readme` library instead of the PDN library.
 
 * Removed a metric for tracking the unused stack of the Bluetooth TX thread (``ncs_bt_tx_unused_stack``).
   This thread has been removed in Zephyr v3.7.0.

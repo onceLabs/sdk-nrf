@@ -23,7 +23,7 @@ The sample supports the following development kits:
 
 .. include:: /includes/tfm.txt
 
-If the NFC_OOB_PAIRING feature is enabled, the sample requires a smartphone or a tablet with Android v8.0.0 or newer.
+If the NFC OOB pairing feature (:option:`CONFIG_SAMPLE_NFC_OOB_PAIRING`) is enabled, the sample requires a smartphone or a tablet with Android v8.0.0 or newer.
 
 Overview
 ********
@@ -37,7 +37,7 @@ This sample exposes the HID GATT Service.
 It uses a report map for a generic keyboard.
 
 LE Secure Out-of-Band pairing with NFC is enabled by default in this sample.
-You can disable this feature by clearing the `NFC_OOB_PAIRING` flag in the application configuration.
+You can disable this feature by clearing the :option:`CONFIG_SAMPLE_NFC_OOB_PAIRING` flag in the application configuration.
 The following paragraphs describe the application behavior when NFC pairing is enabled.
 
 When the application starts, it initializes and starts the NFCT peripheral that is used for pairing.
@@ -88,7 +88,7 @@ User interface
       LED 3:
          Indicates if Caps Lock is enabled.
 
-      If the `NFC_OOB_PAIRING` feature is enabled:
+      If the NFC OOB pairing feature (:option:`CONFIG_SAMPLE_NFC_OOB_PAIRING`) is enabled:
 
       Button 4:
          Starts advertising.
@@ -117,7 +117,7 @@ User interface
       LED 2:
          Indicates if Caps Lock is enabled.
 
-      If the `NFC_OOB_PAIRING` feature is enabled:
+      If the NFC OOB pairing feature (:option:`CONFIG_SAMPLE_NFC_OOB_PAIRING`) is enabled:
 
       Button 3:
          Starts advertising.
@@ -129,6 +129,26 @@ Configuration
 *************
 
 |config|
+
+Configuration options
+=====================
+
+The following sample-specific Kconfig options are used in this sample (defined in :file:`samples/bluetooth/peripheral_hids_keyboard/Kconfig`):
+
+.. options-from-kconfig::
+   :show-type:
+
+.. peripheral_hids_hid_sci_start
+
+HID Shorter Connection Intervals (SCI)
+--------------------------------------
+
+If you build the sample with ``-DFILE_SUFFIX=hid_sci``, support for HID Shorter Connection Intervals (SCI) is enabled.
+This feature allows the device to enter a specific HID SCI mode when requested by the central.
+The HID SCI modes are sets of connection parameters that you can use to optimize the connection for a specific use case.
+For example, the FAST mode is used to achieve the shortest connection intervals, allowing for minimum latency and maximum throughput.
+
+.. peripheral_hids_hid_sci_end
 
 Setup
 =====
@@ -146,7 +166,7 @@ Building and running
 
 .. include:: /includes/ipc_radio_conf.txt
 
-.. include:: /includes/nRF54H20_erase_UICR.txt
+To build the sample with HID SCI support, use ``-DFILE_SUFFIX=hid_sci``.
 
 Testing
 =======
@@ -359,10 +379,10 @@ Dependencies
 This sample uses the following |NCS| libraries:
 
 * :ref:`hids_readme`
-* :ref:`nfc_ndef` (if the `NFC_OOB_PAIRING` option is enabled)
-* :ref:`nfc_ndef_le_oob` (if the `NFC_OOB_PAIRING` option is enabled)
+* :ref:`nfc_ndef` (if the :option:`CONFIG_SAMPLE_NFC_OOB_PAIRING` option is enabled)
+* :ref:`nfc_ndef_le_oob` (if the :option:`CONFIG_SAMPLE_NFC_OOB_PAIRING` option is enabled)
 
-When the `NFC_OOB_PAIRING` feature is enabled, it also uses the Type 2 Tag library from `sdk-nrfxlib`_:
+When the NFC OOB pairing feature (:option:`CONFIG_SAMPLE_NFC_OOB_PAIRING`) is enabled, it also uses the Type 2 Tag library from `sdk-nrfxlib`_:
 
 * :ref:`nrfxlib:nfc_api_type2`
 * :ref:`dk_buttons_and_leds_readme`

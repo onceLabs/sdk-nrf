@@ -45,6 +45,24 @@ If any boot reports are detected, the behavior depends on if they are boot mouse
       * If a boot mouse report is detected, the sample subscribes to it.
       * If a boot keyboard report is detected, the sample subscribes to its input report, and the sample functionality of changing the CAPSLOCK LED is enabled (**Button 0** and **Button 2**).
 
+Continuous report receiving
+===========================
+
+The continuous report receiving feature is enabled by default.
+You can toggle it off using the :option:`CONFIG_SAMPLE_BT_CENTRAL_HIDS_CONTINUOUS_REPORT_RX` Kconfig option.
+
+If the connected device sends GATT notifications with HID input reports fast enough, the sample automatically enters the continuous report receiving mode.
+
+In that mode, the sample stops printing every notification payload on the UART.
+It prints a short summary every :option:`CONFIG_SAMPLE_BT_CENTRAL_HIDS_CONTINUOUS_REPORT_RX_STATS_RATE` reports, allowing you to assess the quality of the communication.
+
+* Enter - After each group of 10 reports, if their time span is shorter than one second, the continuous mode turns on.
+* Exit - If no report is received for 500 milliseconds, the continuous mode turns off and per-notification logging resumes.
+
+To test the continuous report receiving feature, run the :ref:`peripheral_hids_mouse` sample with the :option:`CONFIG_SAMPLE_BT_HIDS_CONTINUOUS_REPORT_SENDING` Kconfig option enabled.
+After pairing, hold one of the buttons on the DK that is running the :ref:`peripheral_hids_mouse` for more than two seconds to enter the continuous report sending mode.
+The central will then automatically enter the continuous report receiving mode.
+
 User interface
 **************
 
@@ -69,6 +87,18 @@ User interface
          This function is available only if the connected HID has boot keyboard reports.
          It always writes CAPSLOCK information to the boot report, even if Report Protocol Mode is selected.
 
+      Button 4:
+        Switch to the "Alternative button functions" mode.
+        In this mode, the buttons have different functionalities than in the normal mode.
+        The available functionalities depend on the sample configuration and are printed in the terminal window after button press.
+
+        Currently, the following functionalities are available:
+
+        * **Button 1**: Resume scanning.
+        * **Button 2**: Request the next HID SCI mode.
+          Only available if :kconfig:option:`CONFIG_BT_HOGP_SCI` is enabled.
+        * **Button 4**: Exit the "Alternative button functions" mode.
+
    .. group-tab:: nRF54 DKs
 
       Button 0:
@@ -88,13 +118,39 @@ User interface
          This function is available only if the connected HID has boot keyboard reports.
          It always writes CAPSLOCK information to the boot report, even if Report Protocol Mode is selected.
 
+      Button 3:
+        Switch to the "Alternative button functions" mode.
+        In this mode, the buttons have different functionalities than in the normal mode.
+        The available functionalities depend on the sample configuration and are printed in the terminal window after button press.
+
+        Currently, the following functionalities are available:
+
+        * **Button 0**: Resume scanning.
+        * **Button 1**: Request the next HID SCI mode.
+          Only available if :kconfig:option:`CONFIG_BT_HOGP_SCI` is enabled.
+        * **Button 3**: Exit the "Alternative button functions" mode.
+
+
+Configuration
+*************
+
+|config|
+
+Configuration options
+=====================
+
+The following sample-specific Kconfig options are used in this sample (defined in :file:`samples/bluetooth/central_hids/Kconfig`):
+
+.. options-from-kconfig::
+   :show-type:
+
 Building and Running
 ********************
 .. |sample path| replace:: :file:`samples/bluetooth/central_hids`
 
 .. include:: /includes/build_and_run_ns.txt
 
-.. include:: /includes/nRF54H20_erase_UICR.txt
+To build the sample with HID SCI support, use ``-DFILE_SUFFIX=hid_sci``
 
 Testing
 =======
@@ -112,6 +168,7 @@ Testing with another development kit
       1. |connect_terminal_specific|
       #. Reset the kit.
       #. Program the other kit with the :ref:`peripheral_hids_keyboard` sample and reset it.
+      #. If you see "NFC configuration done" on the peripheral kit, press **Button 4** on the peripheral kit to make it start advertising.
       #. When connected, press **Button 1** on both devices to confirm the passkey value used for bonding, or press **Button 2** to reject it.
       #. Wait until the HIDS keyboard is detected by the central.
          All detected descriptors are listed.
@@ -155,6 +212,7 @@ Testing with another development kit
       1. |connect_terminal_specific|
       #. Reset the kit.
       #. Program the other kit with the :ref:`peripheral_hids_keyboard` sample and reset it.
+      #. If you see "NFC configuration done" on the peripheral kit, press **Button 3** on the peripheral kit in order for it to start advertising.
       #. When connected, press **Button 0** on both devices to confirm the passkey value used for bonding, or press **Button 1** to reject it.
       #. Wait until the HIDS keyboard is detected by the central.
          All detected descriptors are listed.
@@ -292,6 +350,57 @@ Testing with Bluetooth Low Energy app
          Change any of the values and note that the kit logs the change.
       #. Press **Button 1** on the kit and observe that the **Protocol Mode** value changes from ``01`` to ``00``.
       #. Press **Button 0** and **Button 2** one after another and observe that the **Boot Keyboard Output Report** value toggles between ``00`` and ``02``.
+
+Testing with HID SCI support
+----------------------------
+
+To test the sample with HID SCI support, both the central and the peripheral you must build with ``-DFILE_SUFFIX=hid_sci``.
+
+.. tabs::
+
+   .. group-tab:: nRF52 and nRF53 DKs
+
+      1. |connect_terminal_specific|
+      #. Reset the kit.
+      #. Program the other kit with the :ref:`peripheral_hids_keyboard` sample and reset it.
+      #. If you see "NFC configuration done" on the peripheral kit, press **Button 4** on the peripheral kit to make it start start advertising.
+      #. When connected, press **Button 1** on both devices to confirm the passkey value used for bonding, or press **Button 2** to reject it.
+      #. Wait until the HIDS keyboard is detected by the central.
+         Check for information similar to the following::
+
+            HIDS is ready to work
+            Subscribe in report id: 1
+            Subscribe in boot keyboard report
+      #. Press **Button 4** on the central kit to enter the "Alternative button functions" mode.
+      #. Press **Button 2** on the central kit and wait for the SCI mode to change to DEFAULT.
+      #. Cycle through the HID SCI modes by pressing **Button 2** on the central kit.
+         The HID SCI mode will change to FAST, LOW POWER, FULL RANGE, and DEFAULT again.
+         You might need to wait a few seconds for the mode to change each time.
+         You will see a message similar to the following::
+
+            SCI mode changed notification received, new mode: <mode_name>
+
+   .. group-tab:: nRF54 DKs
+
+      1. |connect_terminal_specific|
+      #. Reset the kit.
+      #. Program the other kit with the :ref:`peripheral_hids_keyboard` sample and reset it.
+      #. If you see "NFC configuration done" on the peripheral kit, press **Button 3** on the peripheral kit to make it start start advertising.
+      #. When connected, press **Button 0** on both devices to confirm the passkey value used for bonding, or press **Button 1** to reject it.
+      #. Wait until the HIDS keyboard is detected by the central.
+         Check for information similar to the following::
+
+            HIDS is ready to work
+            Subscribe in report id: 1
+            Subscribe in boot keyboard report
+      #. Press **Button 3** on the central kit to enter the "Alternative button functions" mode.
+      #. Press **Button 1** on the central kit and wait for the SCI mode to change to DEFAULT.
+      #. Cycle through the HID SCI modes by pressing **Button 1** on the central kit.
+         The HID SCI mode will change to FAST, LOW POWER, FULL RANGE, and DEFAULT again.
+         You might need to wait a few seconds for the mode to change each time.
+         You will see a message similar to the following::
+
+            SCI mode changed notification received, new mode: <mode_name>
 
 Dependencies
 *************

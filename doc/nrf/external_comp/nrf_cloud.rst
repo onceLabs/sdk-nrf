@@ -38,10 +38,6 @@ You can use the services offered by nRF Cloud in the following scenarios:
 
   The website or application interacts with the `nRF Cloud REST API`_ to display device data and manage it in a customized way.
 
-* Device connected to nRF Cloud over REST.
-
-  The device uses the services by interacting with the `nRF Cloud REST API`_.
-
 * Device connected to a customer cloud service in a suitable manner.
 
   The services can be used from the customer cloud service that communicates over REST to interact with the `nRF Cloud REST API`_ in a proxy configuration.
@@ -71,13 +67,6 @@ nRF Cloud supports a variety of device ID formats:
 
   A device ID generated from one of a selection of hardware IDs.
 
-Nordic development kits such as the nRF9160 DK have a sticker on the back indicating the device's IMEI and PIN.
-They are preprovisioned with just-in-time provisioning (JITP) certificates so they can be added easily to nRF Cloud using the device ID ``nrf-IMEI`` and PIN.
-Device IDs that start with ``nrf-`` are checked against a database of genuine Nordic development kits, Thingy:91, and Thingy:91 X.
-If the device ID (and the accompanying PIN or Hardware ID) is not found in the database, the device cannot connect.
-This means that customers using custom hardware cannot use the ``nrf-`` prefix for their device IDs.
-Choose your own PIN when creating JITP credentials for a custom device.
-
 The `device_credentials_installer.py`_ script uses the device UUID format by default.
 See these command line options to use other device ID formats:
 
@@ -101,7 +90,7 @@ Before running the script, you must install and run firmware on the device that 
 
 If the device already contains certificates, delete the old certificates from the device by adding the ``--delete`` option.
 
-Choosing a protocol: CoAP, MQTT or REST
+Choosing a protocol: CoAP and MQTT
 ***************************************
 
 When choosing a protocol, consider the following:
@@ -112,11 +101,9 @@ When choosing a protocol, consider the following:
 * What are the network data usage requirements for the device?
 * What are the carrier's network settings (NAT timeout, eDRX/PSM) and how will the settings affect device behavior?
 
-MQTT has a higher (data/power) cost to set up a connection than CoAP or REST.
-However, the data size of an MQTT publish event is smaller than a comparable REST transaction.
-The data size of a CoAP transfer can be the smallest of all.
+MQTT has a higher (data/power) cost to set up a connection than CoAP.
+The data size of a CoAP transfer is smaller than in MQTT.
 MQTT may be preferred if a device is able to maintain a connection to the broker and sends/receives data frequently.
-REST may be preferred if a device sends data infrequently or does not need to receive unsolicited data from the cloud.
 CoAP may be preferred if a device sends data infrequently, does not need to receive unsolicited data from the cloud, and must use the least amount of cellular data and the least amount of power.
 
 CoAP overview
@@ -127,15 +114,6 @@ CoAP overview
 * For authentication, the device must send a JSON Web Token (JWT) with the initial connection.
   The JWT is approximately 450 bytes.
 * Each CoAP transaction contains a CoAP header and API-specific payload.
-
-REST overview
-=============
-
-* The device initiates a TLS connection to nRF Cloud.
-* nRF Cloud supports a connection keep-alive/idle time of 60 seconds for REST API sockets.
-* For authentication, the device must send a JSON Web Token (JWT) with each REST transaction.
-  The JWT is approximately 450 bytes, but can be larger depending on the claims.
-* Each REST transaction contains HTTP headers, including the JWT, and any API specific payload.
 
 MQTT overview
 =============
@@ -149,7 +127,7 @@ MQTT overview
 Security
 ********
 
-A device can successfully connect to `nRF Cloud`_ using CoAP or REST if the following requirements are met:
+A device can successfully connect to `nRF Cloud`_ using CoAP if the following requirements are met:
 
 * The device contains a correct x509 CA certificate, and private key.
 * The public key derived from the private key is registered with an nRF Cloud account.
@@ -179,29 +157,11 @@ A device can successfully connect to `nRF Cloud`_ using MQTT if the following re
   * `nRF Cloud Provisioning Service`_
   * `nRF Cloud Auto-onboarding`_
   * `nRF Cloud device claiming`_
-  * :ref:`nrf_cloud_multi_service_provisioning_service`
   * :ref:`lib_nrf_provisioning`
-
-* Just-in-time provisioning (JITP)
-
-  .. note::
-     This option is not supported by CoAP connections.
-
-  Nordic development kits and evaluation platforms are preprovisioned with JITP certificates.
-  To use JITP for custom devices, or to replace the JITP credentials in a device, do the following:
-
-  1. In your nRF Cloud account, enter the device ID in a web form, then download a JSON file containing the CA certificate, device certificate, and private key.
-
-     Alternatively, use the nRF Cloud REST API to do this.
-
-  #. Program the credentials in the JSON file into the device using the `Cellular Monitor app`_.
-
-  The private key is exposed during these steps, and therefore, this is the less secure option.
-  See :ref:`nrf9160_ug_updating_cloud_certificate` for details.
 
 * Preconnect provisioning
 
-  This is supported by CoAP, MQTT, and REST connections.
+  This is supported by CoAP and MQTT connections.
 
   1. Run the `device_credentials_installer.py`_ Python script to create and install credentials on the device:
 
@@ -221,7 +181,7 @@ A device can successfully connect to `nRF Cloud`_ using MQTT if the following re
 |NCS| library support
 *********************
 
-The |NCS| provides the :ref:`lib_nrf_cloud` library, which if enabled, allows you to connect your devices to nRF Cloud and use the update, location, and connectivity services using MQTT or REST.
+The |NCS| provides the :ref:`lib_nrf_cloud` library, which if enabled, allows you to connect your devices to nRF Cloud and use the update, location, and connectivity services using MQTT or CoAP.
 
 For more information on the various services, see the following documentation:
 
@@ -229,8 +189,6 @@ For more information on the various services, see the following documentation:
 * :ref:`lib_nrf_cloud_location`
 * :ref:`lib_nrf_cloud_fota`
 * :ref:`lib_nrf_cloud_pgps`
-* :ref:`lib_nrf_cloud_alert`
-* :ref:`lib_nrf_cloud_log`
 * :ref:`lib_nrf_cloud_coap`
 
 Applications and samples
@@ -238,21 +196,19 @@ Applications and samples
 
 The following sample demonstrates nRF Cloud-specific functionality using CoAP:
 
-* :ref:`nrf_cloud_multi_service`
-* :ref:`modem_shell_application`
+* :ref:`nrf_cloud_coap_device_message`
+* :ref:`nrf_cloud_coap_cell_location`
+* :ref:`nrf_cloud_coap_fota_sample`
 
 The following sample demonstrates nRF Cloud-specific functionality using MQTT:
 
-* :ref:`nrf_cloud_multi_service`
-
-The following samples demonstrate nRF Cloud-specific functionality using REST:
-
-* :ref:`nrf_cloud_rest_fota`
-* :ref:`nrf_cloud_rest_device_message`
-* :ref:`nrf_cloud_rest_cell_location`
+* :ref:`nrf_cloud_mqtt_device_message`
+* :ref:`nrf_cloud_mqtt_cell_location`
+* :ref:`nrf_cloud_mqtt_fota`
 
 Other related samples and applications that use nRF Cloud services:
 
 * :ref:`gnss_sample`
 * :ref:`modem_shell_application`
 * :ref:`location_sample`
+* :ref:`nrf_provisioning_sample`

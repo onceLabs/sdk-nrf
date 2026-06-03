@@ -11,7 +11,7 @@
 #
 # To use:
 #
-#     1. Fill in the PROJECT_TAGS data below.
+#     1. Fill in the release tag data below.
 #
 #     2. Go to your nrf repository clone, and update your workspace
 #        to match the manifest you want to tag:
@@ -20,7 +20,7 @@
 #          git checkout $SDK_NRF_REVISION_YOU_WANT
 #          west update
 #
-#     3. Create tags matching PROJECT_TAGS:
+#     3. Create the configured tags:
 #
 #          ./scripts/tag_west_repos.sh tag-all
 #
@@ -28,32 +28,44 @@
 #
 #          ./scripts/tag_west_repos.sh push-all
 #
+#     5. Create the configured branches:
+#
+#          ./scripts/tag_west_repos.sh branch-all
+#
+#     6. Push those branches to GitHub:
+#
+#          ./scripts/tag_west_repos.sh push-all-branches
+#
 # If you make a mistake and want to delete your local tags before
 # pushing them and starting over, run 'tag_west_repos.sh remove-all'.
 
 # ----------------------------------------------------------------------
 # Configure the tags by editing this section.
 
-declare -A PROJECT_TAGS
 declare -A UPSTREAM_REMOTES
 
-# Set the tag names for all the projects below.
+# Set the release tag once for all the projects below.
 #
-#     - keys are project names in west.yml
-#     - values are the tags you want to make
+#     - RELEASE_TAG_BASE should include the v prefix, e.g. v3.2.0
+#     - RELEASE_TAG_SUFFIX should be empty or something like -rc1
 #
-# nrfx/nRF/srcx repositories: vX.Y.Z(-rcN)
-PROJECT_TAGS[nrfxlib]=""
-PROJECT_TAGS[find-my]=""
-PROJECT_TAGS[matter]=""
-PROJECT_TAGS[nrf-802154]=""
+RELEASE_TAG_BASE=""
+RELEASE_TAG_SUFFIX=""
 
-# OSS repositories: vX.Y.Z-ncsN(-I)(-rcM)
-PROJECT_TAGS[zephyr]=""
-PROJECT_TAGS[mcuboot]=""
-PROJECT_TAGS[trusted-firmware-m]=""
-PROJECT_TAGS[mbedtls]=""
-PROJECT_TAGS[oberon-psa-crypto]=""
+CORE_REPOSITORIES=(
+    nrfxlib
+    find-my
+    matter
+    nrf-802154
+)
+
+OSS_REPOSITORIES=(
+    zephyr
+    mcuboot
+    trusted-firmware-m
+    mbedtls
+    oberon-psa-crypto
+)
 
 # Upstream OSS remotes
 UPSTREAM_REMOTES[zephyr]="https://github.com/zephyrproject-rtos/zephyr"
@@ -81,6 +93,38 @@ has_remote() {
     else
         return 0
     fi
+}
+
+release_tag_names() {
+    if [ -z "$RELEASE_TAG_BASE" ]; then
+        echo "RELEASE_TAG_BASE is empty" 1>&2
+        return 1
+    fi
+
+    core_tag="${RELEASE_TAG_BASE}${RELEASE_TAG_SUFFIX}"
+    oss_tag="ncs-${RELEASE_TAG_BASE}${RELEASE_TAG_SUFFIX}"
+}
+
+branch_name_base() {
+    case "$RELEASE_TAG_BASE" in
+        "")
+            echo "RELEASE_TAG_BASE is empty" 1>&2
+            return 1
+            ;;
+        v*.*.*)
+            echo "${RELEASE_TAG_BASE%.*}"
+            ;;
+        *)
+            echo "RELEASE_TAG_BASE must have format vX.Y.Z" 1>&2
+            return 1
+            ;;
+    esac
+}
+
+release_branch_names() {
+    branch_base=$(branch_name_base) || return 1
+    core_branch="${branch_base}-branch"
+    oss_branch="ncs-${branch_base}-branch"
 }
 
 tag() {
@@ -172,18 +216,89 @@ remove_tag() {
     git -C "$local_path" tag -d "$tagname"
 }
 
+branch() {
+    # Synopsis:
+    #
+    #    branch <project-name> <branch-name>
+    #
+    # Create a branch named <branch-name> in the west.yml project named
+    # <project-name>, at the current manifest-rev.
+
+    project="$1"
+    branchname="$2"
+
+    if [ -z "$project" ] || [ -z "$branchname" ]; then
+	    echo "empty project or branchname" 1>&2
+	    return
+    fi
+
+    hline
+
+    sha=$(west list -f '{sha}' "$project")
+    local_path=$(west list -f '{abspath}' "$project")
+
+    echo "$project": creating branch "$branchname" for "$sha" in "$local_path"
+    git -C "$local_path" branch "$branchname" "$sha" || exit 1
+}
+
+push_branch() {
+    # Synopsis:
+    #
+    #   push_branch <project-name> <branch-name>
+    #
+    # Push the branch named <branch-name> into the remote URL
+    # for the west.yml project named <project-name>.
+
+    project="$1"
+    branchname="$2"
+
+    if [ -z "$project" ] || [ -z "$branchname" ]; then
+	    echo "empty project or branchname" 1>&2
+	    return
+    fi
+
+    hline
+
+    local_path=$(west list -f '{abspath}' "$project")
+    url=$(west list -f '{url}' "$project")
+
+    echo "$project": pushing branch "$branchname" to "$url"
+    git -C "$local_path" push "$url" "$branchname"
+    echo "$project": pushed branch "$url/tree/$branchname"
+}
+
+remove_branch() {
+    # Synopsis:
+    #
+    #   remove_branch <project-name> <branch-name>
+    #
+    # Locally delete the branch named <branch-name> in the
+    # west.yml project named <project-name>
+
+    project="$1"
+    branchname="$2"
+
+    if [ -z "$project" ] || [ -z "$branchname" ]; then
+	    echo "empty project or branchname" 1>&2
+	    return
+    fi
+
+    hline
+
+    local_path=$(west list -f '{abspath}' "$project")
+
+    echo "$project": removing branch "$branchname" in "$local_path"
+
+    git -C "$local_path" branch -D "$branchname"
+}
+
 fetch_oss() {
     # Fetches all OSS repositories remotes
 
     hline
     echo Fetching OSS repositories remotes
 
-    for project in "${!UPSTREAM_REMOTES[@]}"; do
-        if [ -z "${PROJECT_TAGS[$project]}" ]; then
-            echo "Skipping $project (not tagged)"
-            continue
-        fi
-
+    for project in "${OSS_REPOSITORIES[@]}"; do
         if ! has_remote "$project"; then
             echo "Remote not set for $project"
             continue
@@ -196,40 +311,96 @@ fetch_oss() {
 }
 
 tag_all() {
-    # Creates all the tags in the PROJECT_TAGS array.
+    # Creates all configured release tags.
+
+    release_tag_names || exit 1
 
     fetch_oss
 
     hline
     echo Tagging all repositories
 
-    for project in "${!PROJECT_TAGS[@]}"; do
-        if [ -z "${PROJECT_TAGS[$project]}" ]; then
-	    echo "Skipping $project (not tagged)"
-	    continue
-	fi
-        tag "$project" "${PROJECT_TAGS[$project]}"
+    for project in "${CORE_REPOSITORIES[@]}"; do
+        tag "$project" "$core_tag"
+    done
+
+    for project in "${OSS_REPOSITORIES[@]}"; do
+        tag "$project" "$oss_tag"
     done
 }
 
 push_all() {
-    # Pushes all the tags in the PROJECT_TAGS array
-    # to the main nrfconnect repositories on GitHub.
+    # Pushes all configured release tags to the main
+    # nrfconnect repositories on GitHub.
 
-    for project in "${!PROJECT_TAGS[@]}"; do
-        if [ -z "${PROJECT_TAGS[$project]}" ]; then
-	    echo "Skipping $project (not tagged)"
-	    continue
-	fi
-        push_tag "$project" "${PROJECT_TAGS[$project]}"
+    release_tag_names || exit 1
+
+    for project in "${CORE_REPOSITORIES[@]}"; do
+        push_tag "$project" "$core_tag"
+    done
+
+    for project in "${OSS_REPOSITORIES[@]}"; do
+        push_tag "$project" "$oss_tag"
     done
 }
 
 remove_all() {
-    # Removes all the tags in the PROJECT_TAGS array.
+    # Removes all configured release tags.
 
-    for project in "${!PROJECT_TAGS[@]}"; do
-        remove_tag "$project" "${PROJECT_TAGS[$project]}"
+    release_tag_names || exit 1
+
+    for project in "${CORE_REPOSITORIES[@]}"; do
+        remove_tag "$project" "$core_tag"
+    done
+
+    for project in "${OSS_REPOSITORIES[@]}"; do
+        remove_tag "$project" "$oss_tag"
+    done
+}
+
+branch_all() {
+    # Creates all configured release branches.
+
+    release_branch_names || exit 1
+
+    hline
+    echo Branching all repositories
+
+    for project in "${CORE_REPOSITORIES[@]}"; do
+        branch "$project" "$core_branch"
+    done
+
+    for project in "${OSS_REPOSITORIES[@]}"; do
+        branch "$project" "$oss_branch"
+    done
+}
+
+push_all_branches() {
+    # Pushes all configured release branches to the main
+    # nrfconnect repositories on GitHub.
+
+    release_branch_names || exit 1
+
+    for project in "${CORE_REPOSITORIES[@]}"; do
+        push_branch "$project" "$core_branch"
+    done
+
+    for project in "${OSS_REPOSITORIES[@]}"; do
+        push_branch "$project" "$oss_branch"
+    done
+}
+
+remove_all_branches() {
+    # Removes all configured release branches.
+
+    release_branch_names || exit 1
+
+    for project in "${CORE_REPOSITORIES[@]}"; do
+        remove_branch "$project" "$core_branch"
+    done
+
+    for project in "${OSS_REPOSITORIES[@]}"; do
+        remove_branch "$project" "$oss_branch"
     done
 }
 
@@ -250,9 +421,22 @@ case "$command" in
 	# Push tags created by 'tag-all' to the remote.
 	push_all
 	;;
+    branch-all)
+	# Create branches in all the repositories in the local working trees.
+	branch_all
+	;;
+    remove-all-branches)
+	# Remove any branches created by 'branch-all' from local repositories.
+	remove_all_branches
+	;;
+    push-all-branches)
+	# Push branches created by 'branch-all' to the remote.
+	push_all_branches
+	;;
     *)
 	echo unknown or missing command
 	echo example: \'"$SCRIPT" tag-all\'
-	echo all commands: tag-all remove-all push-all
+	echo all commands: tag-all remove-all push-all branch-all remove-all-branches \
+         push-all-branches
 	;;
 esac

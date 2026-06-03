@@ -47,6 +47,9 @@ def test_rtt_logging(dut: DeviceAdapter):
         'nrf5340dk/nrf5340/cpuapp': {
             'device': 'nRF5340_xxAA_APP',
         },
+        'nrf5340dk/nrf5340/cpunet': {
+            'device': 'nRF5340_xxAA_NET',
+        },
         'nrf54l15dk/nrf54l05/cpuapp': {
             'device': 'nRF54L05_M33',
         },
@@ -59,13 +62,32 @@ def test_rtt_logging(dut: DeviceAdapter):
         'nrf54lm20dk/nrf54lm20a/cpuapp': {
             'device': 'NRF54LM20A_M33',
         },
-        'nrf54ls05dk@0.0.0/nrf54ls05b/cpuapp': {
-            'device': 'NRF54LS05B_M33',
+        'nrf54lm20dk/nrf54lm20b/cpuapp': {
+            'device': 'NRF54LM20A_M33',
+        },
+        # Using nRF54L15_M33 as the device because its RAM region closely matches LS05.
+        # This enables automatic SEGGER RTT symbol detection by JLinkRTTLogger.
+        # Update to the official LS05 device name when SEGGER adds support.
+        'nrf54ls05dk/nrf54ls05a/cpuapp': {
+            # 'device': 'NRF54LS05A_M33',
+            'device': 'nRF54L15_M33',
+        },
+        'nrf54ls05dk@0.2.0/nrf54ls05a/cpuapp': {
+            # 'device': 'NRF54LS05A_M33',
+            'device': 'nRF54L15_M33',
+        },
+        'nrf54ls05dk/nrf54ls05b/cpuapp': {
+            # 'device': 'NRF54LS05B_M33',
+            'device': 'nRF54L15_M33',
+        },
+        'nrf54ls05dk@0.2.0/nrf54ls05b/cpuapp': {
+            # 'device': 'NRF54LS05B_M33',
+            'device': 'nRF54L15_M33',
         },
         'nrf54lv10dk/nrf54lv10a/cpuapp': {
             'device': 'NRF54LV10A_M33',
         },
-        'nrf54lv10dk@0.2.0/nrf54lv10a/cpuapp': {
+        'nrf54lc10dk@0.8.0/nrf54lc10a/cpuapp': {
             'device': 'NRF54LV10A_M33',
         },
         'nrf54lv10dk@0.7.0/nrf54lv10a/cpuapp/ns': {
@@ -74,11 +96,14 @@ def test_rtt_logging(dut: DeviceAdapter):
         'nrf54lv10dk@0.7.0/nrf54lv10a/cpuapp': {
             'device': 'NRF54LV10A_M33',
         },
-
+        'nrf54h20dk@0.9.0/nrf54h20/cpuapp': {
+            'device': 'Cortex-M33',
+            'RTTSearchRanges': '0x22000000 32768',
+        },
         # Using nRF54L15_M33 as the device because its RAM region closely matches nRF7120.
         # This enables automatic SEGGER RTT symbol detection by JLinkRTTLogger.
         # Update to the official nRF7120 device name when SEGGER adds support.
-        'nrf7120pdk/nrf7120/cpuapp' : {
+        'nrf7120dk/nrf7120/cpuapp' : {
             'device': 'nRF54L15_M33',
         },
     }
@@ -94,23 +119,30 @@ def test_rtt_logging(dut: DeviceAdapter):
     time.sleep(2)
 
     # use JLinkRTTLoggerExe to collect logs
-    cmd = f"JLinkRTTLoggerExe -USB {SEGGER_ID}"
-    cmd += f" -device {SWD_CONFIG[PLATFORM]['device']}"
-    cmd += " -If SWD -Speed 1000 -RTTChannel 0"
+    cmd = []
+    cmd.extend(f"JLinkRTTLoggerExe -USB {SEGGER_ID}".split())
+    cmd.extend(f"-device {SWD_CONFIG[PLATFORM]['device']}".split())
+    cmd.extend(["-If", "SWD", "-Speed", "1000", "-RTTChannel", "0"])
 
     if 'RTTAddress' in SWD_CONFIG[PLATFORM]:
-        cmd += f" -RTTAddress {SWD_CONFIG[PLATFORM]['RTTAddress']}"
+        cmd.extend(f"-RTTAddress {SWD_CONFIG[PLATFORM]['RTTAddress']}".split())
 
-    cmd += f" {log_filename}"
+    if 'RTTSearchRanges' in SWD_CONFIG[PLATFORM]:
+        cmd.append("-RTTSearchRanges")
+        cmd.append(f"{SWD_CONFIG[PLATFORM]['RTTSearchRanges']}")
+
+    cmd.append(f"{log_filename}")
 
     try:
-        logger.info(f"Executing:\n{cmd}")
+        cmd_str = " ".join(cmd)
+        logger.info(f"Executing:\n{cmd_str}")
         proc = subprocess.Popen(
-            cmd.split(),
+            cmd,
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             encoding='UTF-8',
+            errors='replace',
         )
     except OSError as exc:
         logger.error(f"Unable to start JLinkRTTLoggerExe:\n{cmd=}\n{exc=}")
@@ -135,4 +167,4 @@ def test_rtt_logging(dut: DeviceAdapter):
 
     # Check if log file contains expected string
     expected_str = re.search(EXPECTED, log_file_content)
-    assert expected_str is not None, f"Failed to match {EXPECTED} in {log_filename}"
+    assert expected_str is not None, f"Failed to match {EXPECTED} in {log_file_content}"

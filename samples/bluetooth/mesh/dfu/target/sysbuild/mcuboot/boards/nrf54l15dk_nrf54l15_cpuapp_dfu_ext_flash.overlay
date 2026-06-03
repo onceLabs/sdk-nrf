@@ -1,6 +1,11 @@
+/*
+ * Copyright (c) 2026 Nordic Semiconductor ASA
+ *
+ * SPDX-License-Identifier: LicenseRef-Nordic-5-Clause
+ */
+
 / {
 	chosen {
-		nordic,pm-ext-flash = &mx25r64;
 		zephyr,code-partition = &boot_partition;
 	};
 };
@@ -8,26 +13,26 @@
 /delete-node/ &boot_partition;
 /delete-node/ &slot0_partition;
 /delete-node/ &slot1_partition;
-
 /delete-node/ &storage_partition;
 
 &cpuapp_rram {
-	reg = < 0x0 DT_SIZE_K(1524) >;
-
 	partitions {
 		boot_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
 			label = "mcuboot";
-			reg = <0x000000000 0x00014000>;
+			reg = <0x0 0xe000>;
 		};
 
-		slot0_partition: partition@14000 {
+		slot0_partition: partition@e000 {
+			compatible = "zephyr,mapped-partition";
 			label = "image-0";
-			reg = <0x000014000 0x0015A000>;
+			reg = <0xe000 0x14f000>;
 		};
 
-		storage_partition: partition@16E000 {
+		storage_partition: partition@15d000 {
+			compatible = "zephyr,mapped-partition";
 			label = "storage";
-			reg = < 0x16E000 0x9000 >;
+			reg = <0x15d000 0x8000>;
 		};
 	};
 };
@@ -42,7 +47,7 @@
 
 		slot1_partition: partition@0 {
 			label = "image-1";
-			reg = <0x000000000 0x0015A000>;
+			reg = <0x0 0x14f000>;
 		};
 	};
 };

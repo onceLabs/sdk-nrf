@@ -7,11 +7,12 @@
 #include "radio_test.h"
 
 #include <string.h>
+#include <stdlib.h>
 #include <inttypes.h>
 
-#if !(defined(CONFIG_SOC_SERIES_NRF54HX) || defined(CONFIG_SOC_SERIES_NRF54LX))
+#if !(defined(CONFIG_SOC_SERIES_NRF54H) || defined(CONFIG_SOC_SERIES_NRF54L))
 #include <hal/nrf_power.h>
-#endif /* !(defined(CONFIG_SOC_SERIES_NRF54HX) || defined(CONFIG_SOC_SERIES_NRF54LX)) */
+#endif /* !(defined(CONFIG_SOC_SERIES_NRF54H) || defined(CONFIG_SOC_SERIES_NRF54L)) */
 
 #ifdef NRF53_SERIES
 #include <hal/nrf_vreqctrl.h>
@@ -28,9 +29,25 @@
 #include "fem_al/fem_al.h"
 #endif /* CONFIG_FEM */
 
-#if NRF54H_ERRATA_216_PRESENT
+#if NRF_ERRATA_STATIC_CHECK(54H, 216)
 #include <zephyr/drivers/mbox.h>
-#endif /* NRF54H_ERRATA_216_PRESENT */
+#endif /* NRF_ERRATA_STATIC_CHECK(54H, 216) */
+
+#define ZEPHYR_USER_NODE DT_PATH(zephyr_user)
+
+#if DT_NODE_HAS_PROP(ZEPHYR_USER_NODE, ready_disabled_gpios) && \
+DT_NODE_HAS_PROP(ZEPHYR_USER_NODE, address_end_gpios)
+#define PIN_DEBUG_ENABLED
+#endif
+
+#if defined(PIN_DEBUG_ENABLED)
+#include <zephyr/drivers/gpio.h>
+#define READY_DISABLED_PIN_PSEL NRF_DT_GPIOS_TO_PSEL(ZEPHYR_USER_NODE, ready_disabled_gpios)
+#define ADDRESS_END_PIN_PSEL NRF_DT_GPIOS_TO_PSEL(ZEPHYR_USER_NODE, address_end_gpios)
+#define GPIOTE_NODE NRF_DT_GPIOTE_NODE(ZEPHYR_USER_NODE, ready_disabled_gpios)
+#include <nrfx_gpiote.h>
+#include <gpiote_nrfx.h>
+#endif /* PIN_DEBUG_ENABLED */
 
 /* IEEE 802.15.4 default frequency. */
 #define IEEE_DEFAULT_FREQ         (5)
@@ -49,7 +66,7 @@
 /* Frequency calculation for a given channel. */
 #define CHAN_TO_FREQ(_channel) (2400 + _channel)
 
-#if defined(CONFIG_SOC_SERIES_NRF54HX)
+#if defined(CONFIG_SOC_SERIES_NRF54H)
 	#define RADIO_TEST_EGU                     NRF_EGU020
 	#define RADIO_TEST_TIMER_INSTANCE          020
 	#define RADIO_TEST_TIMER_IRQn              TIMER020_IRQn
@@ -57,7 +74,7 @@
 	#define RADIO_TEST_SHORT_END_DISABLE_MASK  NRF_RADIO_SHORT_PHYEND_DISABLE_MASK
 	#define RADIO_TEST_INT_END_MASK            NRF_RADIO_INT_PHYEND_MASK
 	#define RADIO_TEST_EVENT_END               NRF_RADIO_EVENT_PHYEND
-#elif defined(CONFIG_SOC_SERIES_NRF54LX)
+#elif defined(CONFIG_SOC_SERIES_NRF54L) || defined(CONFIG_SOC_SERIES_NRF71)
 	#define RADIO_TEST_EGU                     NRF_EGU10
 	#define RADIO_TEST_TIMER_INSTANCE          10
 	#define RADIO_TEST_TIMER_IRQn              TIMER10_IRQn
@@ -73,15 +90,27 @@
 	#define RADIO_TEST_SHORT_END_DISABLE_MASK  NRF_RADIO_SHORT_END_DISABLE_MASK
 	#define RADIO_TEST_INT_END_MASK            NRF_RADIO_INT_END_MASK
 	#define RADIO_TEST_EVENT_END               NRF_RADIO_EVENT_END
-#endif /* defined(CONFIG_SOC_SERIES_NRF54HX) */
+#endif /* defined(CONFIG_SOC_SERIES_NRF54H) */
 
 #define ENDPOINT_EGU_RADIO_TX    BIT(1)
 #define ENDPOINT_EGU_RADIO_RX    BIT(2)
 #define ENDPOINT_TIMER_RADIO_TX  BIT(3)
 #define ENDPOINT_FORK_EGU_TIMER  BIT(4)
 
+#define TIMER_CC0_SWEEP_DWELL NRF_TIMER_CC_CHANNEL0
+#define TIMER_CC1_MOD_TX_DUTY NRF_TIMER_CC_CHANNEL1
+#define TIMER_CC2_FEM_0 NRF_TIMER_CC_CHANNEL2
+#define TIMER_CC3_FEM_1 NRF_TIMER_CC_CHANNEL3
+#define TIMER_CC4_SWEEP_DUTY NRF_TIMER_CC_CHANNEL4
+#if NRF_ERRATA_STATIC_CHECK(54H, 216)
+#define TIMER_CC7_ERRATA216 NRF_TIMER_CC_CHANNEL7
+#endif /* NRF_ERRATA_STATIC_CHECK(54H, 216) */
+
 /* RX timeout counted from the last packet received. */
 #define RX_PACKET_TIMEOUT_MS 100
+
+/* Ramp-up time for radio when using fast ramp. */
+#define RADIO_RAMP_UP_FAST_US 40
 
 /* Buffer for the radio TX packet */
 static uint8_t tx_packet[RADIO_MAX_PAYLOAD_LEN];
@@ -94,6 +123,70 @@ static uint32_t rx_packet_cnt;
 
 /* Radio current channel (frequency). */
 static uint8_t current_channel;
+
+#define DEFAULT_CHANNEL_VALUES						\
+	4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16,				\
+	17, 18, 19, 20, 21, 22, 23, 24, 28, 29, 30, 31, 32, 33,		\
+	34, 35, 36, 37, 38, 39, 40, 41,					\
+	42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55,		\
+	56, 57, 58, 59, 60, 61, 62, 63,					\
+	64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78
+
+#define DEFAULT_CHANNEL_SEQUENCE	{DEFAULT_CHANNEL_VALUES}
+
+#define DEFAULT_CHANNEL_COUNT							\
+	((uint8_t)(sizeof((uint8_t[]){ DEFAULT_CHANNEL_VALUES }) / sizeof(uint8_t)))
+
+/* Radio TX Sweep with sleep channel array */
+static struct radio_test_channel_sequence channel_sequence = {
+	.length = DEFAULT_CHANNEL_COUNT,
+	.sequence_array = DEFAULT_CHANNEL_SEQUENCE,
+	.hopping_mode = CHANNEL_HOP_SEQUENTIAL,
+	.shuffled = {
+		.seed = 1,
+	}
+};
+
+static const uint8_t *active_channel_sequence(void)
+{
+	if (channel_sequence.hopping_mode == CHANNEL_HOP_RANDOM_FISHER_YATES) {
+		return channel_sequence.shuffled.sequence;
+	}
+	return channel_sequence.sequence_array;
+}
+
+/**
+ * @brief Random index in [0, n - 1] using rand() (n is exclusive upper bound).
+ */
+static uint8_t shuffle_rand_index(uint8_t n)
+{
+	if (n <= 1) {
+		return 0;
+	}
+
+	return (uint8_t)((uint32_t)rand() % (uint32_t)n);
+}
+
+/**
+ * @brief Shuffle hop order on shuffled.sequence (Fisher–Yates) using C library rand().
+ *
+ *
+ */
+void shuffle_channel_sequence(void)
+{
+	if (channel_sequence.length <= 1) {
+		return;
+	}
+
+	/* Fisher-Yates shuffle */
+	for (uint8_t i = channel_sequence.length - 1; i > 0; i--) {
+		uint8_t j = shuffle_rand_index(i + 1);
+		uint8_t tmp = channel_sequence.shuffled.sequence[i];
+
+		channel_sequence.shuffled.sequence[i] = channel_sequence.shuffled.sequence[j];
+		channel_sequence.shuffled.sequence[j] = tmp;
+	}
+}
 
 /* Timer used for channel sweeps and tx with duty cycle. */
 static nrfx_timer_t timer =
@@ -120,12 +213,11 @@ static void (**rx_timeout_cb)(void);
 static volatile bool cancel_request;
 static volatile bool test_is_running;
 
-#if NRF54H_ERRATA_216_PRESENT
+#if NRF_ERRATA_STATIC_CHECK(54H, 216)
 static const struct mbox_dt_spec on_channel =
 	MBOX_DT_SPEC_GET(DT_NODELABEL(cpurad_cpusys_errata216_mboxes), on_req);
 static const struct mbox_dt_spec off_channel =
 	MBOX_DT_SPEC_GET(DT_NODELABEL(cpurad_cpusys_errata216_mboxes), off_req);
-#endif /* NRF54H_ERRATA_216_PRESENT */
 
 /* Delay time from triggering the task "ON" for SysCtrl to starting RADIO (setting RADIO TASK RXEN
  * or TXEN)
@@ -133,6 +225,7 @@ static const struct mbox_dt_spec off_channel =
 #define HMPAN_216_DELAY_US (40)
 
 static K_SEM_DEFINE(errata_216_sem, 0, 1);
+#endif /* NRF_ERRATA_STATIC_CHECK(54H, 216) */
 
 /**
  * @brief Send errata HMPAN-216 on request signal to SysCtrl
@@ -142,9 +235,10 @@ static K_SEM_DEFINE(errata_216_sem, 0, 1);
  *
  * @return 0 if successful, otherwise a negative error code
  */
+#if NRF_ERRATA_STATIC_CHECK(54H, 216)
 static int errata_216_on_wait(void)
 {
-	if (!nrf54h_errata_216()) {
+	if (!NRF_ERRATA_DYNAMIC_CHECK(54H, 216)) {
 		return 0;
 	}
 
@@ -155,13 +249,11 @@ static int errata_216_on_wait(void)
 	nrf_timer_int_disable(timer.p_reg, ~0);
 
 	nrfx_timer_compare(&timer,
-		NRF_TIMER_CC_CHANNEL1,
+		TIMER_CC7_ERRATA216,
 		nrfx_timer_us_to_ticks(&timer, HMPAN_216_DELAY_US),
 		true);
 
-#if NRF54H_ERRATA_216_PRESENT
 	err = mbox_send_dt(&on_channel, NULL);
-#endif /* NRF54H_ERRATA_216_PRESENT */
 
 	if (!err) {
 		nrfx_timer_enable(&timer);
@@ -172,31 +264,30 @@ static int errata_216_on_wait(void)
 
 	return err;
 }
+#endif /* NRF_ERRATA_STATIC_CHECK(54H, 216) */
 
 /**
  * @brief Send errata HMPAN-216 off request signal to SysCtrl
  *
  * @return 0 if successful, otherwise a negative error code
  */
+#if NRF_ERRATA_STATIC_CHECK(54H, 216)
 static int errata_216_off(void)
 {
-	if (!nrf54h_errata_216()) {
+	if (!NRF_ERRATA_DYNAMIC_CHECK(54H, 216)) {
 		return 0;
 	}
-
-#if NRF54H_ERRATA_216_PRESENT
 	return mbox_send_dt(&off_channel, NULL);
-#else
-	return 0;
-#endif /* NRF54H_ERRATA_216_PRESENT */
 }
+#endif /* NRF_ERRATA_STATIC_CHECK(54H, 216) */
 
 /**
  * @brief Return to code execution after the required delay for errata HMPAN-216 has elapsed.
  */
+#if NRF_ERRATA_STATIC_CHECK(54H, 216)
 static void errata_216_release(void)
 {
-	if (!nrf54h_errata_216()) {
+	if (!NRF_ERRATA_DYNAMIC_CHECK(54H, 216)) {
 		return;
 	}
 
@@ -205,6 +296,7 @@ static void errata_216_release(void)
 	nrfx_timer_disable(&timer);
 	nrf_timer_int_disable(timer.p_reg, ~0);
 }
+#endif /* NRF_ERRATA_STATIC_CHECK(54H, 216) */
 
 #if CONFIG_FEM
 static struct radio_test_fem fem;
@@ -444,6 +536,8 @@ static void endpoints_clear(void)
 	if (atomic_test_and_clear_bit(&endpoint_state, ENDPOINT_TIMER_RADIO_TX)) {
 		nrfx_gppi_ep_clear(
 			nrf_timer_event_address_get(timer.p_reg, NRF_TIMER_EVENT_COMPARE0));
+		nrfx_gppi_ep_clear(
+			nrf_timer_event_address_get(timer.p_reg, NRF_TIMER_EVENT_COMPARE1));
 		nrfx_gppi_ep_clear(nrf_radio_task_address_get(NRF_RADIO, NRF_RADIO_TASK_TXEN));
 	}
 }
@@ -452,15 +546,20 @@ static void radio_ppi_config(bool rx)
 {
 	endpoints_clear();
 
-	nrfx_gppi_ep_attach(nrf_egu_event_address_get(RADIO_TEST_EGU, RADIO_TEST_EGU_EVENT),
-			    ppi_radio_start);
-	nrfx_gppi_ep_attach(nrf_radio_task_address_get(NRF_RADIO,
-					   rx ? NRF_RADIO_TASK_RXEN : NRF_RADIO_TASK_TXEN),
-			    ppi_radio_start);
+	int err;
+
+	err = nrfx_gppi_ep_attach(nrf_egu_event_address_get(RADIO_TEST_EGU, RADIO_TEST_EGU_EVENT),
+				  ppi_radio_start);
+	__ASSERT_NO_MSG(err == 0);
+	err = nrfx_gppi_ep_attach(nrf_radio_task_address_get(NRF_RADIO, rx ? NRF_RADIO_TASK_RXEN
+									   : NRF_RADIO_TASK_TXEN),
+				  ppi_radio_start);
+	__ASSERT_NO_MSG(err == 0);
 	atomic_set_bit(&endpoint_state, (rx ? ENDPOINT_EGU_RADIO_RX : ENDPOINT_EGU_RADIO_TX));
 
-	nrfx_gppi_ep_attach(nrf_timer_task_address_get(timer.p_reg, NRF_TIMER_TASK_START),
-			    ppi_radio_start);
+	err = nrfx_gppi_ep_attach(nrf_timer_task_address_get(timer.p_reg, NRF_TIMER_TASK_START),
+				  ppi_radio_start);
+	__ASSERT_NO_MSG(err == 0);
 	atomic_set_bit(&endpoint_state, ENDPOINT_FORK_EGU_TIMER);
 
 	nrfx_gppi_conn_enable(ppi_radio_start);
@@ -471,11 +570,15 @@ static void radio_ppi_tx_reconfigure(void)
 	nrfx_gppi_conn_disable(ppi_radio_start);
 
 	endpoints_clear();
+	int err;
 
-	nrfx_gppi_ep_attach(nrf_timer_event_address_get(timer.p_reg, NRF_TIMER_EVENT_COMPARE1),
-			    ppi_radio_start);
-	nrfx_gppi_ep_attach(nrf_radio_task_address_get(NRF_RADIO, NRF_RADIO_TASK_TXEN),
-			    ppi_radio_start);
+	err = nrfx_gppi_ep_attach(
+		nrf_timer_event_address_get(timer.p_reg, NRF_TIMER_EVENT_COMPARE1),
+		ppi_radio_start);
+	__ASSERT_NO_MSG(err == 0);
+	err = nrfx_gppi_ep_attach(nrf_radio_task_address_get(NRF_RADIO, NRF_RADIO_TASK_TXEN),
+				  ppi_radio_start);
+	__ASSERT_NO_MSG(err == 0);
 	atomic_set_bit(&endpoint_state, ENDPOINT_TIMER_RADIO_TX);
 
 	nrfx_gppi_conn_enable(ppi_radio_start);
@@ -538,12 +641,14 @@ static int fem_configure(bool rx, nrf_radio_mode_t mode,
 }
 #endif /* CONFIG_FEM */
 
-static void radio_start(bool rx, bool force_egu)
+static void radio_start(nrf_radio_task_t radio_task, bool force_egu)
 {
+	__ASSERT_NO_MSG(radio_task == NRF_RADIO_TASK_TXEN || radio_task == NRF_RADIO_TASK_RXEN);
+
 	if (IS_ENABLED(CONFIG_FEM) || force_egu) {
 		nrf_egu_task_trigger(RADIO_TEST_EGU, RADIO_TEST_EGU_TASK);
 	} else {
-		nrf_radio_task_trigger(NRF_RADIO, rx ? NRF_RADIO_TASK_RXEN : NRF_RADIO_TASK_TXEN);
+		nrf_radio_task_trigger(NRF_RADIO, radio_task);
 	}
 }
 
@@ -560,11 +665,12 @@ static void radio_config(nrf_radio_mode_t mode, enum transmit_pattern pattern)
 	nrf_radio_packet_conf_t packet_conf;
 
 	/* Set fast ramp-up time. */
-#if defined(CONFIG_SOC_SERIES_NRF54HX) || defined(CONFIG_SOC_SERIES_NRF54LX)
+#if defined(CONFIG_SOC_SERIES_NRF54H) || defined(CONFIG_SOC_SERIES_NRF54L) || \
+	defined(CONFIG_SOC_SERIES_NRF71)
 	nrf_radio_fast_ramp_up_enable_set(NRF_RADIO, true);
 #else
 	nrf_radio_modecnf0_set(NRF_RADIO, true, RADIO_MODECNF0_DTX_Center);
-#endif /* defined(CONFIG_SOC_SERIES_NRF54HX) || defined(CONFIG_SOC_SERIES_NRF54LX) */
+#endif /* defined(CONFIG_SOC_SERIES_NRF54H) || defined(CONFIG_SOC_SERIES_NRF54L) */
 
 	/* Disable CRC. */
 	nrf_radio_crc_configure(NRF_RADIO, RADIO_CRCCNF_LEN_Disabled,
@@ -797,25 +903,26 @@ static void radio_disable(void)
 		(void)fem_power_down();
 	}
 #endif /* CONFIG_FEM */
-
-	test_is_running = false;
+	if (!sweep_processing) {
+		test_is_running = false;
+	}
 }
 
 static void mltpan_6(nrf_radio_mode_t mode)
 {
-#if defined(NRF54L_SERIES)
+#if defined(NRF54L_SERIES) && CONFIG_HAS_HW_NRF_RADIO_IEEE802154
 	if (mode == NRF_RADIO_MODE_IEEE802154_250KBIT) {
 		*((volatile uint32_t *)0x5008A810) = 2;
 	}
 #else
 	ARG_UNUSED(mode);
-#endif /* defined(NRF54L_SERIES) */
+#endif /* defined(NRF54L_SERIES) && CONFIG_HAS_HW_NRF_RADIO_IEEE802154 */
 }
 
-#if NRF53_ERRATA_117_PRESENT
+#if NRF_ERRATA_STATIC_CHECK(53, 117)
 static void errata_117(nrf_radio_mode_t mode)
 {
-	if (!nrf53_errata_117()) {
+	if (!NRF_ERRATA_DYNAMIC_CHECK(53, 117)) {
 		return;
 	}
 
@@ -832,7 +939,7 @@ static void errata_117(nrf_radio_mode_t mode)
 {
 	ARG_UNUSED(mode);
 }
-#endif /* NRF53_ERRATA_117_PRESENT */
+#endif /* NRF_ERRATA_STATIC_CHECK(53, 117) */
 
 static void radio_mode_set(NRF_RADIO_Type *reg, nrf_radio_mode_t mode)
 {
@@ -841,15 +948,18 @@ static void radio_mode_set(NRF_RADIO_Type *reg, nrf_radio_mode_t mode)
 	mltpan_6(mode);
 }
 
-static void radio_unmodulated_tx_carrier(uint8_t mode, int8_t txpower, uint8_t channel)
+static void radio_unmodulated_tx_carrier_radio_setup(uint8_t mode, int8_t txpower, uint8_t channel,
+						     bool ready_start_short_enable)
 {
 	radio_disable();
 
 	radio_mode_set(NRF_RADIO, mode);
-	nrf_radio_shorts_enable(NRF_RADIO, NRF_RADIO_SHORT_READY_START_MASK);
 	radio_power_set(mode, channel, txpower);
-
 	radio_channel_set(mode, channel);
+
+	if (ready_start_short_enable) {
+		nrf_radio_shorts_enable(NRF_RADIO, NRF_RADIO_SHORT_READY_START_MASK);
+	}
 
 #if CONFIG_FEM
 	(void)fem_configure(false, mode, &fem);
@@ -858,8 +968,12 @@ static void radio_unmodulated_tx_carrier(uint8_t mode, int8_t txpower, uint8_t c
 		radio_ppi_config(false);
 	}
 #endif /* CONFIG_FEM */
+}
 
-	radio_start(false, sweep_processing);
+static void radio_unmodulated_tx_carrier(uint8_t mode, int8_t txpower, uint8_t channel)
+{
+	radio_unmodulated_tx_carrier_radio_setup(mode, txpower, channel, true);
+	radio_start(NRF_RADIO_TASK_TXEN, sweep_processing);
 }
 
 static void radio_modulated_tx_carrier(uint8_t mode, int8_t txpower, uint8_t channel,
@@ -918,7 +1032,7 @@ static void radio_modulated_tx_carrier(uint8_t mode, int8_t txpower, uint8_t cha
 	(void)fem_configure(false, mode, &fem);
 #endif /* CONFIG_FEM */
 
-	radio_start(false, false);
+	radio_start(NRF_RADIO_TASK_TXEN, false);
 }
 
 static void radio_rx(uint8_t mode, uint8_t channel, enum transmit_pattern pattern,
@@ -928,9 +1042,20 @@ static void radio_rx(uint8_t mode, uint8_t channel, enum transmit_pattern patter
 
 	radio_mode_set(NRF_RADIO, mode);
 
+#if CONFIG_HAS_HW_NRF_RADIO_BLE_CODED
+	if ((mode == NRF_RADIO_MODE_BLE_LR125KBIT) || (mode == NRF_RADIO_MODE_BLE_LR500KBIT)) {
+		nrf_radio_shorts_enable(NRF_RADIO, NRF_RADIO_SHORT_READY_START_MASK |
+							   RADIO_TEST_SHORT_END_DISABLE_MASK |
+							   NRF_RADIO_SHORT_DISABLED_RXEN_MASK);
+	} else {
+		nrf_radio_shorts_enable(NRF_RADIO, NRF_RADIO_SHORT_READY_START_MASK |
+							   NRF_RADIO_SHORT_END_START_MASK);
+	}
+#else
 	nrf_radio_shorts_enable(NRF_RADIO,
-				NRF_RADIO_SHORT_READY_START_MASK |
-				NRF_RADIO_SHORT_END_START_MASK);
+				NRF_RADIO_SHORT_READY_START_MASK | NRF_RADIO_SHORT_END_START_MASK);
+#endif /* CONFIG_HAS_HW_NRF_RADIO_BLE_CODED */
+
 	nrf_radio_packetptr_set(NRF_RADIO, rx_packet);
 
 	radio_config(mode, pattern);
@@ -948,7 +1073,7 @@ static void radio_rx(uint8_t mode, uint8_t channel, enum transmit_pattern patter
 	}
 #endif /* CONFIG_FEM */
 
-	radio_start(true, sweep_processing);
+	radio_start(NRF_RADIO_TASK_RXEN, sweep_processing);
 
 	if (rx_packet_num > 0) {
 		k_work_reschedule(&rx_timeout_work, K_SECONDS(CONFIG_RADIO_TEST_RX_TIMEOUT));
@@ -973,7 +1098,7 @@ static void radio_sweep_start(uint8_t channel, uint32_t delay_ms)
 	nrf_timer_int_disable(timer.p_reg, ~0);
 
 	nrfx_timer_extended_compare(&timer,
-		NRF_TIMER_CC_CHANNEL0,
+		TIMER_CC0_SWEEP_DWELL,
 		nrfx_timer_ms_to_ticks(&timer, delay_ms),
 		(NRF_TIMER_SHORT_COMPARE0_CLEAR_MASK |
 		NRF_TIMER_SHORT_COMPARE0_STOP_MASK),
@@ -987,6 +1112,7 @@ static void radio_modulated_tx_carrier_duty_cycle(uint8_t mode, int8_t txpower,
 						  enum transmit_pattern pattern,
 						  uint32_t duty_cycle)
 {
+	tx_packet_cnt = 0;
 	/* Lookup table with time per byte in each radio MODE
 	 * Mapped per NRF_RADIO->MODE available on nRF5-series devices
 	 */
@@ -1030,7 +1156,7 @@ static void radio_modulated_tx_carrier_duty_cycle(uint8_t mode, int8_t txpower,
 	nrf_timer_int_disable(timer.p_reg, ~0);
 
 	nrfx_timer_extended_compare(&timer,
-		NRF_TIMER_CC_CHANNEL1,
+		TIMER_CC1_MOD_TX_DUTY,
 		nrfx_timer_us_to_ticks(&timer, delay_time),
 		NRF_TIMER_SHORT_COMPARE1_CLEAR_MASK,
 		false);
@@ -1043,6 +1169,81 @@ static void radio_modulated_tx_carrier_duty_cycle(uint8_t mode, int8_t txpower,
 	irq_unlock(key);
 }
 
+static void increment_channel_index_and_reshuffle_on_wrap(void)
+{
+	channel_sequence.current_index =
+		(channel_sequence.current_index + 1) % channel_sequence.length;
+
+	if (channel_sequence.hopping_mode == CHANNEL_HOP_RANDOM_FISHER_YATES &&
+	    channel_sequence.current_index == 0) {
+		shuffle_channel_sequence();
+	}
+}
+
+static void tx_sweep_with_sleep_modulated_timer_setup(const struct radio_test_config *cfg)
+{
+	const uint32_t t_tx_us = cfg->params.tx_sweep_with_sleep_modulated.t_tx_us;
+	const uint32_t t_sleep_us = cfg->params.tx_sweep_with_sleep_modulated.t_sleep_us;
+	const uint32_t total_time_per_channel_us = t_tx_us + t_sleep_us;
+
+	nrf_timer_shorts_disable(timer.p_reg, ~0);
+	nrf_timer_int_disable(timer.p_reg, ~0);
+
+	nrfx_timer_compare(
+		&timer, TIMER_CC0_SWEEP_DWELL,
+		nrfx_timer_us_to_ticks(&timer, RADIO_RAMP_UP_FAST_US + t_tx_us),
+		true);
+
+	nrfx_timer_extended_compare(
+		&timer, TIMER_CC4_SWEEP_DUTY,
+		nrfx_timer_us_to_ticks(&timer, total_time_per_channel_us),
+		NRF_TIMER_SHORT_COMPARE4_CLEAR_MASK, true);
+}
+
+static void radio_tx_sweep_with_sleep_modulated(const struct radio_test_config *cfg)
+{
+	channel_sequence.current_index = 0;
+
+	nrfx_timer_disable(&timer);
+	tx_sweep_with_sleep_modulated_timer_setup(cfg);
+
+	sweep_processing = true;
+	radio_modulated_tx_carrier(cfg->mode,
+				   cfg->params.tx_sweep_with_sleep_modulated.txpower,
+				   active_channel_sequence()[channel_sequence.current_index],
+				   cfg->params.tx_sweep_with_sleep_modulated.pattern,
+				   0);
+	increment_channel_index_and_reshuffle_on_wrap();
+	sweep_processing = false;
+
+	nrfx_timer_enable(&timer);
+}
+
+static void radio_tx_sweep_with_sleep(int8_t txpower, uint16_t t_tx_us, uint16_t t_sleep_us)
+{
+	radio_disable();
+	const uint32_t total_time_per_channel_us = t_tx_us + t_sleep_us;
+
+	channel_sequence.current_index = 0;
+
+	nrfx_timer_disable(&timer);
+	nrf_timer_shorts_disable(timer.p_reg, ~0);
+	nrf_timer_int_disable(timer.p_reg, ~0);
+
+	nrfx_timer_compare(&timer,
+		TIMER_CC0_SWEEP_DWELL,
+		nrfx_timer_us_to_ticks(&timer, t_tx_us + RADIO_RAMP_UP_FAST_US),
+		true);
+
+	nrfx_timer_extended_compare(&timer,
+		TIMER_CC4_SWEEP_DUTY,
+		nrfx_timer_us_to_ticks(&timer, total_time_per_channel_us),
+		NRF_TIMER_SHORT_COMPARE4_CLEAR_MASK,
+		true);
+
+	nrfx_timer_enable(&timer);
+}
+
 void radio_test_start(const struct radio_test_config *config)
 {
 #if CONFIG_FEM
@@ -1050,9 +1251,11 @@ void radio_test_start(const struct radio_test_config *config)
 #endif /* CONFIG_FEM */
 
 	/* Execute nRF54H20 errata 216 workaround */
+#if NRF_ERRATA_STATIC_CHECK(54H, 216)
 	if (errata_216_on_wait()) {
 		printk("Failed to send the nRF54H20 errata 216 on request to SysCtrl.\n");
 	}
+#endif /* NRF_ERRATA_STATIC_CHECK(54H, 216) */
 
 	switch (config->type) {
 	case UNMODULATED_TX:
@@ -1088,6 +1291,14 @@ void radio_test_start(const struct radio_test_config *config)
 			config->params.modulated_tx_duty_cycle.pattern,
 			config->params.modulated_tx_duty_cycle.duty_cycle);
 		break;
+	case TX_SWEEP_WITH_SLEEP:
+		radio_tx_sweep_with_sleep(config->params.tx_sweep_with_sleep.txpower,
+			config->params.tx_sweep_with_sleep.t_tx_us,
+			config->params.tx_sweep_with_sleep.t_sleep_us);
+		break;
+	case TX_SWEEP_WITH_SLEEP_MODULATED:
+		radio_tx_sweep_with_sleep_modulated(config);
+		break;
 	}
 
 	test_is_running = true;
@@ -1106,9 +1317,11 @@ static void cancel(void)
 	endpoints_clear();
 	radio_disable();
 
+#if NRF_ERRATA_STATIC_CHECK(54H, 216)
 	if (errata_216_off()) {
 		printk("Failed to send errata HMPAN-216 off.\n");
 	}
+#endif /* NRF_ERRATA_STATIC_CHECK(54H, 216) */
 }
 
 void radio_test_cancel(enum radio_test_mode type)
@@ -1172,9 +1385,11 @@ static void rx_timeout_work_handler(struct k_work *work)
 {
 	radio_disable();
 	/* Send off signal for nRF54H20 errata HMPAN-216 */
+#if NRF_ERRATA_STATIC_CHECK(54H, 216)
 	if (errata_216_off()) {
 		printk("Failed to send errata HMPAN-216 off\n");
 	}
+#endif /* NRF_ERRATA_STATIC_CHECK(54H, 216) */
 	if (rx_timeout_cb != NULL && *rx_timeout_cb != NULL) {
 		(*rx_timeout_cb)();
 	}
@@ -1186,8 +1401,8 @@ static void timer_handler(nrf_timer_event_t event_type, void *context)
 		(const struct radio_test_config *) context;
 
 	if (event_type == NRF_TIMER_EVENT_COMPARE0) { /* sweep test running */
-		uint8_t channel_start;
-		uint8_t channel_end;
+		uint8_t channel_start = 0;
+		uint8_t channel_end = 0;
 
 		if (config->type == TX_SWEEP) {
 			sweep_processing = true;
@@ -1206,6 +1421,32 @@ static void timer_handler(nrf_timer_event_t event_type, void *context)
 
 			channel_start = config->params.rx_sweep.channel_start;
 			channel_end = config->params.rx_sweep.channel_end;
+		} else if (config->type == TX_SWEEP_WITH_SLEEP) {
+
+			sweep_processing = true;
+
+			radio_unmodulated_tx_carrier_radio_setup(
+				NRF_RADIO_MODE_BLE_1MBIT,
+				config->params.tx_sweep_with_sleep.txpower,
+				active_channel_sequence()[channel_sequence.current_index], false);
+
+			increment_channel_index_and_reshuffle_on_wrap();
+
+		} else if (config->type == TX_SWEEP_WITH_SLEEP_MODULATED) {
+
+			nrf_radio_task_trigger(NRF_RADIO, NRF_RADIO_TASK_DISABLE);
+			while (!nrf_radio_event_check(NRF_RADIO, NRF_RADIO_EVENT_DISABLED)) {
+				/* Do nothing */
+			}
+			nrf_radio_event_clear(NRF_RADIO, NRF_RADIO_EVENT_DISABLED);
+			nrf_radio_event_clear(NRF_RADIO, NRF_RADIO_EVENT_READY);
+			nrf_radio_event_clear(NRF_RADIO, RADIO_TEST_EVENT_END);
+
+			radio_channel_set(
+				config->mode,
+				active_channel_sequence()[channel_sequence.current_index]);
+
+			increment_channel_index_and_reshuffle_on_wrap();
 		} else {
 			printk("Unexpected test type: %d\n", config->type);
 			return;
@@ -1217,8 +1458,16 @@ static void timer_handler(nrf_timer_event_t event_type, void *context)
 		if (current_channel > channel_end) {
 			current_channel = channel_start;
 		}
-	} else if (event_type == NRF_TIMER_EVENT_COMPARE1) { /* HMPAN-216 errata */
+#if NRF_ERRATA_STATIC_CHECK(54H, 216)
+	} else if (event_type == NRF_TIMER_EVENT_COMPARE7) { /* HMPAN-216 errata */
 		errata_216_release();
+#endif /* NRF_ERRATA_STATIC_CHECK(54H, 216) */
+	} else if (event_type == NRF_TIMER_EVENT_COMPARE4) {
+		if (config->type == TX_SWEEP_WITH_SLEEP_MODULATED) {
+			radio_start(NRF_RADIO_TASK_TXEN, false);
+		} else {
+			radio_start(NRF_RADIO_TASK_TXEN, true);
+		}
 	} else {
 		/* Do nothing */
 	}
@@ -1243,17 +1492,25 @@ static void timer_init(const struct radio_test_config *config)
 void on_radio_end(const struct radio_test_config *config)
 {
 	tx_packet_cnt++;
-	if (tx_packet_cnt == config->params.modulated_tx.packets_num &&
-	    config->type == MODULATED_TX) {
+	if (config->type == MODULATED_TX &&
+		tx_packet_cnt == config->params.modulated_tx.packets_num) {
 		radio_disable();
+
 		/* Send off signal for nRF54H20 errata HMPAN-216 */
+#if NRF_ERRATA_STATIC_CHECK(54H, 216)
 		if (errata_216_off()) {
 			printk("Failed to send errata HMPAN-216 off\n");
 		}
+#endif /* NRF_ERRATA_STATIC_CHECK(54H, 216) */
 		config->params.modulated_tx.cb();
 	} else if (cancel_request) {
 		cancel();
-	} else if (config->type == MODULATED_TX) {
+	} else if (config->type == MODULATED_TX_DUTY_CYCLE &&
+		tx_packet_cnt == config->params.modulated_tx_duty_cycle.packets_num) {
+		cancel();
+		config->params.modulated_tx_duty_cycle.cb();
+	} else if (config->type == MODULATED_TX ||
+			   config->type == TX_SWEEP_WITH_SLEEP_MODULATED) {
 		nrf_radio_task_trigger(NRF_RADIO, NRF_RADIO_TASK_START);
 	}
 }
@@ -1291,6 +1548,106 @@ void radio_handler(const void *context)
 	}
 }
 
+#if defined(PIN_DEBUG_ENABLED)
+static int pin_debug_ppi_config(nrfx_gpiote_t *gpiote)
+{
+	int err;
+	uint32_t tep[4];
+	uint32_t eep[4];
+	nrfx_gppi_handle_t handle[4];
+
+	tep[0] = nrfx_gpiote_set_task_address_get(
+		gpiote, READY_DISABLED_PIN_PSEL);
+	tep[1] = nrfx_gpiote_clr_task_address_get(
+		gpiote, READY_DISABLED_PIN_PSEL);
+	tep[2] = nrfx_gpiote_set_task_address_get(
+		gpiote, ADDRESS_END_PIN_PSEL);
+	tep[3] = nrfx_gpiote_clr_task_address_get(
+		gpiote, ADDRESS_END_PIN_PSEL);
+
+	eep[0] = nrf_radio_event_address_get(NRF_RADIO, NRF_RADIO_EVENT_READY);
+	eep[1] = nrf_radio_event_address_get(NRF_RADIO, NRF_RADIO_EVENT_DISABLED);
+	eep[2] = nrf_radio_event_address_get(NRF_RADIO, NRF_RADIO_EVENT_ADDRESS);
+	eep[3] = nrf_radio_event_address_get(NRF_RADIO, RADIO_TEST_EVENT_END);
+
+	for (size_t i = 0; i < ARRAY_SIZE(tep); i++) {
+		err = nrfx_gppi_conn_alloc(eep[i], tep[i], &handle[i]);
+		if (err < 0) {
+			printk("Failed to allocate GPPI conn with error: %d\n", err);
+			return err;
+		}
+
+		nrfx_gppi_conn_enable(handle[i]);
+	}
+
+	return 0;
+}
+
+static int pin_debug_gpiote_config(nrfx_gpiote_t *gpiote)
+{
+	uint8_t radio_ready_radio_disabled_gpiote_channel;
+	uint8_t radio_address_radio_end_gpiote_channel;
+
+	const nrfx_gpiote_output_config_t gpiote_output_cfg = NRFX_GPIOTE_DEFAULT_OUTPUT_CONFIG;
+
+	if (nrfx_gpiote_channel_alloc(gpiote, &radio_ready_radio_disabled_gpiote_channel) != 0) {
+		printk("Failed allocating GPIOTE chan\n");
+		return -ENOMEM;
+	}
+
+	if (nrfx_gpiote_channel_alloc(gpiote, &radio_address_radio_end_gpiote_channel) != 0) {
+		printk("Failed allocating GPIOTE chan\n");
+		return -ENOMEM;
+	}
+
+	const nrfx_gpiote_task_config_t task_cfg_ready_disabled = {
+		.task_ch = radio_ready_radio_disabled_gpiote_channel,
+		.polarity = NRF_GPIOTE_POLARITY_TOGGLE,
+		.init_val = NRF_GPIOTE_INITIAL_VALUE_LOW,
+	};
+
+	if (nrfx_gpiote_output_configure(gpiote,
+					 READY_DISABLED_PIN_PSEL,
+					 &gpiote_output_cfg, &task_cfg_ready_disabled) != 0) {
+		printk("Failed configuring GPIOTE chan\n");
+		return -ENOMEM;
+	}
+
+	const nrfx_gpiote_task_config_t task_cfg_address_end = {
+		.task_ch = radio_address_radio_end_gpiote_channel,
+		.polarity = NRF_GPIOTE_POLARITY_TOGGLE,
+		.init_val = NRF_GPIOTE_INITIAL_VALUE_LOW,
+	};
+
+	if (nrfx_gpiote_output_configure(gpiote,
+					 ADDRESS_END_PIN_PSEL,
+					 &gpiote_output_cfg, &task_cfg_address_end) != 0) {
+		printk("Failed configuring GPIOTE chan\n");
+		return -ENOMEM;
+	}
+
+	nrfx_gpiote_out_task_enable(gpiote,
+				    READY_DISABLED_PIN_PSEL);
+	nrfx_gpiote_out_task_enable(gpiote, ADDRESS_END_PIN_PSEL);
+
+	return 0;
+}
+
+static int radio_test_pin_debug_init(void)
+{
+	nrfx_gpiote_t *gpiote = &GPIOTE_NRFX_INST_BY_NODE(GPIOTE_NODE);
+	int err;
+
+	err = pin_debug_gpiote_config(gpiote);
+	if (err) {
+		return err;
+	}
+
+	return pin_debug_ppi_config(gpiote);
+}
+
+#endif /* PIN_DEBUG_ENABLED */
+
 int radio_test_init(struct radio_test_config *config)
 {
 	int nrfx_err;
@@ -1312,13 +1669,31 @@ int radio_test_init(struct radio_test_config *config)
 	rx_timeout_cb = &config->params.rx.cb;
 
 #if CONFIG_FEM
-	int err = fem_init(timer.p_reg,
-			   (BIT(NRF_TIMER_CC_CHANNEL2) | BIT(NRF_TIMER_CC_CHANNEL3)));
+	{
+		int err = fem_init(timer.p_reg,
+				   (BIT(NRF_TIMER_CC_CHANNEL2) | BIT(NRF_TIMER_CC_CHANNEL3)));
 
-	if (err) {
-		return err;
+		if (err) {
+			return err;
+		}
 	}
 #endif /* CONFIG_FEM */
 
+#if defined(PIN_DEBUG_ENABLED)
+	{
+		int err = radio_test_pin_debug_init();
+
+		if (err) {
+			printk("Failed to initialize radio_test pin debug with error: %d\n", err);
+			return err;
+		}
+	}
+#endif /* PIN_DEBUG_ENABLED */
+
 	return 0;
+}
+
+struct radio_test_channel_sequence *radio_test_channel_sequence_get(void)
+{
+	return &channel_sequence;
 }

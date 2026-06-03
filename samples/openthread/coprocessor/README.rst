@@ -17,10 +17,12 @@ However, it customizes Zephyr's sample to fulfill the |NCS| requirements (for ex
 * Lowered main stack size to increase user application space.
 * No obsolete configuration options.
 * Vendor hooks for co-processor architecture allowing users to extend handled properties by their own, customized functionalities.
-* Thread 1.2 features.
+* Thread 1.4 features, including support for Thread 1.3 and Thread 1.2.
 
 This sample supports optional :ref:`logging extension <ot_coprocessor_sample_logging>`, which can be turned on or off independently.
-See :ref:`ot_coprocessor_sample_activating_variants` for details.
+To enable logging extension, use the ``ot-debug`` snippet.
+
+.. _ot_coprocessor_sample_requirements:
 
 Requirements
 ************
@@ -63,7 +65,13 @@ Moreover, using the Spinel logging backend (by setting :kconfig:option:`CONFIG_L
 
 By default, the log levels for all modules are set to critical to not engage the microprocessor in unnecessary activities.
 To make the solution flexible, you can change independently the log levels for your modules, for the whole Zephyr system, and for OpenThread.
-Use the :file:`logging.conf` configuration file located in the :file:`snippets/logging/` directory as reference for this purpose.
+Use the ``ot-debug`` snippet as reference for this purpose.
+
+For example:
+
+.. code-block:: none
+
+   west build -b nrf54l15dk_nrf54l15_cpuapp -p -- -Dcoprocessor_SNIPPET=ot-debug
 
 User interface
 **************
@@ -101,29 +109,6 @@ Check and configure the following library option that is used by the sample:
 
 * :kconfig:option:`CONFIG_OPENTHREAD_COPROCESSOR_RCP` - Selects the RCP architecture for the sample.
 
-.. _ot_coprocessor_sample_activating_variants:
-
-Snippets
-========
-
-.. |snippet| replace:: :makevar:`coprocessor_SNIPPET`
-
-.. include:: /includes/sample_snippets.txt
-
-The following snippets are available:
-
-* ``debug`` - Enables debugging the Thread sample by enabling :c:func:`__ASSERT()` statements globally.
-* ``logging`` - Enables logging using RTT.
-  For additional options, refer to :ref:`RTT logging <ug_logging_backends_rtt>`.
-* ``usb`` - Enables emulating a serial port over USB for Spinel communication with the host.
-
-  .. note::
-     The ``usb`` snippet does not support the ``nrf54l15dk/nrf54l15/cpuapp``, ``nrf54l15dk/nrf54l10/cpuapp`` and ``nrf54l15dk/nrf54l05/cpuapp`` board targets.
-
-* ``hci`` - Enables support for the Bluetooth HCI interface parallel to :ref:`Thread RCP <thread_architectures_designs_cp_rcp>`.
-
-FEM support
-===========
 
 .. include:: /includes/sample_fem_support.txt
 
@@ -141,9 +126,50 @@ Building and running
 HCI support
 ===========
 
-Currently, HCI is only supported using the nRF USB interface.
-The device will show two virtual UART ports.
-Usually the first port will be associated with the HCI interface, and the second one with the Thread co-processor.
+The sample supports Bluetooth® Low Energy (LE) Controller functionality using HCI over UART.
+To enable HCI support, complete the following steps:
+
+.. tabs::
+
+   .. tab:: nRF54L15, nRF54L10, and nRF54L05 DKs
+
+      HCI communication is handled over a dedicated UART peripheral on the nRF54L Series System-on-Chip (SoC).
+      After connecting the board using the SEGGER J-Link USB port, two serial ports will be created.
+      The first port is used for HCI and the second for the Thread co-processor (Spinel).
+
+      To enable HCI support, run the following command:
+
+      .. parsed-literal::
+         :class: highlight
+
+         west build -b *board_target* -p -- -DEXTRA_CONF_FILE=extra_conf/rcp_hci_nrf54l_05_10_15.conf -DEXTRA_DTC_OVERLAY_FILE=extra_conf/rcp_hci_nrf54l_05_10_15.overlay
+
+   .. tab:: Other supported boards
+
+      For a list of supported boards, see the :ref:`ot_coprocessor_sample_requirements` section.
+
+      HCI communication is handled over a USB CDC ACM interface.
+      After connecting the board using the nRF USB port, two serial ports will be created.
+      Usually, the first port is used for HCI and the second for the Thread co-processor.
+
+      To enable HCI support, run the following command:
+
+      .. parsed-literal::
+         :class: highlight
+
+         west build -b *board_target* -p -- -DEXTRA_CONF_FILE=extra_conf/rcp_hci.conf -DEXTRA_DTC_OVERLAY_FILE=extra_conf/rcp_hci.overlay
+
+Vendor hooks
+============
+
+The sample supports vendor hooks for co-processor architecture allowing you to extend handled properties by your own, customized functionalities.
+
+To enable vendor hooks, set the :kconfig:option:`CONFIG_OPENTHREAD_COPROCESSOR_VENDOR_HOOK_SOURCE` Kconfig option to the path of the vendor hook source file and run the following command with *board_target* replaced with the board target name:
+
+.. parsed-literal::
+   :class: highlight
+
+   west build -b *board_target* -p -- -DCONFIG_OPENTHREAD_COPROCESSOR_VENDOR_HOOK_SOURCE="/src/user_vendor_hook.cpp"
 
 Testing
 =======
@@ -151,7 +177,7 @@ Testing
 After building the sample and programming it to your development kit, complete the following steps to test it:
 
 1. Connect the development kit's SEGGER J-Link USB port to the PC USB port with a USB cable.
-   If you are using HCI, connect the kit's nRF USB port to the PC USB port instead.
+   If you are using HCI for boards other than nRF54L15, nRF54L10, and nRF54L05 DKs, connect the kit's nRF USB port to the PC USB port instead.
 #. Get the kit's serial port name (for example, :file:`/dev/ttyACM0`).
 #. Run and configure ot-cli as described in :ref:`ug_thread_tools_ot_apps`.
 #. From this point, you can follow the :ref:`ot_cli_sample_testing` instructions in the CLI sample by removing the `ot` prefix for each command.
